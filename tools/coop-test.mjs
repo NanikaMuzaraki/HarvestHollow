@@ -46,6 +46,13 @@ try {
   check('the first leader still has the farm', await h.eval(`storedSave('farm').coins`) === mark);
   check('the first leader can visit', await join2(h, code)); check('the farms match again', await agree(h, g) && await h.eval('S.day') === 3 && await h.eval('Co.guest()'));
   check('the old farm of the first leader is untouched', await h.eval(`storedSave('farm').day`) === 2);
-  check('no errors in the console', !h.errors.length && !g.errors.length, [h.errors, g.errors]);
+
+  // ---- started from a Game Holder room, the visitor first ----
+  const room = 'T' + Date.now().toString(36).toUpperCase() + '-1', from = (name, host) => b.page(`${url}?room=${room}&name=${name}&host=${host}&players=2`, 1100, 620, true);
+  const v = await from('Dale', 0), o = await from('Cedar', 1); check('a room opens the farm of its host', await until(o, `Game.on && Net.isHost && Net.code === '${room}'`, 30000), await o.eval('Net.note'));
+  check('and the others walk in by themselves', await until(v, 'Game.on && Co.guest()', 45000), await v.eval('Net.note')); check('on the same farm, with their room names', await agree(o, v) && await v.eval(`Object.values(S.farmers).map(f => f.name).sort().join()`) === 'Cedar,Dale');
+  const id = await o.eval('S.id'); await o.eval('location.reload()'); await sleep(1500); check('a host who restarts is back on the same farm', await until(o, `Game.on && Net.people.size === 1 && !!Net.lead.host`, 45000) && await agree(o, v) && await v.eval('S.id') === id && await o.eval('Net.isHost') !== await v.eval('Net.isHost'));
+  const plain = await b.page(`${url}?room=${room}`, 1100, 620, true); check('a plain invite link still waits for Join', await plain.eval(`Net.status === 'off' && UI.panel === 'friends' && document.querySelector('#code').value === '${room}'`));
+  check('no errors in the console', [h, g, v, o, plain].every(p => !p.errors.length), [h, g, v, o, plain].map(p => p.errors));
 } catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }
 console.log(bad ? `${bad} problem(s)` : 'All good'); process.exit(bad ? 1 : 0);

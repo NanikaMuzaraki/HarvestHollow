@@ -3,8 +3,14 @@ const Game = {
   boot() {
     buildArt(); const v = parseFloat(keep('harvest-hollow-volume')); if (v >= 0 && v <= 1) Snd.vol = v;
     View.init($('#game')); UI.init(); listen($('#game')); this.invite = cleanCode(new URLSearchParams(location.search).get('room')); this.title();
-    if (this.invite) UI.open('friends');
+    if (this.invite) { UI.open('friends'); this.fromRoom(new URLSearchParams(location.search)); }
     this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
+  },
+  // Started from a Game Holder room: ?room=CODE&name=Ana&host=1. The host's own farm opens for everyone, the others walk in. A plain invite link has no host
+  fromRoom(q) {
+    if (!q.has('host')) return; farmerName = cleanName(q.get('name')) || farmerName;   // this name is only for the match, so it is not kept
+    if (q.get('host') !== '1') return Co.join(this.invite);
+    if (this.stored) this.load('farm'); else this.fresh(); P.name = farmerName; Co.open(this.invite);
   },
   title() { this.on = false; this.stored = storedSave('farm'); this.friendFarm = storedSave('friend'); if (this.stored) { S = this.stored; takeSeat(homePid); } else newGame(7, homePid, farmerName); S = JSON.parse(JSON.stringify(S)); S.min = 1000; S.weather = 'sun'; S.beds = {}; be(myPid); UI.dirty = true; },
   // ---- starting and stopping ----

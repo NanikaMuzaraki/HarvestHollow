@@ -4,7 +4,7 @@ This file lets you pick the project up on another computer. It is updated after 
 
 ## Start here
 
-1. Copy this whole folder to the other computer. **It is not in git and not on GitHub yet**, so nothing moves by itself.
+1. Get it with `git clone https://github.com/NanikaMuzaraki/HarvestHollow.git`, or `git pull` if it is already there. It is live at https://nanikamuzaraki.github.io/HarvestHollow/.
 2. Open the folder in Claude Code and say: **"Read CONTINUE.md and docs/PLAN.md, then let's continue."**
 3. To play, open `index.html`. There is nothing to install and no build step.
 
@@ -29,15 +29,16 @@ In the game:
 - First automation link: a jar beside a chest takes crops from it and puts the preserves back
 - Bag, crafting, journal, machines, friends and settings pages, and a "first steps" goal guide
 - Saving every night and on demand, plus saving a farm to a file and loading it on another computer
-- Co-op for 2 to 4 players, with a farm code or an invite link
+- Co-op for 2 to 4 players, with a farm code, an invite link, or a Game Holder room
 
 ### Last worked on
 
+- Game Holder rooms can start the game (`?room=CODE&name=Ana&host=1`): the host's saved farm opens, or a new one, and the others join by themselves. See `fromRoom` in `src/main.js`.
 - Wrote `tools/test.mjs` (alone) and `tools/coop-test.mjs` (two players over the real connection), and `README.md`.
 - Fixed: numbers were hard to read (digits now come from a system font), "fi" looked like "A", Elara's portrait was cut off, the held item's name was hard to read, messages covered the tabs of an open page, and the 2 AM message named you instead of saying "you".
 - Fixed in co-op: if the leader left while everyone else was in bed, the night never started.
 
-**Tested:** every step of the first-version loop, a reload, both kinds of night, withering, repeat harvests, and all pages except Friends inside a game alone. In co-op: joining, both working, shopping, sleeping, leaving, coming back, and the leader leaving and visiting.
+**Tested:** every step of the first-version loop, a reload, both kinds of night, withering, repeat harvests, and all pages except Friends inside a game alone. In co-op: joining, both working, shopping, sleeping, leaving, coming back, the leader leaving and visiting, and a room start with two players, also through the real Game Holder page.
 
 **Not tested:** sound (never listened to), three or four players, two real computers on different networks, the invite link, the file buttons (only the reading of a farm file was checked), other browsers than Chrome, small windows, and long play. Prices and pace are first guesses.
 
@@ -68,5 +69,4 @@ Left out on purpose for now: a house interior, fertilizer, music, the village (a
 
 ## Open questions for you
 
-- Should this get its own GitHub repository, like Bonesoul?
 - Is a day of 14 real minutes about right?

@@ -101,7 +101,7 @@ const Co = {
     if (t - this.posAt > 80 && Net.people.size) { this.posAt = t; Net.send('u', { x: Math.round(P.x * 10) / 10, y: Math.round(P.y * 10) / 10, d: P.dir, w: Me.walking ? 1 : 0, s: Me.swingId, t: Me.tool, p: myPid }); }
   },
 
-  open() { if (Net.status === 'off') Net.enter(randomId(5), true, () => this.hello()); },
+  open(code = randomId(5)) { if (Net.status === 'off') Net.enter(code, true, () => this.hello()); },
   join(code) { if (Net.status === 'off' && code) Net.enter(code, false, () => this.hello()); },
   link: () => location.origin === 'null' || location.protocol === 'file:' ? '' : location.origin + location.pathname + '?room=' + Net.code
 };
