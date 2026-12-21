@@ -1,0 +1,50 @@
+// The farm: a fixed, hand-placed layout. Things that change (trees, rocks, soil, machines) live in the save instead.
+const MW = 56, MH = 44;
+const GRASS = 0, ROAD = 1, WATER = 2, WOODS = 3;
+const at = (x, y) => y * MW + x;
+const inMap = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+const PLACE = {
+  house: { x: 21, y: 5, w: 6, h: 4 }, door: { x: 23, y: 8 },
+  bin: { x: 28, y: 8, w: 2, h: 1 },
+  coop: { x: 36, y: 5, w: 4, h: 3 }, coopDoor: { x: 38, y: 7 },
+  yard: { x: 33, y: 4, w: 11, h: 10 }, gate: { x: 38, y: 13 },
+  stall: { x: 45, y: 17, w: 3, h: 1 },
+  bridge: { x: 26, y: 31, w: 2, h: 3 }, bridgeSign: { x: 25, y: 30 },
+  roadSign: { x: 51, y: 18 }, start: { x: 23, y: 10 }
+};
+const inRect = (r, x, y) => x >= r.x && y >= r.y && x < r.x + (r.w || 1) && y < r.y + (r.h || 1);
+
+const TERRAIN = new Uint8Array(MW * MH);     // what the ground is
+const BLOCKED = new Uint8Array(MW * MH);     // buildings, fences, signs
+const SCENERY = [];                          // trees at the edge of the map, never felled
+const FENCES = [];
+(function buildMap() {
+  const set = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) TERRAIN[at(x, y)] = t; };
+  set(0, 0, MW - 1, 3, WOODS); set(0, MH - 3, MW - 1, MH - 1, WOODS); set(0, 0, 2, MH - 1, WOODS); set(MW - 3, 0, MW - 1, MH - 1, WOODS);
+  set(3, 4, 5, 9, WOODS); set(48, 4, 52, 8, WOODS); set(3, 38, 6, 40, WOODS); set(46, 37, 52, 40, WOODS);
+  set(23, 9, 24, 20, ROAD); set(23, 19, MW - 1, 20, ROAD); set(26, 20, 27, 30, ROAD); set(25, 14, 38, 14, ROAD); set(44, 18, 48, 18, ROAD); set(26, 34, 27, 35, ROAD); set(25, 9, 29, 9, ROAD);
+  for (let y = 17; y <= 27; y++) for (let x = 5; x <= 14; x++) { const u = (x - 9.3) / 4.1, v = (y - 21.8) / 3.4; if (u * u + v * v < 1) TERRAIN[at(x, y)] = WATER; }
+  for (let x = 0; x < MW; x++) { const near = x >= 24 && x <= 29, b = near ? 0 : Math.round(Math.sin(x * .28) * .8 + (x > 38 ? 1 : 0)); for (let y = 31 + b; y <= 33 + b; y++) TERRAIN[at(x, y)] = WATER; }
+  const block = r => { for (let y = r.y; y < r.y + (r.h || 1); y++) for (let x = r.x; x < r.x + (r.w || 1); x++) BLOCKED[at(x, y)] = 1; };
+  [PLACE.house, PLACE.bin, PLACE.coop, PLACE.stall, PLACE.bridgeSign, PLACE.roadSign].forEach(block);
+  const yd = PLACE.yard;
+  for (let y = yd.y; y < yd.y + yd.h; y++) for (let x = yd.x; x < yd.x + yd.w; x++) {
+    if ((x === yd.x || x === yd.x + yd.w - 1 || y === yd.y || y === yd.y + yd.h - 1) && !(x === PLACE.gate.x && y === PLACE.gate.y)) { BLOCKED[at(x, y)] = 1; FENCES.push({ x, y }); }
+  }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (TERRAIN[at(x, y)] === WOODS) {
+    BLOCKED[at(x, y)] = 1;
+    if ((x + y * 2) % 3 === 0 || hash2(x, y, 5) < .12) SCENERY.push({ x, y, ox: Math.round(hash2(x, y, 6) * 6 - 3), oy: Math.round(hash2(x, y, 7) * 6 - 3), kind: hash2(x, y, 8) < .62 ? 'pine' : 'tree', v: Math.floor(hash2(x, y, 9) * 3) });
+  }
+})();
+const inYard = (x, y) => inRect(PLACE.yard, x, y);
+const onBridge = (x, y) => inRect(PLACE.bridge, x, y);
+const isWater = (x, y) => inMap(x, y) && TERRAIN[at(x, y)] === WATER && !(S.bridge && onBridge(x, y));
+// Can this tile hold soil or a placed object?
+const openGround = (x, y) => inMap(x, y) && TERRAIN[at(x, y)] === GRASS && !BLOCKED[at(x, y)] && !inYard(x, y);
+const objAt = (x, y) => S.objs[at(x, y)];
+const soilAt = (x, y) => S.soil[at(x, y)];
+function solidAt(x, y) {
+  if (!inMap(x, y) || BLOCKED[at(x, y)] || isWater(x, y)) return true;
+  const o = objAt(x, y); if (!o) return false;
+  return o.t === 'tree' || o.t === 'rock' || !!(MACHINES[o.t] && MACHINES[o.t].solid);
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harvest Hollow</title>
+<meta name="description" content="Grow a neglected farm into a thriving one, by hand or with machines. Alone or with up to three friends.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23985a9f' d='M4 6h8v2h1v4h-1v2h-2v1H6v-1H4v-2H3V8h1z'/%3E%3Cpath fill='%23c588bd' d='M5 7h3v3H5z'/%3E%3Cpath fill='%2363a43f' d='M7 2h2v4H7zM4 2h2v2h1v2H5V4H4zM10 2h2v2h-1v2H9V4h1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/menus.css">
+</head>
+<body>
+<canvas id="game" class="px" aria-label="Harvest Hollow farm"></canvas>
+<div id="names"></div>
+<div id="hud">
+  <div id="goal" hidden></div>
+  <div id="party"></div>
+  <div id="clock"></div>
+  <div id="prompt" hidden></div>
+  <div id="bottom"><div id="held"></div><div id="hotbar"></div></div>
+  <div id="energy"></div>
+  <div id="gains"></div>
+  <div id="bedbar" hidden></div>
+</div>
+<main id="title"><h1><span>Harvest</span> <span>Hollow</span></h1><div id="menu"></div></main>
+<div id="fade"></div>
+<div id="panel" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<noscript>Harvest Hollow needs JavaScript.</noscript>
+<!-- Plain scripts in order, no build step: the game runs from any web server and straight from disk -->
+<script src="src/core/util.js"></script>
+<script src="src/data/crops.js"></script>
+<script src="src/data/items.js"></script>
+<script src="src/data/machines.js"></script>
+<script src="src/data/goals.js"></script>
+<script src="src/world/map.js"></script>
+<script src="src/systems/state.js"></script>
+<script src="src/systems/inventory.js"></script>
+<script src="src/systems/farming.js"></script>
+<script src="src/systems/machines.js"></script>
+<script src="src/systems/animals.js"></script>
+<script src="src/systems/time.js"></script>
+<script src="src/systems/saving.js"></script>
+<script src="src/systems/actions.js"></script>
+<script src="src/net/commands.js"></script>
+<script src="src/net/net.js"></script>
+<script src="src/net/coop.js"></script>
+<script src="src/art/paint.js"></script>
+<script src="src/art/people.js"></script>
+<script src="src/art/nature.js"></script>
+<script src="src/art/things.js"></script>
+<script src="src/core/audio.js"></script>
+<script src="src/core/input.js"></script>
+<script src="src/player.js"></script>
+<script src="src/render.js"></script>
+<script src="src/ui/ui.js"></script>
+<script src="src/ui/panels.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

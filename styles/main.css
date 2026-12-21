@@ -1,0 +1,28 @@
+@font-face { font-family: 'Pixelify'; src: url('../assets/fonts/PixelifySans.ttf'); font-weight: 400 700; font-display: block; unicode-range: U+0-2F, U+3A-FFFF; } /* no digits: its 5 looks like an S, so numbers come from the next font in the list */
+:root {
+  --ink: #2b2430; --paper: #f6e9c6; --paper-2: #ead7a8; --line: #bfa06c; --sign: #22483f; --sign-2: #17332f; --cream: #fff6da; --red: #b63c35; --gold: #f2c14b; --leaf: #3a7a37;
+  /* stepped corners, like everything else here made of pixels */
+  --notch: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { font-size: clamp(14px, .55vw + .7vh + 1.5px, 22px); }
+body { overflow: hidden; height: 100vh; background: #2c5f41; color: var(--ink); font: 500 1rem/1.35 'Pixelify', Tahoma, Verdana, 'DejaVu Sans', sans-serif; font-variant-ligatures: none; user-select: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; } button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.px { image-rendering: pixelated; }
+#game { position: fixed; inset: 0; display: block; }
+kbd { font: inherit; font-size: .82em; padding: 0 .35em; background: var(--cream); color: var(--ink); box-shadow: 0 2px 0 var(--line); margin-right: .2em; }
+#fade { position: fixed; inset: 0; background: #1b1a33; opacity: 0; pointer-events: none; transition: opacity .7s; } #fade.on { opacity: 1; transition: opacity .25s; }
+
+#title { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.6rem; padding: 0 clamp(1.5rem, 8vw, 9rem); background: linear-gradient(90deg, rgba(18, 40, 38, .86), rgba(18, 40, 38, .55) 38%, transparent 66%); }
+.playing #title { display: none; }
+h1 { font-size: clamp(3.2rem, 9.5vw, 8rem); line-height: .82; font-weight: 700; color: var(--cream); text-shadow: 0 .05em 0 var(--red), 0 .1em 0 var(--sign-2); } h1 span { display: block; } h1 span + span { color: var(--gold); margin-left: .55em; }
+#menu { display: grid; gap: .55rem; width: min(24rem, 100%); }
+.big { text-align: left; padding: .6rem 1rem .7rem; background: var(--red); color: var(--cream); clip-path: var(--notch); } .big b { display: block; font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
+.big.plain { background: var(--sign); } .big:hover { background: #cc4a3a; } .big.plain:hover { background: #2e5f52; } .big:focus-visible { outline-offset: -5px; }
+#menu .note { color: var(--cream); } 
+#toasts { position: fixed; left: 50%; top: 1rem; transform: translateX(-50%); display: grid; gap: .4rem; justify-items: center; pointer-events: none; z-index: 5; width: min(34rem, 44vw); }
+.toast { background: var(--sign-2); color: var(--cream); padding: .35rem .9rem .45rem; clip-path: var(--notch); text-align: center; transition: opacity .35s; } .toast.good { background: var(--leaf); } .toast.bad { background: #8f2f34; } .toast.out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,0 +1,51 @@
+// Two players on one farm, over the real connection (needs the internet): node tools/coop-test.mjs [folder for screenshots]
+import { launch, sleep } from './shot.mjs'; import { pathToFileURL, fileURLToPath } from 'node:url'; import { mkdirSync } from 'node:fs'; import { join } from 'node:path';
+const url = pathToFileURL(fileURLToPath(new URL('../index.html', import.meta.url))).href, shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true });
+let bad = 0; const check = (name, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok || more === '' ? '' : '  -> ' + JSON.stringify(more)}`); };
+const b = await launch();
+const until = async (p, x, ms = 5000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.eval(x)) return true; await sleep(80); } return false; };
+const tap = async (p, sel) => { const r = await p.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); if (!r) throw new Error('Cannot click ' + sel); await p.click(...r); await sleep(120); };
+const stand = async (p, x, y, dir) => { await p.eval(`P.x = ${x} * TILE + 8; P.y = ${y} * TILE + 12; P.dir = '${dir}'; View.camera(P.x, P.y, 0)`); await sleep(80); };
+// Everything both should agree on. Clock and position are left out: they move all the time
+const farm = `JSON.stringify([S.id, S.day, S.coins, S.weather, S.next, S.coop, S.bridge, S.goals, S.stats, S.bin, Object.entries(S.soil).sort(), Object.entries(S.objs).sort(), Object.entries(S.farmers).sort().map(([k, f]) => [k, f.name, f.look, f.inv, f.energy, f.water])].map(v => v), (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)`;
+const agree = async (p, q) => { for (let i = 0; i < 40; i++) { const [x, y] = await Promise.all([p.eval(farm), q.eval(farm)]); if (x === y) return true; await sleep(100); } return false; };
+const join2 = async (p, code) => { await tap(p, '#menu [data-do=friends]'); await p.eval(`document.querySelector('#code').value = '${code}'`); await tap(p, '[data-do=join]'); return until(p, 'Game.on', 45000); };
+const bed = async p => { await stand(p, 23, 9, 'up'); await p.key('KeyE'); await sleep(80); await tap(p, '[data-do=sleep]'); };
+try {
+  const h = await b.page(url, 1100, 620, true), g = await b.page(url, 1100, 620, true);
+  check('two different players', await h.eval('homePid') !== await g.eval('homePid'));
+  await h.eval(`setFarmerName('Ash')`); await g.eval(`setFarmerName('Birch')`); await tap(h, '#menu [data-do=new]'); await h.eval(`for (let y = 9; y < 17; y++) for (let x = 15; x < 23; x++) delete S.objs[at(x, y)]`);
+  await h.key('Escape'); await tap(h, '[data-tab=friends]'); await tap(h, '[data-do=host]'); if (!await until(h, `Net.status === 'in' && Net.isHost`, 30000)) throw new Error('The farm did not open: ' + await h.eval('Net.note'));
+  const code = await h.eval('Net.code'); check('the farm has a code', /^[A-Z0-9]{5}$/.test(code)); await h.key('Escape');
+  let t = Date.now(); if (!await join2(g, code)) throw new Error('Birch could not join: ' + await g.eval('Net.note')); console.log(`     joined after ${((Date.now() - t) / 1000).toFixed(1)} s`);
+  check('the visitor is not the leader', await g.eval('Co.guest()') && await h.eval('Net.isHost')); check('both have the same farm', await agree(h, g)); check('two farmers with different looks', await h.eval(`(f => f.length === 2 && f[0].look !== f[1].look)(Object.values(S.farmers))`));
+
+  // ---- both work ----
+  await stand(h, 17, 13, 'up'); await stand(g, 20, 13, 'up'); check('they see each other', await until(h, `[...Co.mates.values()].some(m => m.seen && Math.abs(m.x - 20 * 16 - 8) < 2)`) && await until(g, `[...Co.mates.values()].some(m => m.seen && Math.abs(m.x - 17 * 16 - 8) < 2)`));
+  for (const p of [h, g]) { await p.key('Digit1'); await p.key('Space'); } check('both till', await until(h, `soilAt(17, 12) && soilAt(20, 12)`) && await until(g, `soilAt(17, 12) && soilAt(20, 12)`)); await sleep(400);
+  for (const p of [h, g]) { await p.key('Digit5'); await p.key('Space'); await sleep(300); await p.key('Digit2'); await p.key('Space'); } check('both plant and water', await until(g, `[17, 20].every(x => soilAt(x, 12).crop && soilAt(x, 12).wet)`)); await sleep(400);
+  check('each has their own bag and energy', await h.eval(`countOf('turnip_seed') === 9 && P.energy === 96`) && await g.eval(`countOf('turnip_seed') === 4 && P.energy === 96`), [await h.eval('P.energy'), await g.eval('P.energy')]);
+  check('the farms still match', await agree(h, g)); if (shots) { await h.shot(join(shots, 'coop-ash.png')); await g.shot(join(shots, 'coop-birch.png')); }
+  await h.eval(`S.coins = 2000; S.min = 600; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.coins === 2000'); await stand(g, 46, 18, 'up'); await g.key('KeyE'); check('the visitor can shop', await g.eval('UI.panel') === 'shop'); await tap(g, '[data-id=sprinkler][data-n="1"]');
+  check('coins are shared, the sprinkler is not', await until(h, 'S.coins === 1780') && await until(g, `S.coins === 1780 && countOf('sprinkler') === 1`) && await h.eval(`countOf('sprinkler')`) === 0); await g.key('Escape');
+  const same = await Promise.all([h, g].map(p => p.eval('S.min * 1 + minuteCarry'))); check('the clocks agree', Math.abs(same[0] - same[1]) < 2, same);
+
+  // ---- nights ----
+  await bed(h); await sleep(500); check('one in bed does not end the day', await h.eval('S.day') === 1 && await h.eval('Me.inBed()') && await g.eval(`Object.keys(S.beds).length`) === 1); if (shots) await h.shot(join(shots, 'coop-bed.png'));
+  await bed(g); check('the night starts when both are in bed', await until(h, `S.day === 2 && UI.panel === 'morning'`) && await until(g, `S.day === 2 && UI.panel === 'morning'`)); await sleep(500);
+  for (const p of [h, g]) await tap(p, '#panel [data-do=close]'); check('the crops grew for both', await g.eval('soilAt(20, 12).crop.age') === 1 && await agree(h, g));
+
+  // ---- a reload and coming back ----
+  const seeds = await g.eval(`countOf('turnip_seed')`); await g.eval('location.reload()'); check('the leader notices someone leaving', await until(h, 'Net.people.size === 0', 20000)); await sleep(1500);
+  check('a visitor can come back', await join2(g, code), await g.eval('Net.note').catch(String)); check('to the same bag, not a new one', await g.eval(`countOf('turnip_seed')`) === seeds && await h.eval('Object.keys(S.farmers).length') === 2); check('and the same farm', await agree(h, g));
+
+  // ---- the leader leaves while the other one is in bed ----
+  await bed(g); await sleep(400); const mark = await h.eval('S.coins'); await h.key('Escape'); await tap(h, '[data-tab=settings]'); await tap(h, '[data-do=quit]'); check('the leader is back at the title', await h.eval('!Game.on'));
+  check('the other one leads now', await until(g, 'Net.isHost', 15000)); check('and their night starts', await until(g, `S.day === 3 && UI.panel === 'morning'`, 4000), await g.eval('[S.day, UI.panel]')); if (await g.eval('UI.panel')) await tap(g, '#panel [data-do=close]');
+  check('with the whole farm', await g.eval('S.coins') === mark && await g.eval('!!soilAt(17, 12).crop')); await sleep(300); check('kept as a copy, not over an own farm', await g.eval(`!!storedSave('friend') && !storedSave('farm')`));
+  check('the first leader still has the farm', await h.eval(`storedSave('farm').coins`) === mark);
+  check('the first leader can visit', await join2(h, code)); check('the farms match again', await agree(h, g) && await h.eval('S.day') === 3 && await h.eval('Co.guest()'));
+  check('the old farm of the first leader is untouched', await h.eval(`storedSave('farm').day`) === 2);
+  check('no errors in the console', !h.errors.length && !g.errors.length, [h.errors, g.errors]);
+} catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }
+console.log(bad ? `${bad} problem(s)` : 'All good'); process.exit(bad ? 1 : 0);

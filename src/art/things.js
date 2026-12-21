@@ -1,0 +1,127 @@
+// Buildings, machines and icons, and buildArt(), which draws every picture once when the game starts
+const plank = (p, x, y, w, h, r, gap = 5) => {
+  p.rect(x, y, w, h, r[2]);
+  for (let j = 0; j < h; j += gap) { p.rect(x, y + j, w, 1, r[3]).rect(x, y + Math.min(h, j + gap) - 1, w, 1, r[1]); for (let i = (j / gap * 13) % 23; i < w; i += 23) p.rect(x + i, y + j, 1, Math.min(h - j, gap) - 1, r[1]); }
+};
+// Sloping roof made of rows of shingles
+const roof = (p, y0, y1, x0, x1, spread, r) => {
+  for (let y = y0; y <= y1; y++) {
+    const t = (y - y0) / (y1 - y0), a = Math.round(x0 - spread * t), b = Math.round(x1 + spread * t), row = Math.floor((y - y0) / 5), k = (y - y0) % 5;
+    for (let x = a; x <= b; x++) {
+      const q = x + (row % 2) * 4 + 80, j = q % 8, n = hash2(Math.floor(q / 8), row, 3); let c = r[k === 4 ? 1 : k === 0 ? 3 : 2];
+      if (j === 0 || (k === 3 && (j === 1 || j === 7))) c = r[1]; else if (n > .8 && k < 3) c = r[3]; else if (n < .12) c = r[1];
+      if (x < a + 2) c = r[4]; if (x > b - 2) c = r[0]; p.px(x, y, c);
+    }
+  }
+  p.rect(x0, y0 - 2, x1 - x0 + 1, 3, r[1]).rect(x0, y0 - 2, x1 - x0 + 1, 1, r[4]);
+};
+const windowAt = (p, x, y, w, h, lit) => {
+  const g = lit ? ['#e4943a', '#f7c14d', '#ffe48a', '#fff6c8'] : RAMP.glass, W = RAMP.wood;
+  p.rect(x - 1, y - 1, w + 2, h + 2, W[1]).rect(x, y, w, h, g[2]).rect(x, y, w, 2, g[1]).line(x + 1, y + h - 2, x + w - 3, y + 2, g[3]).rect(x + (w >> 1), y, 1, h, W[1]).rect(x, y + (h >> 1), w, 1, W[1]).rect(x - 2, y + h + 1, w + 4, 2, W[3]);
+};
+const snowCap = (p, x0, x1, y, s) => { for (let x = x0; x < x1; x++) p.rect(x, y, 1, 5 + Math.floor(hash2(x >> 2, s, 4) * 5), '#f4fbfb'); };
+const houseArt = (season, lit) => paint(100, 98, p => {          // six tiles wide, bottom row 96
+  const c = RAMP.cream, W = RAMP.wood, R = RAMP.red, K = RAMP.teal;
+  plank(p, 5, 54, 90, 38, c); p.rect(5, 54, 3, 38, W[2]).rect(92, 54, 3, 38, W[1]).rect(5, 54, 90, 4, c[0]);
+  for (let x = 4; x < 96; x += 8) p.box(x, 91, 8, 5, RAMP.rock);
+  p.box(70, 4, 11, 24, RAMP.rock).rect(68, 3, 15, 3, RAMP.rock[3]).rect(68, 5, 15, 1, RAMP.rock[1]);
+  roof(p, 16, 55, 13, 86, 12, R);
+  for (let i = 0; i < 17; i++) p.rect(41 - i, 34 + i, i * 2 + 1, 1, c[i < 15 ? 3 : 2]);
+  for (let i = 0; i < 20; i++) p.rect(40 - i, 31 + i, 3, 2, R[3]).rect(40 + i, 31 + i, 3, 2, R[1]);
+  windowAt(p, 38, 42, 7, 6, lit);
+  if (season === 3) snowCap(p, 11, 90, 14, 1);
+  p.rect(33, 67, 18, 25, W[0]).rect(35, 69, 14, 23, K[2]).rect(35, 69, 14, 1, K[3]); [39, 44].forEach(x => p.rect(x, 70, 1, 22, K[1]));
+  p.rect(38, 72, 8, 6, lit ? '#ffe48a' : RAMP.glass[2]).rect(46, 81, 2, 2, RAMP.straw[3]);
+  p.rect(29, 62, 26, 3, R[2]).rect(29, 62, 26, 1, R[3]).rect(29, 65, 26, 1, R[0]).rect(31, 92, 22, 4, W[3]).rect(31, 95, 22, 1, W[1]);
+  windowAt(p, 13, 68, 12, 12, lit); windowAt(p, 61, 68, 24, 12, lit);
+  const petals = [['#f9c2c4', '#f7da7d'], ['#e8754a', '#fff0e8'], ['#f7a83f', '#985a9f'], ['#ffffff', '#dcecef']][season];
+  for (const [x, w] of [[11, 16], [59, 28]]) {
+    p.box(x, 83, w, 5, W); for (let i = 1; i < w - 1; i += 2) p.rect(x + i, 80 + (i >> 1) % 2, 2, 3, season === 3 ? '#ffffff' : RAMP.green[2 + (i >> 1) % 2]);
+    for (let i = 2; i < w - 2; i += 4) p.rect(x + i, 79 + (i >> 2) % 2, 2, 2, petals[(i >> 2) % 2]);
+  }
+});
+const coopArt = (season, lit) => paint(68, 68, p => {
+  const c = RAMP.cream, W = RAMP.wood, dark = '#3a2530';
+  plank(p, 5, 36, 58, 28, RAMP.red); p.rect(5, 36, 58, 4, RAMP.red[0]).rect(5, 40, 3, 24, c[3]).rect(60, 40, 3, 24, c[2]);
+  roof(p, 10, 37, 11, 56, 9, RAMP.straw); if (season === 3) snowCap(p, 9, 60, 8, 5);
+  p.rect(33, 45, 16, 19, c[3]).rect(35, 47, 12, 17, lit ? '#f7c14d' : dark).rect(40, 47, 1, 17, c[2]).rect(35, 56, 12, 1, c[2]);
+  windowAt(p, 14, 46, 11, 9, lit); p.blob(33, 26, 6, 6, c).blob(33, 26, 4, 4, [dark]).rect(32, 21, 2, 10, c[2]);
+  p.rect(52, 55, 9, 9, W[2]).rect(52, 55, 9, 1, W[4]).rect(53, 53, 7, 3, RAMP.straw[3]);
+});
+const ruinArt = () => paint(68, 68, p => {
+  const W = RAMP.wood, G = RAMP.green;
+  for (let x = 4; x < 62; x += 8) if (hash2(x, 1, 2) > .2) p.box(x, 58, 8, 6, RAMP.rock);
+  plank(p, 5, 46, 16, 13, W); p.rect(5, 30, 4, 30, W[1]).rect(5, 30, 1, 30, W[3]).rect(58, 38, 4, 21, W[1]).rect(58, 38, 1, 21, W[3]).line(9, 34, 40, 56, W[1], 3).line(9, 33, 40, 55, W[3], 2).rect(48, 50, 12, 4, W[2]).rect(48, 50, 12, 1, W[3]);
+  p.blob(24, 60, 6, 4, G).blob(52, 60, 7, 4, G).blob(38, 61, 4, 3, G);
+});
+// The stall comes in two layers, so Elara can stand between them
+const stallArt = back => paint(56, 60, p => {
+  const W = RAMP.wood;
+  if (back) { p.rect(4, 14, 3, 42, W[1]).rect(4, 14, 1, 42, W[3]).rect(49, 14, 3, 42, W[1]).rect(49, 14, 1, 42, W[3]); return; }
+  p.rect(3, 40, 50, 16, W[2]).rect(3, 40, 50, 3, W[4]).rect(3, 43, 50, 1, W[0]); for (let x = 9; x < 53; x += 8) p.rect(x, 44, 1, 12, W[1]); p.rect(3, 55, 50, 1, W[0]);
+  p.rect(7, 36, 13, 5, W[1]).rect(36, 36, 13, 5, W[1]); [[9, 35], [13, 34], [17, 35]].forEach(([x, y]) => p.blob(x, y, 2.6, 2.6, RAMP.purple)); [[39, 34], [45, 34]].forEach(([x, y]) => p.blob(x, y, 3.6, 3, RAMP.orange));
+  for (let x = 1; x < 55; x++) { const on = Math.floor((x - 1) / 6) % 2, r = on ? RAMP.teal : RAMP.cream, d = (x - 1) % 6; p.rect(x, 4, 1, 12, r[on ? 2 : 3]).rect(x, 4, 1, 2, r[4]).rect(x, 16, 1, d === 0 || d === 5 ? 2 : 4, r[on ? 1 : 2]); }
+});
+const binArt = () => paint(34, 26, p => { const W = RAMP.wood, S_ = RAMP.straw, I = RAMP.iron[1]; plank(p, 2, 10, 30, 14, W, 7); p.rect(2, 10, 2, 14, I).rect(30, 10, 2, 14, I).rect(1, 5, 32, 6, W[3]).rect(1, 5, 32, 1, W[4]).rect(1, 10, 32, 1, W[0]).rect(14, 9, 6, 4, S_[2]).rect(14, 9, 6, 1, S_[4]); });
+const fenceArt = (l, r, u) => paint(16, 26, p => {
+  const c = RAMP.cream; for (const [on, x] of [[l, 0], [r, 8]]) if (on) p.rect(x, 11, 8, 3, c[3]).rect(x, 13, 8, 1, c[1]).rect(x, 17, 8, 3, c[3]).rect(x, 19, 8, 1, c[1]);
+  if (u) p.rect(7, 0, 2, 12, c[2]); p.rect(6, 7, 4, 17, c[3]).rect(9, 8, 1, 16, c[1]).rect(7, 6, 2, 1, c[4]);
+});
+const signArt = () => paint(18, 22, p => { const W = RAMP.wood; p.rect(8, 12, 3, 9, W[1]).box(1, 3, 16, 10, W).rect(3, 6, 10, 1, W[0]).rect(3, 9, 7, 1, W[0]); });
+const bridgeArt = whole => paint(36, 58, p => {
+  const W = RAMP.wood, post = (x, y, h) => p.rect(x, y, 3, h, W[1]).rect(x, y, 1, h, W[3]);
+  for (let y = 3; y < 54; y += 5) { if (!whole && y > 12 && y < 42) continue; p.box(3, y, 30 - (!whole && (y === 8 || y === 43) ? 14 : 0), 5, W); }
+  if (whole) { post(2, 0, 56); post(31, 0, 56); } else [[2, 0], [31, 0], [2, 42], [31, 42], [2, 24]].forEach(([x, y]) => post(x, y, 12));
+});
+const chestArt = () => paint(18, 20, p => { const W = RAMP.wood; p.rect(1, 8, 16, 10, W[2]).rect(1, 8, 16, 1, W[0]).rect(1, 2, 16, 6, W[3]).rect(2, 1, 14, 1, W[4]).rect(1, 17, 16, 1, W[1]); [3, 13].forEach(x => p.rect(x, 2, 2, 16, RAMP.iron[2])); p.rect(7, 6, 4, 5, RAMP.straw[3]).rect(8, 8, 2, 2, INK); });
+const jarArt = f => paint(18, 24, p => { const g = RAMP.glass; p.rect(3, 9, 12, 13, f ? '#e8754a' : g[2]).rect(2, 11, 14, 9, f ? '#cc4a3a' : g[1]).rect(3, 11, 2, 9, g[4]).rect(3, 21, 12, 1, g[0]); if (f) p.rect(8, 11 + f, 2, 2, '#f8a868').rect(13, 19 - f, 2, 2, '#f8a868'); p.rect(4, 6, 10, 3, RAMP.straw[2]).rect(4, 6, 10, 1, RAMP.straw[4]).blob(9, 5, 7, 3, RAMP.red).rect(6, 14, 7, 4, RAMP.cream[3]); });
+const sprinklerArt = () => paint(16, 18, p => { const I = RAMP.iron; p.rect(7, 8, 2, 7, I[2]).box(4, 13, 8, 3, I).rect(2, 6, 12, 2, I[3]).rect(2, 7, 12, 1, I[1]).blob(8, 5, 3, 3, RAMP.teal).px(2, 5, I[4]).px(13, 5, I[4]); });
+
+// ---- 16 x 16 icons ----
+const ICON = (() => {
+  const { wood: W, iron: I, teal: K, straw: Y, red: R, green: G, white: N, cream: C, purple: V, orange: O, rock } = RAMP;
+  const o = {
+    hoe: p => p.line(3, 13, 11, 4, W[1], 2).line(3, 12, 11, 3, W[3]).rect(8, 2, 6, 2, I[3]).rect(12, 3, 2, 4, I[2]),
+    can: p => p.box(4, 6, 7, 7, K).rect(5, 4, 5, 1, K[3]).rect(10, 5, 1, 2, K[1]).line(11, 10, 14, 6, K[2]).rect(13, 5, 2, 2, K[4]).rect(2, 7, 1, 4, K[1]).rect(2, 6, 2, 1, K[1]).rect(2, 11, 2, 1, K[1]),
+    axe: p => p.line(4, 13, 10, 4, W[1], 2).line(4, 12, 10, 3, W[3]).rect(9, 2, 4, 6, I[2]).rect(12, 1, 2, 8, I[4]).rect(9, 7, 3, 1, I[1]),
+    pickaxe: p => p.line(4, 13, 10, 5, W[1], 2).line(4, 12, 10, 4, W[3]).line(4, 3, 9, 3, I[3], 2).line(9, 3, 13, 9, I[2], 2).px(3, 4, I[4]).px(13, 10, I[4]),
+    wood: p => p.box(2, 8, 11, 4, W).box(3, 4, 11, 4, W).rect(2, 8, 2, 4, W[4]).rect(3, 4, 2, 4, W[4]),
+    stone: p => p.blob(6, 9, 4.6, 4, rock).blob(10, 8, 4, 4, rock),
+    hay: p => { p.box(2, 5, 12, 8, Y); for (let x = 3; x < 13; x += 2) p.px(x, 7 + x % 3, Y[1]).px(x + 1, 10 - x % 3, Y[4]); p.rect(5, 5, 1, 8, R[2]).rect(10, 5, 1, 8, R[2]); },
+    egg: p => p.blob(8, 8.5, 4.4, 5.4, RAMP.brownegg),
+    coins: p => p.blob(8, 8, 5.6, 5.6, Y).rect(7, 5, 2, 6, Y[1]),
+    sun: p => { p.blob(8, 8, 4, 4, Y); [[8, 2], [8, 13], [2, 8], [13, 8], [4, 4], [12, 4], [4, 12], [12, 12]].forEach(([x, y]) => p.px(x, y, Y[2])); },
+    rain: p => { p.blob(5, 6, 4, 3, N).blob(10, 6, 5, 4, N); [[4, 11], [8, 12], [12, 11]].forEach(([x, y]) => p.rect(x, y, 1, 3, '#84c0c6')); },
+    snow: p => { p.blob(5, 6, 4, 3, N).blob(10, 6, 5, 4, N); [[4, 12], [8, 13], [12, 12]].forEach(([x, y]) => p.px(x, y, '#ffffff')); },
+    turnip: p => p.blob(8, 9, 5.4, 5, V).rect(6, 12, 5, 1, '#ffffff').px(8, 14, '#f5f4ec').frond(8, 5, 5, 2, G).frond(8, 5, 11, 2, G),
+    potato: p => p.blob(8, 9, 6, 5, W).px(6, 8, W[1]).px(10, 10, W[1]).px(8, 6, W[1]),
+    cauliflower: p => p.frond(7, 13, 2, 7, G).frond(8, 13, 13, 7, G).blob(8, 7, 5, 4.6, C).blob(5, 5, 2.6, 2.4, C).blob(11, 5, 2.6, 2.4, C).frond(7, 13, 5, 10, G).frond(8, 13, 11, 10, G),
+    tomato: p => p.blob(8, 9, 5.6, 5, R).frond(8, 4, 5, 5, G).frond(8, 4, 11, 5, G).px(8, 3, G[1]),
+    corn: p => { p.blob(8, 7, 3.4, 5.6, Y); for (let y = 3; y < 11; y += 2) p.px(7, y, Y[1]).px(9, y + 1, Y[1]); p.frond(7, 13, 3, 7, G).frond(8, 13, 12, 7, G); },
+    pumpkin: p => p.blob(8, 9, 6.4, 5, O).rect(5, 6, 1, 7, O[1]).rect(10, 6, 1, 7, O[1]).rect(8, 2, 2, 3, G[1]),
+    cranberry: p => p.blob(5, 10, 3, 3, R).blob(11, 10, 3, 3, R).blob(8, 6, 3, 3, R).frond(8, 4, 12, 2, G),
+    winterroot: p => p.blob(8, 8, 4.4, 4, N).blob(8, 11, 2, 3, N).frond(8, 5, 5, 2, K).frond(8, 5, 11, 2, K)
+  };
+  const tint = { turnip: V, potato: W, cauliflower: K, tomato: R, corn: Y, pumpkin: O, cranberry: R, winterroot: RAMP.glass };
+  for (const id in CROPS) {
+    const r = tint[id];
+    o[id + '_seed'] = p => { p.rect(3, 2, 10, 12, C[3]).rect(3, 2, 10, 2, r[2]).rect(3, 12, 10, 2, r[2]).rect(12, 4, 1, 8, C[1]).blob(8, 8, 3, 3, r).rect(8, 4, 1, 2, G[2]); };
+    o[id + '_jar'] = p => { p.rect(3, 5, 10, 9, r[2]).rect(3, 5, 2, 9, r[4]).rect(12, 5, 1, 9, r[1]).rect(4, 2, 8, 2, Y[2]).rect(4, 2, 8, 1, Y[4]).rect(5, 8, 6, 4, C[4]).rect(7, 9, 2, 2, r[1]); };
+  }
+  return o;
+})();
+const Art = { tree: [], pine: [], sapling: [], weed: [], crop: {}, fence: {}, icon: {}, url: {} };
+function buildArt() {
+  for (let s = 0; s < 4; s++) { Art.tree[s] = [0, 1, 2].map(v => treeArt(s, v)); Art.pine[s] = [0, 1, 2].map(v => pineArt(s, v)); Art.sapling[s] = saplingArt(s); Art.weed[s] = [0, 1, 2].map(v => weedArt(s, v)); }
+  Art.rock = [0, 1].map(rockArt); Art.twig = [0, 1].map(twigArt); Art.hen = [0, 1, 2].map(v => [0, 1, 2].map(f => henArt(v, f)));
+  for (const id in CROPS) Art.crop[id] = [0, 1, 2, 3, 4, 5].map(n => cropArt(id, n));
+  Art.house = [0, 1, 2, 3].map(s => [houseArt(s, 0), houseArt(s, 1)]); Art.coop = [0, 1, 2, 3].map(s => [coopArt(s, 0), coopArt(s, 1)]);
+  Art.ruin = ruinArt(); Art.stallBack = stallArt(true); Art.stall = stallArt(false); Art.bin = binArt(); Art.sign = signArt(); Art.bridge = [bridgeArt(false), bridgeArt(true)];
+  Art.chest = chestArt(); Art.jar = [0, 1, 2].map(jarArt); Art.sprinkler = sprinklerArt(); Art.egg = paint(10, 10, p => p.blob(5, 5, 3, 3.6, RAMP.brownegg));
+  const four = o => { const r = {}; for (const d of ['down', 'up', 'left', 'right']) r[d] = [0, 1, 2, 3].map(f => drawPerson(o, d, f)); return r; };
+  Art.people = LOOKS.map(four); Art.elara = drawPerson(ELARA, 'down', 0);
+  for (const f of FENCES) { const has = (x, y) => FENCES.some(q => q.x === x && q.y === y), k = [has(f.x - 1, f.y), has(f.x + 1, f.y), has(f.x, f.y - 1)].map(Number); f.k = k.join(''); if (!Art.fence[f.k]) Art.fence[f.k] = fenceArt(...k); }
+  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], hen: Art.hen[0][0], coop: Art.coop[0][0], elara: Art.elara, farmer: Art.people[0].down[0] });
+  for (const id in ICON) Art.icon[id] = paint(16, 16, ICON[id]);
+  for (const id in Art.icon) Art.url[id] = Art.icon[id].toDataURL();
+}

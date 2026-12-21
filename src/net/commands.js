@@ -1,0 +1,54 @@
+// Every change to the farm is a command. Alone, or as the leader of a co-op game, it runs here at once. A friend's browser sends it to the leader instead,
+// who runs it for that friend and sends back what changed. So: never change S from the UI, always add a command.
+const int = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+const tileOK = (x, y) => int(x, MW) && int(y, MH);
+const COMMANDS = {
+  swing: (id, x, y) => tileOK(x, y) && ITEMS[id] && ITEMS[id].kind === 'tool' && P.energy > 0 && countOf(id) > 0 && swing(id, x, y),
+  plant: (i, x, y) => tileOK(x, y) && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind === 'seed' && plant(i, x, y),
+  place: (i, x, y) => { if (!tileOK(x, y) || !int(i, INV_SLOTS) || !P.inv[i] || ITEMS[P.inv[i].id].kind !== 'place' || someoneOn(x, y)) return; if (placeObj(P.inv[i].id, x, y)) takeSlot(P.inv, i); },
+  touch: (x, y, sel) => { if (!tileOK(x, y) || !int(sel, HOTBAR)) return; P.sel = sel; const a = interactAt(x, y); if (a && typeof a.act === 'function') a.act(); },
+  swap: (i, j) => {
+    if (!int(i, INV_SLOTS) || !int(j, INV_SLOTS) || i === j) return; const a = P.inv[i], b = P.inv[j]; if (!a) return;
+    if (b && a.id === b.id && a.q === b.q && maxStack(a.id) > 1) { const k = Math.min(a.n, maxStack(a.id) - b.n); b.n += k; a.n -= k; if (!a.n) P.inv[i] = null; } else { P.inv[i] = b; P.inv[j] = a; }
+  },
+  store: (k, i, n) => { const c = S.objs[k]; if (c && c.items && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind !== 'tool') if (!moveStack(P.inv, i, c.items, n)) Hook.toast('The chest is full'); },
+  fetch: (k, i, n) => { const c = S.objs[k]; if (c && c.items && int(i, c.items.length) && c.items[i] && !moveStack(c.items, i, P.inv, n)) Hook.toast('Your bag is full'); },
+  ship: (i, n) => { if (!int(i, INV_SLOTS) || !P.inv[i]) return; if (!ITEMS[P.inv[i].id].sell) return Hook.toast('Nobody would buy that'); if (!moveStack(P.inv, i, S.bin, n)) Hook.toast('The bin is full'); },
+  unship: (i, n) => { if (int(i, S.bin.length) && S.bin[i] && !moveStack(S.bin, i, P.inv, n)) Hook.toast('Your bag is full'); },
+  craft: i => RECIPES[i] && craft(RECIPES[i]),
+  buy: (id, n) => {
+    if (!shopOpen()) return Hook.toast('Elara has gone home'); if (!int(n, 100) || !n) return;
+    const sup = SHOP_SUPPLIES.find(s => s.id === id), crop = Object.keys(CROPS).find(c => c + '_seed' === id && CROPS[c].season === seasonOf());
+    if (sup) buy(id, sup.price, n); else if (crop) buy(id, CROPS[crop].seed, n);
+  },
+  hen: () => shopOpen() && buyHen(),
+  coop: () => buildCoop(), bridge: () => fixBridge(),
+  trough: () => { const n = fillTrough(); Hook.toast(n ? `${n} hay in the trough` : S.coop.hay >= TROUGH ? 'The trough is full' : 'You have no hay. Elara sells it'); },
+  pet: i => { const h = S.coop.hens[i]; if (h) Hook.toast(petHen(h) ? `${h.name} likes that` : `${h.name} has been petted today`, 'good'); },
+  eat: i => int(i, INV_SLOTS) && eat(i),
+  machine: (k, what) => { const m = S.objs[k]; if (m && MACHINES[m.t] && MACHINES[m.t].minutes && (what === 'on' || what === 'auto')) m[what] = m[what] ? 0 : 1; },
+  take: k => { const m = S.objs[k]; if (m && m.out) emptyMachine(+k); },
+  bed: on => { if (on) S.beds[pidOf(P)] = S.min; else delete S.beds[pidOf(P)]; }
+};
+const pidOf = f => Object.keys(S.farmers).find(id => S.farmers[id] === f);
+const someoneOn = (x, y) => Co.present().some(id => { const f = S.farmers[id]; return f && f.x > x * TILE - 5 && f.x < (x + 1) * TILE + 5 && f.y > y * TILE - 1 && f.y < (y + 1) * TILE + 6; });
+
+// The one way in for the UI and the player
+function run(name, ...args) {
+  if (Co.guest()) return Co.ask(name, args);
+  COMMANDS[name](...args); afterCommand();
+}
+function runFor(pid, name, args) {                          // the leader, for a friend
+  if (!S.farmers[pid] || !Object.hasOwn(COMMANDS, name) || !Array.isArray(args)) return;
+  const me = P; P = S.farmers[pid];
+  try { COMMANDS[name](...args); } catch (e) { console.warn('Command failed', name, e); } finally { P = me; }
+  afterCommand();
+}
+function afterCommand() {
+  checkGoals(); Co.dirty = true; UI.dirty = true;
+  const here = Co.present(); if (here.length && here.every(id => id in S.beds)) finishDay();
+}
+function finishDay() {
+  Snd.hush = true; const rep = endDay(Co.present()); Snd.hush = false;
+  Co.dirty = true; Co.flush(); Co.tell('day', rep); Game.morning(rep);
+}
