@@ -2,7 +2,7 @@
 const SAVE_KEY = { farm: 'harvest-hollow-farm', friend: 'harvest-hollow-friend' };
 let saveSlot = 'farm';
 function saveGame() {
-  try { localStorage.setItem(SAVE_KEY[saveSlot], JSON.stringify(S)); return true; } catch (e) { Hook.toast('Saving failed: the browser would not store it', 'bad'); return false; }
+  keepOutfit(); try { localStorage.setItem(SAVE_KEY[saveSlot], JSON.stringify(S)); return true; } catch (e) { Hook.toast('Saving failed: the browser would not store it', 'bad'); return false; }
 }
 const cleanText = (s, n) => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, n);
 // Accepts only something that really is one of our farms, and fills in anything a newer version has added. Also used on farms sent by a friend.
@@ -20,6 +20,7 @@ function readSave(text) {
   out.bin = clean(out.bin, 30); out.farmers = {};
   for (const [id, f] of Object.entries(d.farmers)) {
     const g = newFarmer(cleanText(f.name, 14) || 'Farmer', f.look & 3, 0); g.inv = clean(f.inv, INV_SLOTS);
+    g.owned = cleanOwned(f.owned); g.wear = cleanWear(f.wear, g.look, g.owned); g.dressed = f.dressed ? 1 : 0;
     for (const k of ['x', 'y', 'energy', 'water']) if (Number.isFinite(f[k])) g[k] = f[k];
     if (['up', 'down', 'left', 'right'].includes(f.dir)) g.dir = f.dir;
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;

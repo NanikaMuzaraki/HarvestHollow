@@ -4,7 +4,7 @@
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'harvest-hollow-coop-1';
-const PARTY_MAX = 4, NET_V = 1; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PARTY_MAX = 4, NET_V = 2; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -36,7 +36,7 @@ const Net = {
   seats() { const here = [this.me, ...this.people.keys()], L = this.lead.list.filter(q => here.includes(q[0])); for (const id of here) if (!L.some(q => q[0] === id)) { let n = 0; while (L.some(q => q[1] === n)) n++; L.push([id, n]); } return L; },
   receive(k, d, from) {
     if (!d || typeof d !== 'object') return; if (!this.people.has(from)) this.people.set(from, { id: from, name: '' }); const p = this.people.get(from);
-    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Farmer'; p.v = d.v; p.look = d.look; p.pid = String(d.pid || '').slice(0, 24); this.on.known(from); if (this.isHost && this.lead.play && !d.look) this.on.joined(from); if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
+    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Farmer'; p.v = d.v; p.look = d.look; p.hi = d; p.pid = String(d.pid || '').slice(0, 24); this.on.known(from); if (this.isHost && this.lead.play && !d.look) this.on.joined(from); if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
     if (k === 'lead') return this.weigh(d, from); this.on.message(k, d, from, p);
   },
   // ---- who leads. A new leader always uses a higher term, so everyone settles on the same one ----

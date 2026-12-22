@@ -8,7 +8,7 @@ const slotHTML = (s, box, i, extra = '') => {
 const costHTML = c => Object.entries(c).map(([k, n]) => { const have = k === 'coins' ? S.coins : countOf(k); return `<span class="cost ${have >= n ? '' : 'short'}">${icon(k)}${k === 'coins' ? fmt(n) : `${Math.min(have, n)}/${n}`}</span>`; }).join('');
 
 const UI = {
-  panel: null, arg: null, dirty: true, tab: 'bag', from: -1, html: '', hudHTML: {}, gains: new Map(), labels: new Map(),
+  panel: null, arg: null, dirty: true, tab: 'bag', from: -1, trying: null, turn: 0, html: '', hudHTML: {}, gains: new Map(), labels: new Map(),
   init() {
     $('#panel').addEventListener('click', e => this.click(e, false)); $('#panel').addEventListener('contextmenu', e => { e.preventDefault(); this.click(e, true); });
     $('#title').addEventListener('click', e => this.click(e, false)); $('#bedbar').addEventListener('click', e => this.click(e, false));
@@ -24,17 +24,17 @@ const UI = {
   key(e) {
     const c = e.code;
     if (this.panel) {
-      if (c === 'Escape' || (Game.on && this.panel === 'book' && { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines' }[c] === this.tab)) { this.close(); return true; }
+      if (c === 'Escape' || (Game.on && this.panel === 'book' && { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear' }[c] === this.tab)) { this.close(); return true; }
       if (c === 'KeyE' && ['chest', 'bin', 'shop', 'machine'].includes(this.panel)) { this.close(); return true; }
-      const t = { KeyI: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines' }[c]; if (t && this.panel === 'book' && Game.on) { this.book(t); return true; }
+      const t = { KeyI: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear' }[c]; if (t && this.panel === 'book' && Game.on) { this.book(t); return true; }
       return false;
     }
     if (!Game.on) return false;
-    const t = { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', Escape: 'settings' }[c]; if (t && !e.repeat) { this.book(t); return true; } return !!t;
+    const t = { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear', Escape: 'settings' }[c]; if (t && !e.repeat) { this.book(t); return true; } return !!t;
   },
   book(tab) { this.tab = tab; this.open('book'); },
-  open(name, arg = null) { if (this.panel !== name) Snd.play('click'); this.panel = name; this.arg = arg; this.from = -1; this.html = ''; In.keys.clear(); In.down = false; this.draw(); const f = $('#panel [data-first]') || $('#panel .close'); if (f) f.focus({ preventScroll: true }); },
-  close() { const was = this.panel; this.panel = null; this.from = -1; this.html = ''; const p = $('#panel'); p.hidden = true; p.innerHTML = ''; this.dirty = true; if (was === 'morning') Game.awake(); },
+  open(name, arg = null) { if (this.panel !== name) Snd.play('click'); this.panel = name; this.arg = arg; this.from = -1; this.trying = null; this.html = ''; In.keys.clear(); In.down = false; this.draw(); const f = $('#panel [data-first]') || $('#panel .close'); if (f) f.focus({ preventScroll: true }); },
+  close() { const was = this.panel; if (was === 'book') keepOutfit(); this.panel = null; this.from = -1; this.html = ''; const p = $('#panel'); p.hidden = true; p.innerHTML = ''; this.dirty = true; if (was === 'morning') Game.awake(); },
   draw() {
     const p = $('#panel'); if (!this.panel) return; if (p.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && this.html) return;
     const body = PANELS[this.panel] && PANELS[this.panel](this.arg); if (!body) return this.close(); if (body === this.html) return;

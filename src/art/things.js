@@ -118,10 +118,9 @@ function buildArt() {
   Art.house = [0, 1, 2, 3].map(s => [houseArt(s, 0), houseArt(s, 1)]); Art.coop = [0, 1, 2, 3].map(s => [coopArt(s, 0), coopArt(s, 1)]);
   Art.ruin = ruinArt(); Art.stallBack = stallArt(true); Art.stall = stallArt(false); Art.bin = binArt(); Art.sign = signArt(); Art.bridge = [bridgeArt(false), bridgeArt(true)];
   Art.chest = chestArt(); Art.jar = [0, 1, 2].map(jarArt); Art.sprinkler = sprinklerArt(); Art.egg = paint(10, 10, p => p.blob(5, 5, 3, 3.6, RAMP.brownegg));
-  const four = o => { const r = {}; for (const d of ['down', 'up', 'left', 'right']) r[d] = [0, 1, 2, 3].map(f => drawPerson(o, d, f)); return r; };
-  Art.people = LOOKS.map(four); Art.elara = drawPerson(ELARA, 'down', 0);
+  Art.elara = drawPerson(ELARA, 'down', 0);
   for (const f of FENCES) { const has = (x, y) => FENCES.some(q => q.x === x && q.y === y), k = [has(f.x - 1, f.y), has(f.x + 1, f.y), has(f.x, f.y - 1)].map(Number); f.k = k.join(''); if (!Art.fence[f.k]) Art.fence[f.k] = fenceArt(...k); }
-  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], hen: Art.hen[0][0], coop: Art.coop[0][0], elara: Art.elara, farmer: Art.people[0].down[0] });
+  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], hen: Art.hen[0][0], coop: Art.coop[0][0], elara: Art.elara });
   for (const id in ICON) Art.icon[id] = paint(16, 16, ICON[id]);
   for (const id in Art.icon) Art.url[id] = Art.icon[id].toDataURL();
 }

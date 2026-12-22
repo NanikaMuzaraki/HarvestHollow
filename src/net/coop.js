@@ -6,13 +6,20 @@ let farmerName = cleanName(keep(NAME_KEY)) || 'Farmer';
 const setFarmerName = n => { farmerName = cleanName(n) || 'Farmer'; keep(NAME_KEY, farmerName); if (P && !Co.guest()) { P.name = farmerName; Co.dirty = true; } };
 let homePid = keep(PID_KEY); if (!homePid) { homePid = randomId(12); keep(PID_KEY, homePid); }
 
+// Your outfit is remembered apart from the farm, so you arrive at a friend's farm looking like yourself. Only once you have chosen something:
+// until then the farm gives everyone a different look
+const WEAR_KEY = 'harvest-hollow-outfit';
+const keepOutfit = () => { if (P && P.dressed) keep(WEAR_KEY, JSON.stringify({ wear: P.wear, owned: P.owned })); };
+const myOutfit = () => { try { return JSON.parse(keep(WEAR_KEY)) || null; } catch (e) { return null; } };
+function putOn(f, o) { if (!o || typeof o !== 'object') return; f.owned = cleanOwned(o.owned); f.wear = cleanWear(o.wear, f.look, f.owned); f.dressed = 1; }
+
 const LOCAL = ['x', 'y', 'dir', 'sel'];                       // each player decides these, so patches leave them out
 const Co = {
   mates: new Map(), dirty: false, rev: 0, sent: null, evs: [], actor: null, world: false, posAt: 0, askAt: 0,
   live: () => Net.status === 'in' && !!S && Game.on,
   guest() { return this.live() && !Net.isHost; },
   present() { return this.live() ? [myPid, ...[...this.mates.values()].filter(m => m.pid && Net.people.has(m.id)).map(m => m.pid)] : [myPid]; },
-  hello: () => ({ v: NET_V, name: farmerName, pid: homePid, look: Game.on ? 1 : 0 }),
+  hello: () => ({ v: NET_V, name: farmerName, pid: homePid, look: Game.on ? 1 : 0, outfit: myOutfit() }),
 
   // ---- leader ----
   welcome(id) {
@@ -21,7 +28,7 @@ const Co = {
     let m = this.mates.get(id);
     if (!m || !m.pid) {
       const used = this.present(); let pid = p.pid; while (used.includes(pid)) pid += 'b';
-      if (!S.farmers[pid]) { const looks = Object.values(S.farmers).map(f => f.look), look = [0, 1, 2, 3].find(l => !looks.includes(l)); S.farmers[pid] = newFarmer(p.name, look === undefined ? used.length % 4 : look, 5); }
+      if (!S.farmers[pid]) { const looks = Object.values(S.farmers).map(f => f.look), look = [0, 1, 2, 3].find(l => !looks.includes(l)); S.farmers[pid] = newFarmer(p.name, look === undefined ? used.length % 4 : look, 5); putOn(S.farmers[pid], p.hi && p.hi.outfit); }
       S.farmers[pid].name = p.name; m = this.mate(id); m.pid = pid; this.dirty = true;
     }
     this.flush(); Net.send('go', { s: JSON.stringify(S), pid: m.pid, rev: this.rev, c: minuteCarry }, id);

@@ -1,10 +1,10 @@
 // S is the farm and the whole save: plain JSON, nothing else needs storing. Everyone in a co-op game has a copy; only the leader changes it.
-// S.farmers holds what belongs to one person (bag, energy, water in the can, where they stand).
+// S.farmers holds what belongs to one person (bag, energy, water in the can, clothes, where they stand).
 // P is the farmer the rules are working for. That is the local player, except while the leader carries out a friend's command (src/net/commands.js).
 const SAVE_V = 1, INV_SLOTS = 30, HOTBAR = 10, MAX_ENERGY = 100, CAN_SIZE = 20;
 let S = null, P = null, myPid = '';
 function newFarmer(name, look, seeds) {
-  const f = { name, look, inv: new Array(INV_SLOTS).fill(null), sel: 0, energy: MAX_ENERGY, water: CAN_SIZE, x: PLACE.start.x * TILE + 16, y: PLACE.start.y * TILE + 10 + look * 4, dir: 'down' };
+  const f = { name, look, wear: { ...FIRST_WEAR[look & 3] }, owned: [], dressed: 0, inv: new Array(INV_SLOTS).fill(null), sel: 0, energy: MAX_ENERGY, water: CAN_SIZE, x: PLACE.start.x * TILE + 16, y: PLACE.start.y * TILE + 10 + look * 4, dir: 'down' };
   ['hoe', 'can', 'axe', 'pickaxe'].forEach((id, i) => { f.inv[i] = { id, n: 1, q: 0 }; });
   f.inv[4] = { id: 'turnip_seed', n: seeds, q: 0 };
   return f;

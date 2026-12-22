@@ -34,6 +34,12 @@ function buy(id, price, n = 1) {
   if (!give(id, n)) return false;
   S.coins -= price * n; Hook.sfx('coin'); return true;
 }
+// Puts something on, and pays for it the first time
+function dress(part, id) {
+  const it = wearItem(part, id); if (!it) return false;
+  if (!ownsWear(P, part, id)) { if (S.coins < it.price) { Hook.toast('Not enough coins'); return false; } S.coins -= it.price; P.owned.push(part + '.' + id); Hook.sfx('coin'); }
+  P.wear[part] = id; P.dressed = 1; return true;
+}
 function eat(i) {
   const s = P.inv[i], e = s && ITEMS[s.id].eat; if (!e) return false;
   if (P.energy >= MAX_ENERGY) { Hook.toast('You are not hungry'); return false; }

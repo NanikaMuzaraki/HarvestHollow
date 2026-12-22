@@ -16,7 +16,7 @@ const Game = {
   // ---- starting and stopping ----
   start() { this.on = true; UI.close(); Object.assign(Me, { swing: 0, hit: true, step: 0 }); FX.list = []; View.camera(P.x, P.y, 0); UI.dirty = true; document.activeElement.blur(); },
   load(slot) { const s = storedSave(slot); if (!s) return UI.toast('That farm could not be read', 'bad'); saveSlot = slot; S = s; takeSeat(homePid); minuteCarry = 0; this.start(); },
-  fresh() { saveSlot = 'farm'; newGame(undefined, homePid, farmerName); minuteCarry = 0; saveGame(); this.start(); },
+  fresh() { saveSlot = 'farm'; newGame(undefined, homePid, farmerName); putOn(P, myOutfit()); minuteCarry = 0; saveGame(); this.start(); },
   quit() { if (this.on) saveGame(); this.on = false; UI.close(); this.title(); },
   lineLost() { if (this.on && Net.bad) UI.toast(Net.note, 'bad'); if (S && S.beds) S.beds = {}; UI.dirty = true; },
   exportFile(s) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' })); a.href = u; a.download = `harvest-hollow-${SEASONS[seasonOf(s.day)].toLowerCase()}-${dayOfSeason(s.day)}-year-${yearOf(s.day)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); },

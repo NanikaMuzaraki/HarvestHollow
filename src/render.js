@@ -78,14 +78,14 @@ const View = {
     const tx = clamp(x - this.w / 2, 0, MW * TILE - this.w), ty = clamp(y - 10 - this.h / 2, 0, MH * TILE - this.h), t = dt ? 1 - Math.exp(-dt * 9) : 1;
     this.fx = lerp(this.fx, tx, t); this.fy = lerp(this.fy, ty, t); this.cx = Math.round(this.fx); this.cy = Math.round(this.fy);
   },
-  person(look, dir, step, walking, x, y, tool, swing) {
+  person(who, dir, step, walking, x, y, tool, swing) {
     const g = this.g, X = Math.round(x), Y = Math.round(y), behind = dir === 'up';
     const drawTool = () => {
       if (!swing || !Art.icon[tool]) return; const t = Math.min(1, (1 - swing / SWING) * 1.7), a = tool === 'can' ? .5 : lerp(-1.3, 1.1, t * t);
       g.save(); g.translate(X + { left: -6, right: 6, up: 5, down: 5 }[dir], Y - 9 - (behind ? 4 : 0)); if (dir === 'left') g.scale(-1, 1); g.rotate(a); g.drawImage(Art.icon[tool], -3, -14); g.restore();
     };
     g.fillStyle = 'rgba(30,24,50,.28)'; g.fillRect(X - 6, Y - 1, 12, 3); g.fillRect(X - 4, Y - 2, 8, 5);
-    if (behind) drawTool(); g.drawImage(Art.people[look & 3][dir][walking ? Math.floor(step) % 4 : 0], X - 10, Y - 28); if (!behind) drawTool();
+    if (behind) drawTool(); g.drawImage(personArt(who.wear, who.look)[dir][walking ? Math.floor(step) % 4 : 0], X - 10, Y - 28); if (!behind) drawTool();
   },
   draw(time) {
     const g = this.g, s = seasonOf(), cx = this.cx, cy = this.cy, W = this.w, H = this.h; if (this.season !== s) { this.season = s; this.ground = groundArt(s); }
@@ -142,8 +142,8 @@ const View = {
       put(p.y, () => { g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(X - 5, Y - 1, 10, 2); g.save(); g.translate(X, Y); if (p.left) g.scale(-1, 1); g.drawImage(Art.hen[h.v][f], -9, -17); g.restore(); });
     });
     if (Game.on) {
-      if (!Me.inBed()) put(P.y, () => this.person(P.look, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing));
-      for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !(m.pid in S.beds)) put(m.y, () => this.person(f.look, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing)); }
+      if (!Me.inBed()) put(P.y, () => this.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing));
+      for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !(m.pid in S.beds)) put(m.y, () => this.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing)); }
     }
     for (const p of FX.list) if (p.fell) put(p.y, () => { const t = p.t / p.life; g.save(); g.globalAlpha = t > .75 ? (1 - t) * 4 : 1; g.translate(p.x, p.y); g.rotate(p.dir * Math.min(1, t * 1.35) ** 2.6 * 1.5); g.drawImage(Art.tree[s][p.v], -20, -52); g.restore(); });
       else put(p.y + 6, () => { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y - p.z), p.s, p.s); });

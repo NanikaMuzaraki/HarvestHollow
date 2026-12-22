@@ -13,7 +13,7 @@ To play, open `index.html`. There is nothing to install. Inviting friends with a
 | Interact, harvest | E or right mouse button |
 | Choose an item | 1 to 0, or the mouse wheel |
 | Eat what you hold | F |
-| Bag, crafting, journal, machines | I, C, J, M |
+| Bag, crafting, journal, machines, wardrobe | I, C, J, M, O |
 | Menu, close a page | Esc |
 
 ## What you can do
@@ -23,6 +23,7 @@ To play, open `index.html`. There is nothing to install. Inviting friends with a
 - Rebuild the coop, keep hens and collect eggs
 - Set up sprinklers, chests and preserves jars. A jar beside a chest works by itself
 - Repair the bridge to the south field
+- Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 
 The farm is saved in the browser every night. Under Settings you can save it to a file and load it on another computer.
 
@@ -30,7 +31,7 @@ The farm is saved in the browser every night. Under Settings you can save it to 
 
 | Folder | What is in it |
 | --- | --- |
-| `src/data` | Crops, items, machines, goals |
+| `src/data` | Crops, items, machines, goals, clothes |
 | `src/systems` | The rules. They never touch the page |
 | `src/world` | The farm layout |
 | `src/art`, `src/render.js` | Drawing |

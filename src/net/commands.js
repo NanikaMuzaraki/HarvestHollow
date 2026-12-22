@@ -25,6 +25,7 @@ const COMMANDS = {
   coop: () => buildCoop(), bridge: () => fixBridge(),
   trough: () => { const n = fillTrough(); Hook.toast(n ? `${n} hay in the trough` : S.coop.hay >= TROUGH ? 'The trough is full' : 'You have no hay. Elara sells it'); },
   pet: i => { const h = S.coop.hens[i]; if (h) Hook.toast(petHen(h) ? `${h.name} likes that` : `${h.name} has been petted today`, 'good'); },
+  wear: (part, id) => dress(part, id),
   eat: i => int(i, INV_SLOTS) && eat(i),
   machine: (k, what) => { const m = S.objs[k]; if (m && MACHINES[m.t] && MACHINES[m.t].minutes && (what === 'on' || what === 'auto')) m[what] = m[what] ? 0 : 1; },
   take: k => { const m = S.objs[k]; if (m && m.out) emptyMachine(+k); },

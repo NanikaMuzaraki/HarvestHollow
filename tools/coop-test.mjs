@@ -14,11 +14,13 @@ const bed = async p => { await stand(p, 23, 9, 'up'); await p.key('KeyE'); await
 try {
   const h = await b.page(url, 1100, 620, true), g = await b.page(url, 1100, 620, true);
   check('two different players', await h.eval('homePid') !== await g.eval('homePid'));
-  await h.eval(`setFarmerName('Ash')`); await g.eval(`setFarmerName('Birch')`); await tap(h, '#menu [data-do=new]'); await h.eval(`for (let y = 9; y < 17; y++) for (let x = 15; x < 23; x++) delete S.objs[at(x, y)]`);
+  await h.eval(`setFarmerName('Ash')`); await g.eval(`setFarmerName('Birch')`); await g.eval(`keep(WEAR_KEY, JSON.stringify({ wear: { hat: 'cat', hair: 'mint', style: 'long', shirt: 'white', extra: 'glasses' }, owned: ['hat.cat', 'extra.glasses'] }))`); await tap(h, '#menu [data-do=new]'); await h.eval(`for (let y = 9; y < 17; y++) for (let x = 15; x < 23; x++) delete S.objs[at(x, y)]`);
   await h.key('Escape'); await tap(h, '[data-tab=friends]'); await tap(h, '[data-do=host]'); if (!await until(h, `Net.status === 'in' && Net.isHost`, 30000)) throw new Error('The farm did not open: ' + await h.eval('Net.note'));
   const code = await h.eval('Net.code'); check('the farm has a code', /^[A-Z0-9]{5}$/.test(code)); await h.key('Escape');
   let t = Date.now(); if (!await join2(g, code)) throw new Error('Birch could not join: ' + await g.eval('Net.note')); console.log(`     joined after ${((Date.now() - t) / 1000).toFixed(1)} s`);
-  check('the visitor is not the leader', await g.eval('Co.guest()') && await h.eval('Net.isHost')); check('both have the same farm', await agree(h, g)); check('two farmers with different looks', await h.eval(`(f => f.length === 2 && f[0].look !== f[1].look)(Object.values(S.farmers))`));
+  check('the visitor is not the leader', await g.eval('Co.guest()') && await h.eval('Net.isHost')); check('both have the same farm', await agree(h, g)); check('the visitor arrives in their own clothes', await h.eval(`(f => f.wear.hat === 'cat' && f.wear.hair === 'mint' && f.wear.extra === 'glasses' && f.owned.includes('hat.cat'))(S.farmers[[...Co.mates.values()][0].pid])`) && await g.eval(`P.wear.hat === 'cat'`));
+  await g.key('KeyO'); await tap(g, '[data-part=hat][data-id=bow]'); await g.eval(`S.coins = 300; UI.dirty = true`); await sleep(150); await tap(g, '[data-do=buyWear]'); check('a visitor buys with the shared coins, and the leader sees it', await until(h, `S.coins === 150 && Object.values(S.farmers).some(f => f.wear.hat === 'bow')`), await h.eval('S.coins')); await g.key('Escape'); await h.eval(`S.coins = 300; Co.dirty = true`); await until(g, 'S.coins === 300');
+  check('two farmers with different looks', await h.eval(`(f => f.length === 2 && f[0].look !== f[1].look)(Object.values(S.farmers))`));
 
   // ---- both work ----
   await stand(h, 17, 13, 'up'); await stand(g, 20, 13, 'up'); check('they see each other', await until(h, `[...Co.mates.values()].some(m => m.seen && Math.abs(m.x - 20 * 16 - 8) < 2)`) && await until(g, `[...Co.mates.values()].some(m => m.seen && Math.abs(m.x - 17 * 16 - 8) < 2)`));

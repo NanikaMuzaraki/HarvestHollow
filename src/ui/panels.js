@@ -7,7 +7,7 @@ const sign = (title, text) => `${X}<h2>${title}</h2><p>${text}</p>${btn('close',
 
 const PANELS = {
   book() {
-    const tabs = [['bag', 'Bag'], ['craft', 'Crafting'], ['journal', 'Journal'], ['machines', 'Machines'], ['friends', 'Friends'], ['settings', 'Settings']];
+    const tabs = [['bag', 'Bag'], ['craft', 'Crafting'], ['journal', 'Journal'], ['machines', 'Machines'], ['wear', 'Wardrobe'], ['friends', 'Friends'], ['settings', 'Settings']];
     return `${X}<nav>${tabs.map(([id, n]) => `<button data-do="tab" data-tab="${id}" class="${UI.tab === id ? 'on' : ''}" ${UI.tab === id ? 'aria-current="page" data-first' : ''}>${n}</button>`).join('')}</nav><div class="scroll">${BOOK[UI.tab]()}</div>`;
   },
   chest(k) { const c = S.objs[k]; return c && c.items ? `${X}<h2>Storage chest</h2><div class="slots">${c.items.map((s, i) => slotHTML(s, 'chest', i)).join('')}</div><h3>Your bag</h3>${bagHTML()}${TIP('Click to move a whole stack. Right-click or Shift-click moves one.')}` : null; },
@@ -47,7 +47,14 @@ const packetColour = id => ({ turnip_seed: '#985a9f', potato_seed: '#87553a', ca
 const nameField = () => `<label class="field">Your name <input data-set="name" maxlength="14" value="${esc(farmerName)}" autocomplete="off"></label>`;
 const netNote = () => Net.note ? `<p class="note ${Net.bad ? 'bad' : ''}" role="status">${esc(Net.note)}</p>` : '';
 
+const TURNS = ['down', 'right', 'up', 'left'];
 const BOOK = {
+  wear() {
+    const t = UI.trying, now = cleanWear(P.wear, P.look), w = t ? { ...now, [t.part]: t.id } : now, it = t && wearItem(t.part, t.id);
+    const row = (part, { name, items, swatch }) => `<h3>${name}</h3><div class="wears">${Object.entries(items).map(([id, q]) => { const own = ownsWear(P, part, id), on = w[part] === id;
+      return `<button data-do="wear" data-part="${part}" data-id="${id}" class="${swatch ? 'swatch' : 'wear'} ${on ? 'on' : ''}" aria-pressed="${on}" title="${q.name}" aria-label="${q.name}${own ? '' : `, ${q.price} coins`}" ${swatch ? `style="--c:${WEAR_COLOUR[part](id)}"` : ''}>${swatch ? '' : `<span class="head"><img class="px" src="${wearURL({ ...now, [part]: id }, id === 'pack' ? 'up' : 'down')}" alt=""></span>${own ? '' : `<small>${icon('coins')}${fmt(q.price)}</small>`}`}</button>`; }).join('')}</div>`;
+    return `<div class="closet"><div class="mirror"><div class="glass"><img class="px" src="${wearURL(w, TURNS[UI.turn])}" alt="Your farmer"></div>${btn('turn', 'Turn around')}<div class="deal">${t ? `<b>${it.name}</b><span>${icon('coins')}${fmt(it.price)}</span>${S.coins < it.price ? `<p>You have ${fmt(S.coins)}</p>` : ''}${btn('buyWear', 'Buy and wear', S.coins >= it.price)}${btn('untry', 'Take it off')}` : '<p>Clothes only change how you look. What you buy stays yours.</p>'}</div></div><div>${Object.entries(WEAR).map(([part, d]) => row(part, d)).join('')}</div></div>`;
+  },
   bag: () => `${bagHTML(UI.from)}${TIP(UI.from >= 0 ? 'Now click where it should go.' : 'The first row is what you carry in hand. Click an item, then another slot, to move it.')}${UI.from >= 0 && P.inv[UI.from] && ITEMS[P.inv[UI.from].id].eat ? btn('eat', `Eat ${esc(ITEMS[P.inv[UI.from].id].name.toLowerCase())}`) : ''}`,
   craft: () => RECIPES.map((r, i) => `<div class="line">${icon(r.id, 'pic')}<div><b>${ITEMS[r.id].name}</b><p>${ITEMS[r.id].desc}</p>${recipeOpen(r) ? `<p class="costs">${costHTML(r.cost)}</p>` : `<p class="locked">Unlocks when your farm has sold goods for ${fmt(r.needEarned)} coins. ${fmt(S.earned)} so far.</p>`}</div>${btn('craft', 'Build', recipeOpen(r) && canPay(r.cost), `data-i="${i}"`)}</div>`).join(''),
   journal() {
@@ -67,12 +74,14 @@ const BOOK = {
     return `${nameField()}<p>Farm code</p><p class="code">${esc(Net.code)}</p><div class="row">${btn('copy', 'Copy code', true, `data-text="${esc(Net.code)}"`)}${link ? btn('copy', 'Copy invite link', true, `data-text="${esc(link)}"`) : ''}</div>${netNote()}<h3>On the farm</h3><ul class="here">${ids.map(p => `<li><i style="background:${LOOKS[S.farmers[p].look & 3].tag}"></i>${esc(S.farmers[p].name)}${p === myPid ? ' (you)' : ''}</li>`).join('')}</ul>${btn('leave', Net.isHost ? 'Close the farm to visitors' : 'Leave this farm')}`;
   },
   settings: () => `<label class="field">Sound <input type="range" min="0" max="100" value="${Math.round(Snd.vol * 100)}" data-set="vol"></label><div class="row">${btn('save', 'Save now')}${btn('full', 'Full screen')}</div><h3>Your farm on another computer</h3><p>The farm is kept in this browser. To move it, save it to a file and load that file on the other computer.</p><div class="row">${btn('export', 'Save farm to a file')}${Net.status === 'off' ? btn('import', 'Load a farm file') : ''}</div>
-    <h3>Controls</h3><dl><dt>Walk</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dd><dt>Use what you hold</dt><dd>Left mouse button or <kbd>Space</kbd></dd><dt>Interact, harvest</dt><dd><kbd>E</kbd> or right mouse button</dd><dt>Choose item</dt><dd><kbd>1</kbd> to <kbd>0</kbd> or mouse wheel</dd><dt>Eat what you hold</dt><dd><kbd>F</kbd></dd><dt>Pages</dt><dd><kbd>I</kbd> bag <kbd>C</kbd> crafting <kbd>J</kbd> journal <kbd>M</kbd> machines</dd></dl>${btn('quit', 'Save and go to the title')}`
+    <h3>Controls</h3><dl><dt>Walk</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dd><dt>Use what you hold</dt><dd>Left mouse button or <kbd>Space</kbd></dd><dt>Interact, harvest</dt><dd><kbd>E</kbd> or right mouse button</dd><dt>Choose item</dt><dd><kbd>1</kbd> to <kbd>0</kbd> or mouse wheel</dd><dt>Eat what you hold</dt><dd><kbd>F</kbd></dd><dt>Pages</dt><dd><kbd>I</kbd> bag <kbd>C</kbd> crafting <kbd>J</kbd> journal <kbd>M</kbd> machines <kbd>O</kbd> wardrobe</dd></dl>${btn('quit', 'Save and go to the title')}`
 };
 
 const CLICKS = {
-  close: () => UI.close(), tab: d => { UI.tab = d.tab; UI.from = -1; }, buy: d => run('buy', d.id, +d.n), hen: () => run('hen'), craft: d => run('craft', +d.i),
+  close: () => UI.close(), tab: d => { UI.tab = d.tab; UI.from = -1; UI.trying = null; }, buy: d => run('buy', d.id, +d.n), hen: () => run('hen'), craft: d => run('craft', +d.i),
   eat: () => { run('eat', UI.from); UI.from = -1; }, take: d => { run('take', +d.k); UI.close(); }, toggle: d => { run('machine', +d.k, d.what); Snd.play('click'); },
+  wear: d => { if (ownsWear(P, d.part, d.id)) { UI.trying = null; run('wear', d.part, d.id); } else UI.trying = { part: d.part, id: d.id }; Snd.play('click'); }, turn: () => { UI.turn = (UI.turn + 1) % 4; }, untry: () => { UI.trying = null; },
+  buyWear: () => { const t = UI.trying; UI.trying = null; if (t) run('wear', t.part, t.id); },
   sleep: () => { UI.close(); run('bed', true); }, getup: () => run('bed', false), coop: () => run('coop'), bridge: () => run('bridge'),
   host: () => Co.open(), join: () => { const c = cleanCode($('#code').value); if (c) Co.join(c); else Net.say('Type the code first', true); }, leave: () => { const guest = Co.guest(); Net.leave(); if (guest) Game.quit(); },
   copy: d => navigator.clipboard.writeText(d.text).then(() => UI.toast('Copied', 'good'), () => UI.toast('Copying is blocked here. Select the code instead')),
