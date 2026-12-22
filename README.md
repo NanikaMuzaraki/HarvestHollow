@@ -11,10 +11,13 @@ To play, open `index.html`. There is nothing to install. Inviting friends with a
 | Walk | W A S D or the arrow keys | Left stick or d-pad |
 | Use what you hold, fish | Left mouse button or Space | A |
 | Interact, talk, harvest | E or right mouse button | X |
-| Choose an item | 1 to 0, or the mouse wheel | LB, RB |
+| Choose an item | 1 to 0, Q and R, or the mouse wheel | LB, RB |
 | Eat what you hold | F | Y |
 | Bag, crafting, journal, machines, wardrobe | I, C, J, M, O | View (bag) |
 | Menu, close a page | Esc | Menu (Start), B closes |
+| In menus | Arrows or W A S D move a highlight, Enter or Space chooses, X moves one item, Q and R turn the pages | Stick or d-pad, A, X, LB and RB |
+
+The whole game can be played with the keyboard alone, with keyboard and mouse, or with a controller.
 
 Touch a controller and the screen switches to controller buttons, and menus are walked with a highlight (A chooses, X moves one item, LB and RB turn the pages). PlayStation and Switch controllers show their own button names. A key press or a mouse move switches back.
 
@@ -34,6 +37,9 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Go down the old mine at the end of the forest: forty floors in three kinds of cave, copper, iron and gold ore, gems, a chest on every tenth floor, and a lift to every fifth floor you have reached
 - Fight slimes, bats, rock crabs and ember wisps with a sword or a hammer. Eat to heal. If you are knocked out, you wake by the entrance
 - Craft a furnace to melt ore into bars
+- Sixteen crops: radish, strawberry, wheat, melon, eggplant, yam, frostberry and snow cabbage join the first eight
+- Have Finn build a kitchen in the farmhouse, then an oven and a bigger bedroom. Cook fifteen dishes at the farmhouse door; some are taught by villagers you are friends with
+- Four festivals, one a season, in the village square: the Blossom Fair, the River Fish Fry, the Harvest Show and Lantern Night. Show the judges your best for a ribbon, coins and a festival hat
 - Buy a rod from Theo and fish the pond and the river: eleven kinds, by season, weather and time of day
 - Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 

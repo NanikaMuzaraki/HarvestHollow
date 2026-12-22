@@ -35,6 +35,7 @@ const Me = {
   },
   key(code) {
     if (/^Digit\d$/.test(code)) return this.select((+code[5] + 9) % 10);
+    if (code === 'KeyQ' || code === 'KeyR') return this.select((P.sel + (code === 'KeyR' ? 1 : HOTBAR - 1)) % HOTBAR);   // the item before or after, without a mouse wheel
     if (Fish.busy()) { if (code === 'Space' || code === 'KeyE' || code === 'Enter') Fish.press(); return; }
     if (code === 'Space') this.use(false, true); else if (code === 'KeyE') this.interact(false); else if (code === 'KeyF') { const s = held(), e = s && ITEMS[s.id].eat; if (!e) return UI.toast('Hold something to eat first'); if (Mine.hp < MAX_HP) { Mine.heal(Math.round(e * 1.5)); run('eat', P.sel, 1); } else run('eat', P.sel); }
   },

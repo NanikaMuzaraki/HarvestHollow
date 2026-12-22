@@ -26,7 +26,7 @@
 kbd.pb { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; padding: 0 .3em; border-radius: 1em; background: #3a3646; color: #fffbe6; box-shadow: 0 2px 0 #1b1622; font-size: .78em; }
 body[data-pad=xbox] .pb-a { background: #4c8f45; } body[data-pad=xbox] .pb-b { background: #b63c35; } body[data-pad=xbox] .pb-x { background: #3f6fa8; } body[data-pad=xbox] .pb-y { background: #c08a38; }
 body[data-pad=ps] .pb-a { color: #8fb4e0; } body[data-pad=ps] .pb-b { color: #f08a8a; } body[data-pad=ps] .pb-x { color: #ecc0dc; } body[data-pad=ps] .pb-y { color: #9adbbf; }
-body.pad :focus { outline: 3px solid var(--gold); outline-offset: 2px; } body.pad .slot:focus { outline-offset: -1px; transform: scale(1.08); z-index: 1; }
+body.pad :focus, body.keys :focus { outline: 3px solid var(--gold); outline-offset: 2px; } body.pad .slot:focus, body.keys .slot:focus { outline-offset: -1px; transform: scale(1.08); z-index: 1; }
 body.pad #hotbar u { display: none; } body.pad #game { cursor: none; }
 body.pad #hotbar::before, body.pad #hotbar::after { content: attr(data-lb); align-self: center; padding: .15em .45em; border-radius: 1em; background: #3a3646; color: #fffbe6; font-size: .8rem; }
 body.pad #hotbar::after { content: attr(data-rb); }

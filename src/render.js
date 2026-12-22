@@ -172,12 +172,13 @@ const View = {
     for (const f of FENCES) img(Art.fence[f.k], f.x * 16, f.y * 16 - 10, f.y * 16 + 13);
     const Q = PLACE.house, C = PLACE.coop, K = PLACE.stall, N = PLACE.bin, B = PLACE.barn;
     img(S.barn.built ? Art.barn[s][lit] : Art.barnRuin, B.x * 16 - 2, B.y * 16 - 33, B.y * 16 + 46);
-    img(Art.house[s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
+    img(Art.house[clamp(S.house || 0, 0, 2)][s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
     img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elaras[time % 5.1 < .14 ? 2 : time % 2 < 1 ? 0 : 1], K.x * 16 + 14, K.y * 16 - 22, K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
     for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign, PLACE.forestSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
     const Cv = PLACE.cave; img(Art.cave, Cv.x * 16 - 2, Cv.y * 16 - 32, (Cv.y + Cv.h) * 16);
     // ---- Hollow Village ----
     for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; img(Art.vhouse[h][s][lit], r.x * 16 - 2, r.y * 16 - 30, (r.y + r.h) * 16); }
+    if (festivalToday()) { const L = PLACE.lamps; img(Art.bunting[0], L[0].x * 16 + 8, L[0].y * 16 - 26, L[0].y * 16 + 15); img(Art.bunting[1], L[2].x * 16 + 8, L[2].y * 16 - 26, L[2].y * 16 + 15); }
     const F = PLACE.fountain, Bd = PLACE.board; img(Art.fountain[Math.floor(time * 6) % 3], F.x * 16 - 2, F.y * 16 - 8, F.y * 16 + 30); img(Art.board, Bd.x * 16 - 1, Bd.y * 16 - 18, Bd.y * 16 + 14);
     if (S.requests.length) put(Bd.y * 16 + 15, () => { g.fillStyle = '#cc4a3a'; g.fillRect(Bd.x * 16 + 26, Bd.y * 16 - 22 + Math.round(Math.sin(time * 3)), 3, 3); });
     for (const q of PLACE.lamps) img(Art.lamp[lit], q.x * 16 + 3, q.y * 16 - 17, q.y * 16 + 14);

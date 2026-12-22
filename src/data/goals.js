@@ -28,5 +28,8 @@ const GOALS = [
   { id: 'bar', text: 'Melt ore into a bar', hint: 'Craft a furnace from stone and copper ore, put it down on the farm and give it ore', max: 1, now: s => s.stats.bars || 0, reward: 200 },
   { id: 'slay', text: 'Beat 10 monsters in the mine', hint: 'Hold a sword and swing at them. Eat when your health runs low', max: 10, now: s => s.stats.slain || 0, reward: 200 },
   { id: 'deep', text: 'Reach floor 10 of the mine', hint: 'A way down hides under some rocks on every floor', max: 10, now: s => s.deep || 0, reward: 300 },
-  { id: 'bottom', text: 'Reach the bottom of the mine: floor 40', hint: 'Better tools and a better sword help. Rowan forges them from bars', max: 40, now: s => s.deep || 0, reward: 1000 }
+  { id: 'bottom', text: 'Reach the bottom of the mine: floor 40', hint: 'Better tools and a better sword help. Rowan forges them from bars', max: 40, now: s => s.deep || 0, reward: 1000 },
+  { id: 'house', text: 'Have Finn build a kitchen in the farmhouse', hint: 'At his workshop in the village, with coins and wood', max: 1, now: s => Math.min(1, s.house || 0), reward: 300 },
+  { id: 'cook', text: 'Cook a dish', hint: 'At the farmhouse door, once it has a kitchen. A fried egg needs one egg', max: 1, now: s => s.stats.cooked || 0, reward: 150 },
+  { id: 'ribbon', text: 'Win a ribbon at a festival', hint: 'One a season, in the village square. The morning before, you hear about it', max: 1, now: s => s.stats.ribbons || 0, reward: 300 }
 ];

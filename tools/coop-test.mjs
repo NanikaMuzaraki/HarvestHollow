@@ -62,6 +62,18 @@ try {
   if (shots) await g.shot(join(shots, 'coop-mine.png'));
   await g.eval('Mine.leave()'); check('and back up', await until(h, `[...Co.mates.values()].every(m => !m.z)`));
 
+  // ---- the kitchen and a festival ----
+  await h.eval(`S.house = 1; S.min = 700; addTo(S.farmers['${birch}'].inv, 'egg', 1); Co.dirty = true`); await until(g, `S.house === 1 && countOf('egg') >= 1`);
+  await stand(g, 23, 9, 'up'); await until(h, `Math.abs(S.farmers['${birch}'].y - (9 * TILE + 12)) < 4`);
+  await g.eval(`run('cook', 'fried_egg')`); check('a visitor cooks in the farmhouse kitchen', await until(h, `countOf('fried_egg', S.farmers['${birch}'].inv) === 1 && S.stats.cooked === 1`) && await until(g, `countOf('fried_egg') === 1`));
+  const d0 = await h.eval('S.day'); await h.eval(`S.day = 12; S.min = 700; addTo(S.farmers['${birch}'].inv, 'morel', 1); Co.dirty = true`); await until(g, `S.day === 12 && countOf('morel') >= 1`);
+  check('both see the festival crowd in the same place', await g.eval(`!!festivalNow() && Math.floor(villagerAt('hazel').x / TILE) === 78`) && await h.eval(`Math.floor(villagerAt('hazel').x / TILE) === 78`));
+  await stand(g, 78, 19, 'up'); await until(h, `Math.abs(S.farmers['${birch}'].x - (78 * TILE + 8)) < 4`);
+  await g.eval(`run('fenter', P.inv.findIndex(s => s && s.id === 'morel'))`);
+  check('a visitor wins a ribbon and the hat for themself', await until(h, `S.farmers['${birch}'].fest.blossom === 1 && S.farmers['${birch}'].owned.includes('hat.petals') && !(P.fest && P.fest.blossom)`) && await until(g, `P.owned.includes('hat.petals')`));
+  if (shots) await g.shot(join(shots, 'coop-festival.png'));
+  await h.eval(`S.day = ${d0}; Co.dirty = true`); await until(g, `S.day === ${d0}`);
+
   // ---- belts and an auto planter ----
   await h.eval(`for (let y = 16; y < 19; y++) for (let x = 14; x < 21; x++) { delete S.objs[at(x, y)]; delete S.soil[at(x, y)]; } const f = S.farmers['${birch}']; addTo(f.inv, 'belt', 2); addTo(f.inv, 'turnip_seed', 3); S.objs[at(15, 17)] = newObj('chest'); addTo(objAt(15, 17).items, 'turnip', 1); S.objs[at(17, 17)] = newObj('chest'); S.objs[at(19, 18)] = newObj('planter'); S.objs[at(18, 16)] = newObj('windmill'); S.soil[at(20, 17)] = { wet: 0, crop: null }; Co.dirty = true`);
   await until(g, `countOf('belt') === 2 && objAt(19, 18)?.t === 'planter'`); await g.eval(`run('place', P.inv.findIndex(s => s && s.id === 'belt'), 16, 17, 'right')`);

@@ -22,6 +22,7 @@ function readSave(text) {
   out.requests = (Array.isArray(d.requests) ? d.requests : []).filter(q => isObj(q) && VILLAGERS[q.v] && Object.hasOwn(ITEMS, q.id) && q.n > 0 && q.n < 100 && q.pay > 0).slice(0, 3)
     .map(q => ({ v: q.v, id: q.id, n: Math.floor(q.n), pay: Math.floor(Math.min(q.pay, 1e5)), until: Math.floor(+q.until) || 0 }));
   const flag = v => v ? 1 : 0, love = v => clamp(+v || 0, 0, 100);
+  out.house = clamp(Math.floor(+d.house) || 0, 0, HOUSE_LEVELS.length - 1);
   out.deep = clamp(Math.floor(+d.deep) || 0, 0, MINE_BOTTOM); out.chests = Object.fromEntries(Object.keys(MINE_CHESTS).filter(f => isObj(d.chests) && d.chests[f]).map(f => [f, 1]));
   out.dug = {}; if (isObj(d.dug)) for (const f in d.dug) { const n = +f; if (Number.isInteger(n) && n >= 1 && n <= MINE_BOTTOM && Array.isArray(d.dug[f])) out.dug[n] = d.dug[f].filter(k => Number.isInteger(k) && k >= 0 && k < MINE_W * MINE_H).slice(0, MINE_W * MINE_H); }
   for (const b of ['coop', 'barn']) {                            // same keys in the same order as a new farm
@@ -40,6 +41,7 @@ function readSave(text) {
     for (const t of TOOLS) g.tools[t] = clamp((f.tools && f.tools[t]) | 0, 0, TOOL_LEVELS.length - 1); g.water = clamp(Math.floor(g.water), 0, canSize(g));
     if (['up', 'down', 'left', 'right'].includes(f.dir)) g.dir = f.dir;
     for (const k of ['fish', 'mined', 'slain']) g[k] = Math.max(0, Math.floor(+f[k]) || 0); g.armed = flag(f.armed);
+    g.fest = {}; if (isObj(f.fest)) for (const q of FESTIVALS) if (Number.isInteger(f.fest[q.id]) && f.fest[q.id] > 0) g.fest[q.id] = f.fest[q.id];
     for (const v of Object.keys(isObj(f.friends) ? f.friends : {})) { const r = f.friends[v]; if (!Object.hasOwn(VILLAGERS, v) || !isObj(r)) continue; const n = k => Math.max(0, Math.floor(+r[k]) || 0); g.friends[v] = { p: clamp(n('p'), 0, HEART * HEARTS), talk: n('talk'), gift: n('gift'), wk: n('wk'), gifts: clamp(n('gifts'), 0, 2), got: r.got ? 1 : 0, said: ['love', 'like', 'meh', 'hate', 'present'].includes(r.said) ? r.said : '' }; }
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;
   }

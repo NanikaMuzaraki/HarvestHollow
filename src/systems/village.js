@@ -10,7 +10,8 @@ function vPath(a, b) {
 }
 const pathLen = p => p.reduce((a, q, i) => i ? a + Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0, 0);
 // What a villager's day looks like today: rain sends them home instead of to the square
-const vDay = (v, wet = S.weather !== 'sun') => v.day.map(([m, s, out]) => [m, out && wet ? 'home' : s]);
+// On a festival everybody spends it in the square, rain or not
+const vDay = (v, wet = S.weather !== 'sun') => { const f = festivalToday(); return f ? [[f.from - 60, 'fest'], [f.to, 'home']] : v.day.map(([m, s, out]) => [m, out && wet ? 'home' : s]); };
 // { x, y, dir, walk, inside } at minute m
 function villagerAt(id, m = S.min + minuteCarry) {
   const v = VILLAGERS[id], day = vDay(v); let i = -1; while (i + 1 < day.length && day[i + 1][0] <= m) i++;

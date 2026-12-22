@@ -17,7 +17,7 @@ const Pad = {
   active: false, kind: 'xbox', prev: [], dir: '', wait: 0, space: false,
   init() {
     const off = () => { if (this.active) { this.active = false; document.body.classList.remove('pad'); UI.dirty = true; UI.hudHTML = {}; } };
-    addEventListener('keydown', off, true); addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) off(); }); addEventListener('pointerdown', e => { if (e.pointerType !== '') off(); }, true);
+    addEventListener('keydown', off, true); addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { off(); document.body.classList.remove('keys'); } }); addEventListener('pointerdown', e => { if (e.pointerType !== '') off(); }, true);
   },
   on(g) {
     const id = g.id.toLowerCase(); this.kind = /054c|playstation|dualshock|dualsense/.test(id) ? 'ps' : /057e|nintendo|switch|joy-con/.test(id) ? 'nin' : 'xbox';
@@ -59,6 +59,19 @@ const Pad = {
     else if (hit('start') && Game.on && !UI.panel) UI.book('settings');
     if (UI.panel === 'book' && (hit('lb') || hit('rb'))) { const i = BOOK_TABS.indexOf(UI.tab), n = (i + (hit('rb') ? 1 : BOOK_TABS.length - 1)) % BOOK_TABS.length; UI.book(BOOK_TABS[n]); setTimeout(() => this.first(), 0); }
     if (!cur && list.length) { if (UI.panel) this.first(); else list[0].focus(); }
+  },
+  // ---- menus with the keyboard alone: arrows or WASD move the same highlight, Enter or Space chooses, X moves one item,
+  // Q and R change the page. Returns true when the key was used
+  keyNav(e) {
+    if (!(UI.panel || !Game.on || Me.inBed())) return false;
+    const d = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' }[e.code];
+    const list = this.items(), cur = list.includes(document.activeElement) ? document.activeElement : null, show = () => document.body.classList.add('keys');
+    if (cur && cur.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) return false;   // the slider moves itself
+    if (d) { show(); if (cur) this.step(d, list, cur); else if (UI.panel) this.first(); else if (list[0]) list[0].focus(); return true; }
+    if (e.code === 'Enter' || e.code === 'Space') { if (e.repeat) return true; if (cur) { show(); cur.click(); return true; } if (list.length) { show(); if (UI.panel) this.first(); else list[0].focus(); return true; } return false; }
+    if (e.code === 'KeyX' && cur) { cur.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); return true; }
+    if (UI.panel === 'book' && Game.on && (e.code === 'KeyQ' || e.code === 'KeyR')) { const i = BOOK_TABS.indexOf(UI.tab); UI.book(BOOK_TABS[(i + (e.code === 'KeyR' ? 1 : BOOK_TABS.length - 1)) % BOOK_TABS.length]); if (document.body.classList.contains('keys')) this.first(); return true; }
+    return false;
   },
   first() { const f = this.scope() && (this.scope().querySelector('.scroll button:not(:disabled), .slot') || this.items()[0]); if (f) f.focus(); },
   step(d, list, cur) {

@@ -42,6 +42,7 @@ function upgradeTool(id) {
 // Puts something on, and pays for it the first time
 function dress(part, id) {
   const it = wearItem(part, id); if (!it) return false;
+  if (!ownsWear(P, part, id) && it.prize) { Hook.toast(`From the ${FESTIVALS.find(f => f.id === it.prize).name}`); return false; }
   if (!ownsWear(P, part, id)) { if (S.coins < it.price) { Hook.toast('Not enough coins'); return false; } S.coins -= it.price; P.owned.push(part + '.' + id); Hook.sfx('coin'); }
   P.wear[part] = id; P.dressed = 1; return true;
 }

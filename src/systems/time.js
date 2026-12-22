@@ -27,7 +27,7 @@ function endDay(here, r = Math.random) {
   if (down.length) { rep.lost = Math.min(300, Math.floor(S.coins * .1)); S.coins -= rep.lost; }
   S.earned += rep.total; S.coins += rep.total;
   Object.entries(S.farmers).forEach(([id, f], i) => {
-    f.energy = Math.round(MAX_ENERGY * (down.includes(id) ? .5 : S.beds[id] > 1440 ? .75 : 1));
+    f.energy = Math.round(MAX_ENERGY * (down.includes(id) ? .5 : S.beds[id] > 1440 && (S.house || 0) < 2 ? .75 : 1));      // the bigger bedroom: late nights no longer tire
     Object.assign(f, morningSpot(i));
   });
   S.beds = {}; S.day++; S.min = DAY_START; minuteCarry = 0; S.stats.nights++;

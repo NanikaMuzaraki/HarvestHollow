@@ -41,6 +41,11 @@ const COMMANDS = {
   mloot: (kind, floor) => Object.hasOwn(MONSTERS, kind) && monsterLoot(kind, floor),
   mchest: floor => Number.isInteger(floor) && Object.hasOwn(MINE_CHESTS, floor) && openMineChest(floor),
   faint: () => faint(),
+  // cooking, the farmhouse, festivals
+  cook: id => Object.hasOwn(DISHES, id) && cook(id),
+  house: () => buildHouse(),
+  fenter: i => int(i, INV_SLOTS) && enterFestival(i),
+  festhat: () => buyFestHat(),
   wear: (part, id) => dress(part, id),
   eat: (i, any) => int(i, INV_SLOTS) && eat(i, !!any),
   machine: (k, what, v) => { const m = S.objs[k]; if (!m || !MACHINES[m.t]) return; if (MACHINES[m.t].minutes && (what === 'on' || what === 'auto')) m[what] = m[what] ? 0 : 1; if (m.t === 'planter' && what === 'seed' && (v === '' || (ITEMS[v] && ITEMS[v].kind === 'seed'))) m.seed = v; },

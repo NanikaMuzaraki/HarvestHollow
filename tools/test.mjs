@@ -228,8 +228,43 @@ try {
   check('an old farm without the mine still loads', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); delete t.dug; delete t.deep; delete t.chests; for (const f of Object.values(t.farmers)) { delete f.mined; delete f.slain; delete f.armed; } const c = readSave(JSON.stringify(t)); return c.deep === 0 && JSON.stringify(c.dug) === '{}' && c.farmers[myPid].mined === 0; })()`));
   check('nonsense in the mine save is cleaned', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.deep = 999; t.dug = { 3: [5, 'x', -1, 99999], 77: [1] }; t.chests = { 10: 1, 11: 1 }; const c = readSave(JSON.stringify(t)); return c.deep === 40 && JSON.stringify(c.dug) === '{"3":[5]}' && JSON.stringify(c.chests) === '{"10":1}'; })()`));
 
+  // ---- phase 7: new crops, the farmhouse, cooking, festivals, menus with the keyboard alone ----
+  await ev(`UI.close(); S.weather = 'sun'; for (let i = 10; i < INV_SLOTS; i++) P.inv[i] = null`);
+  check('sixteen crops, three or more a season, all drawn', await ev(`Object.keys(CROPS).length === 16 && [0, 1, 2, 3].every(s => Object.values(CROPS).filter(c => c.season === s).length >= 3) && Object.keys(CROPS).every(c => Art.crop[c].length === 6 && Art.icon[c] && Art.icon[c + '_seed'] && Art.icon[c + '_jar'] && ITEMS[c + '_seed'])`), await ev(`[Object.keys(CROPS).length, Object.keys(CROPS).filter(c => !(Art.crop[c] && Art.crop[c].length === 6 && Art.icon[c] && Art.icon[c + '_seed'] && Art.icon[c + '_jar']))]`));
+  check('every dish is drawn and needs things that exist', await ev(`Object.entries(DISHES).every(([id, d]) => Art.icon[id] && ITEMS[id].dish && Object.keys(d.needs).every(k => k === 'fish' || k === 'forage' || ITEMS[k]) && (!d.from || VILLAGERS[d.from[0]]))`));
+  check('a radish grows in spring', await ev(`(() => { const k = at(30, 30); S.soil[k] = { wet: 1, crop: null }; addTo(P.inv, 'radish_seed', 1); const i = P.inv.findIndex(s => s && s.id === 'radish_seed'); P.x = 30 * TILE + 8; P.y = 29 * TILE + 12; const ok = plant(i, 30, 30) && S.soil[k].crop.id === 'radish'; delete S.soil[k]; return ok; })()`));
+  const day0 = await ev('S.day'); if (await ev('!!festivalToday()')) await ev('S.day++');
+  await ev(`S.min = 700; S.coins += 40000; addTo(P.inv, 'wood', 200)`); await stand(94, 13, 'up'); await p.key('KeyE');
+  check('Finn offers to build a kitchen', await panel() === 'villager' && await ev(`!!document.querySelector('[data-do=house]:not(:disabled)')`)); await tap('[data-do=house]');
+  check('the farmhouse gets a kitchen', await ev('S.house === 1 && S.goals.house === 1') && await have('wood') === 0); await p.key('Escape');
+  await ev(`addTo(P.inv, 'egg', 2)`); const fe = await have('fried_egg');
+  await stand(23, 9, 'up'); await p.key('KeyE'); check('the farmhouse door offers to cook', await panel() === 'bed' && await ev(`!!document.querySelector('[data-do=kitchen]')`));
+  await p.key('ArrowRight'); await p.key('Enter'); check('the arrow keys and Enter open the kitchen', await panel() === 'kitchen' && await ev(`document.body.classList.contains('keys')`));
+  await p.key('ArrowDown'); check('the highlight goes to the first Cook button', await ev(`document.activeElement.dataset.do === 'cook' && document.activeElement.dataset.id === 'fried_egg'`)); await shot('42-kitchen');
+  await p.key('Enter'); check('cooking a fried egg with the keyboard alone', await have('fried_egg') === fe + 1 && await have('egg') === 1 && await ev('S.goals.cook === 1'));
+  check('no oven yet, no bread', await ev(`(() => { addTo(P.inv, 'wheat', 3); return !canCook('bread') && !cook('bread'); })()`));
+  check('the pie waits for Hazel', await ev(`(() => { const h = friendOf('hazel').p; friendOf('hazel').p = 0; S.house = 2; addTo(P.inv, 'pumpkin', 1); addTo(P.inv, 'egg', 1); addTo(P.inv, 'wheat', 2); const ok = !canCook('pumpkin_pie'); friendOf('hazel').p = 300; const ok2 = canCook('pumpkin_pie'); friendOf('hazel').p = h; S.house = 1; return ok && ok2; })()`));
+  check('fish stew takes any fish', await ev(`(() => { friendOf('theo').p = 200; for (const id in FISH) takeFrom(P.inv, id, countOf(id)); addTo(P.inv, 'perch', 1); addTo(P.inv, 'tomato', 1); const ok = cook('fish_stew') && countOf('perch') === 0 && countOf('fish_stew') === 1; return ok; })()`), await ev(`[S.house, nearHome(), countOf('fish_stew'), countOf('perch'), countOf('tomato')]`));
+  await p.key('Escape');
+  await ev(`S.min = 700; addTo(P.inv, 'wood', 300); addTo(P.inv, 'stone', 200)`); await stand(94, 13, 'up'); await p.key('KeyE'); await tap('[data-do=house]'); check('then an oven', await ev('S.house === 2'));
+  await p.key('Escape'); await stand(23, 9, 'up'); check('bread from the oven', await ev(`cook('bread') && countOf('bread') === 1`));
+  await ev('UI.close()'); check('a cooked dish heals in the mine', await ev(`ITEMS.bread.eat === 50 && ITEMS.fried_egg.kind === 'food'`));
+  // a festival
+  await ev(`S.day = 12; S.min = 600; addTo(P.inv, 'morel', 1)`); check('the Blossom Fair is on spring 12', await ev(`festivalNow() && festivalNow().id === 'blossom'`));
+  check('everyone is in the square and the shops are shut', await ev(`Object.keys(FEST_SPOTS).every(id => { const v = villagerAt(id, 700); return Math.floor(v.x / TILE) === FEST_SPOTS[id][0] && Math.floor(v.y / TILE) === FEST_SPOTS[id][1]; }) && !atWork('rowan', 700)`));
+  await ev('S.min = 700'); await stand(78, 19, 'up'); await sleep(100); await shot('43-festival'); await p.key('KeyE'); check('Hazel hosts the show', await panel() === 'villager' && await ev(`!!document.querySelector('[data-do=festival]')`));
+  await tap('[data-do=festival]'); check('the show and the stall', await panel() === 'festival' && await ev(`document.querySelectorAll('[data-do=fenter]').length`) === 1);
+  const c7 = await ev('S.coins'), m7 = await have('morel'); await tap('[data-do=fenter]'); check('a gold ribbon for a morel, and the blossom wreath', await ev('S.coins') === c7 + 1500 + 300 && await ev(`P.owned.includes('hat.petals') && S.goals.ribbon === 1 && P.fest.blossom === yearOf()`) && await have('morel') === m7, [c7, await ev(`[S.coins, P.owned, S.goals.ribbon, P.fest, yearOf()]`), await have('morel')]);
+  check('once a year', await ev(`(() => { const c = S.coins; enterFestival(P.inv.findIndex(s => s && s.id === 'morel')); return S.coins === c; })()`)); await p.key('Escape');
+  check('a festival hat cannot be bought in the wardrobe', await ev(`(() => { const c = S.coins; return dress('hat', 'leaves') === false && S.coins === c && !ownsWear(P, 'hat', 'leaves'); })()`));
+  check('but the won one can be worn', await ev(`(() => { const w = P.wear.hat; const ok = dress('hat', 'petals') && P.wear.hat === 'petals'; dress('hat', w); return ok; })()`));
+  check('a stick of wheat is not a dish', await ev(`!festKind(FESTIVALS[3], 'wheat') && festKind(FESTIVALS[3], 'bread') && festKind(FESTIVALS[1], 'perch') && festKind(FESTIVALS[2], 'yam')`));
+  await ev(`S.day = ${day0}; S.min = 700`);
+  check('an old farm without phase 7 still loads', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); delete t.house; for (const f of Object.values(t.farmers)) delete f.fest; const c = readSave(JSON.stringify(t)); return c.house === 0 && JSON.stringify(c.farmers[myPid].fest) === '{}'; })()`));
+  check('nonsense in the farmhouse and festivals is cleaned', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.house = 99; t.farmers[myPid].fest = { blossom: 1, nope: 3, harvest: 'x' }; const c = readSave(JSON.stringify(t)); return c.house === 2 && JSON.stringify(c.farmers[myPid].fest) === '{"blossom":1}'; })()`));
+
   // ---- saving ----
-  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, S.eng, S.met, S.requests, P.friends, P.fish, S.deep, S.dug, S.chests, P.mined, P.slain, P.armed, P.inv, P.energy, P.wear, P.owned, P.tools])`;
+  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, S.eng, S.met, S.requests, P.friends, P.fish, S.deep, S.dug, S.chests, P.mined, P.slain, P.armed, S.house, P.fest, P.inv, P.energy, P.wear, P.owned, P.tools])`;
   const before = await ev(same); check('a farm file reads back the same', await ev(`(() => { const a = JSON.parse(JSON.stringify(S)), c = readSave(JSON.stringify(S)); a.beds = {}; return Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(c[k])); })()`).then(d => (d.length && console.log('     differs:', d), !d.length)));
   check('rubbish is not loaded', await ev(`['', '{}', '[1]', '{"v":1}', 'x'].every(t => readSave(t) === null)`));
   await ev('location.reload()'); await sleep(1500); await shot('20-title-again'); await tap('#menu [data-do=continue]'); const after = await ev(same); check('the farm is the same after a reload', after === before, [before.slice(0, 200), after.slice(0, 200)]);
@@ -249,7 +284,7 @@ try {
   await padPress(1); check('B closes', !await panel()); await p.key('KeyW'); check('a key switches back', await ev(`!document.body.classList.contains('pad')`)); await ev(`fake.connected = false`);
   await p.key('Escape'); await tap('[data-do=quit]'); check('back to the title', await ev('!Game.on') && !await panel());
   await tap('#menu [data-do=new]'); check('asks before replacing a farm', await panel() === 'confirmNew'); await shot('25-confirm');
-  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 29, goals);
+  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 32, goals);
   await tap('[data-do=reallyNew]'); check('a new farm keeps your clothes', await ev(`P.wear.hat === 'frog' && P.wear.hair === 'pink' && P.owned.includes('hat.frog')`));
   check('no errors in the console', !p.errors.length, p.errors);
 } catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }

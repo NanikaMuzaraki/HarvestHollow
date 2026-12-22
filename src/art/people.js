@@ -60,7 +60,7 @@ function drawPerson(o, dir, f) {
     if (o.style === 'long') { if (back) p.rect(4, 8 - up, 13, 10, h).rect(6, 9 - up, 1, 8, o.hairLight); else if (side) p.rect(4, 8 - up, 4, 10, h).rect(5, 9 - up, 1, 7, o.hairLight); else p.rect(4, 8 - up, 2, 10, h).rect(15, 8 - up, 2, 10, h); }
     if (o.style === 'tails') for (const x of side ? [4] : [2, 16]) p.rect(x, 10 - up, 3, 6, h).rect(x + 1, 16 - up, 1, 1, h).rect(x, 10 - up, 3, 1, T2[2]).rect(x + 1, 12 - up, 1, 3, o.hairLight);
     if (o.style === 'curly') { if (side) p.rect(4, 7 - up, 4, 8, h).rect(3, 9 - up, 1, 4, h).px(5, 9 - up, o.hairLight).px(6, 12 - up, o.hairLight); else { p.rect(4, 7 - up, 2, 8, h).rect(15, 7 - up, 2, 8, h).rect(3, 9 - up, 1, 4, h).rect(17, 9 - up, 1, 4, h).px(4, 10 - up, o.hairLight).px(16, 12 - up, o.hairLight); if (back) p.px(8, 10 - up, o.hairLight).px(12, 12 - up, o.hairLight).px(9, 14 - up, o.hairLight); } }
-    if (['none', 'bow', 'flowers', 'cat', 'crown'].includes(o.hat)) { p.rect(5, 4 - up, w, 4, h).rect(6, 3 - up, w - 2, 1, h).rect(7, 4 - up, 4, 1, o.hairLight); if (o.style === 'curly') p.rect(4, 5 - up, w + 2, 2, h).px(8, 2 - up, h).px(12, 2 - up, h); }
+    if (['none', 'bow', 'flowers', 'cat', 'crown', 'petals', 'leaves'].includes(o.hat)) { p.rect(5, 4 - up, w, 4, h).rect(6, 3 - up, w - 2, 1, h).rect(7, 4 - up, 4, 1, o.hairLight); if (o.style === 'curly') p.rect(4, 5 - up, w + 2, 2, h).px(8, 2 - up, h).px(12, 2 - up, h); }
     if (HATS[o.hat]) HATS[o.hat](p, T2, y, dir);
   }
   p.outline(); if (dir === 'left') p.mirror(); return p.canvas();

@@ -3,8 +3,8 @@ const MOVE_KEYS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0
 function listen(stage) {
   const typing = e => /INPUT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range', aim = e => { In.mx = e.clientX; In.my = e.clientY; In.seen = true; };
   addEventListener('keydown', e => {
-    Snd.wake(); if (typing(e)) { if (e.code === 'Escape') e.target.blur(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (UI.key(e)) { e.preventDefault(); return; }
+    Snd.wake(); if (typing(e)) { if (e.code === 'Escape') e.target.blur(); else if ((e.code === 'ArrowUp' || e.code === 'ArrowDown') && Pad.keyNav(e)) e.preventDefault(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (UI.key(e) || Pad.keyNav(e)) { e.preventDefault(); return; }
     if (!Game.on || UI.panel) return; if (MOVE_KEYS[e.code] || e.code === 'Space') e.preventDefault(); In.keys.add(e.code); if (!e.repeat) Me.key(e.code);
   });
   addEventListener('keyup', e => In.keys.delete(e.code)); addEventListener('blur', () => { In.keys.clear(); In.down = false; });
