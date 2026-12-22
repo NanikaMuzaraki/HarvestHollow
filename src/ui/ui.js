@@ -51,7 +51,7 @@ const UI = {
     const n = one ? 1 : 0;
     if (box === 'chest') return run('fetch', this.arg, i, n); if (box === 'bin') return run('unship', i, n);
     if (this.panel === 'chest') return run('store', this.arg, i, n); if (this.panel === 'bin') return run('ship', i, n);
-    if (this.panel === 'machine') return;
+    if (this.panel === 'machine') return run('store', this.arg, i, n);
     if (this.from < 0) { if (P.inv[i]) this.from = i; } else { if (this.from !== i) run('swap', this.from, i); this.from = -1; }
     Snd.play('click');
   },

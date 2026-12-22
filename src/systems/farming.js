@@ -8,18 +8,25 @@ function rollQuality(r = Math.random) {
   if (k < .04 + l * .02) return 2;
   return k < .16 + l * .05 ? 1 : 0;
 }
-function harvest(x, y) {
-  const soil = soilAt(x, y), c = soil && soil.crop; if (!ripe(c)) return false;
+// Picks a ripe crop. put(id, n, q) stores it and says whether it fitted. Returns how many were picked
+function harvestInto(x, y, put) {
+  const soil = soilAt(x, y), c = soil && soil.crop; if (!ripe(c)) return 0;
   const d = CROPS[c.id], q = rollQuality(), n = d.yield || 1;
-  if (!give(c.id, n, q)) return false;
+  if (!put(c.id, n, q)) return 0;
   if (d.again) c.age = d.days - d.again; else soil.crop = null;
   const before = farmLevel(); S.xp += d.days; S.stats.harvested += n;
   if (farmLevel() > before) Hook.toast(`Farming level ${farmLevel()}: good crops come up more often`, 'good');
-  Hook.sfx('harvest'); Hook.fx('leaf', x, y); Hook.fx('pop', x, y, { id: c.id }); return true;
+  return n;
+}
+function harvest(x, y) {
+  const id = soilAt(x, y) && soilAt(x, y).crop && soilAt(x, y).crop.id;
+  if (!harvestInto(x, y, (i, n, q) => give(i, n, q))) return false;
+  Hook.sfx('harvest'); Hook.fx('leaf', x, y); Hook.fx('pop', x, y, { id }); return true;
 }
 function waterTile(x, y) { const s = soilAt(x, y); if (!s || s.wet) return false; s.wet = 1; return true; }
 function runSprinklers() {
-  for (const k in S.objs) { const m = MACHINES[S.objs[k].t]; if (m && m.water) for (const [dx, dy] of m.water) waterTile(k % MW + dx, Math.floor(k / MW) + dy); }
+  const on = powerMap();
+  for (const k in S.objs) { const m = MACHINES[S.objs[k].t]; if (m && m.water && (m.needs !== 'power' || on.has(+k))) for (const [dx, dy] of m.water) waterTile(k % MW + dx, Math.floor(k / MW) + dy); }
 }
 // One night passes for every bed of soil. S.day has already moved on. Returns how many crops the new season killed.
 function growCrops(r = Math.random) {

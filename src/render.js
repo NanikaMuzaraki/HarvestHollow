@@ -115,6 +115,7 @@ const View = {
       }
       const q = soilAt(x, y);
       if (q) g.drawImage(this.soil[(soilAt(x, y - 1) ? 1 : 0) | (soilAt(x + 1, y) ? 2 : 0) | (soilAt(x, y + 1) ? 4 : 0) | (soilAt(x - 1, y) ? 8 : 0)][q.wet ? 1 : 0], x * 16, y * 16);
+      const b = S.objs[at(x, y)]; if (b && b.t === 'belt') { g.save(); g.translate(x * 16 + 8, y * 16 + 8); g.rotate((b.d - 1) * Math.PI / 2); g.drawImage(Art.belt[Math.floor(time * 8) % 4], -8, -8); g.restore(); }
     }
     g.drawImage(Art.bridge[S.bridge ? 1 : 0], PLACE.bridge.x * 16 - 2, PLACE.bridge.y * 16 - 4);
     if (Game.on) this.marks(g);
@@ -124,7 +125,7 @@ const View = {
     }
 
     // ---- everything that stands up, back to front ----
-    const L = [], put = (y, f) => L.push([y, f]), meX = Game.on ? P.x : -99, meY = Game.on ? P.y : -99;
+    const L = [], put = (y, f) => L.push([y, f]), meX = Game.on ? P.x : -99, meY = Game.on ? P.y : -99, on = powerMap(), slide = ease(clamp(minuteCarry / 10 * 1.6, 0, 1));
     const img = (a, x, y, base) => { if (x + a.width > cx && x < cx + W && y + a.height > cy && y < cy + H) put(base, () => g.drawImage(a, Math.round(x), Math.round(y))); };
     const shade = (x, y, w) => { g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(x - w, y - 1, w * 2, 3); g.fillRect(x - w + 3, y - 2, w * 2 - 6, 5); };
     const sway = (k, a = 1) => Math.round(Math.sin(time * 1.3 + k) * .5 * a);
@@ -148,10 +149,19 @@ const View = {
       if (o.t === 'tree') { if (o.age < 9) img(Art.sapling[s], X, Y - 9 + (o.age < 4 ? 2 : 0), Y + 13); else treeAt(Art.tree[s][o.v], X + 8, Y + 14, 52, k); }
       else if (o.t === 'rock') img(Art.rock[o.v], X, Y, Y + 13); else if (o.t === 'twig') img(Art.twig[o.v], X, Y, Y + 1); else if (o.t === 'weed') { const near = Game.on && Me.walking && Math.abs(meX - X - 8) < 11 && Math.abs(meY - Y - 10) < 10; img(Art.weed[s][o.v], X + (near ? Math.round(Math.sin(time * 26)) : 0), Y - 1, Y + 12); }
       else if (o.t === 'egg') img(Art.egg, X + 3, Y + 4, Y + 8); else if (o.t === 'chest') img(Art.chest, X - 1, Y - 5, Y + 13);
-      else if (o.t === 'sprinkler') {
-        img(Art.sprinkler, X, Y - 3, Y + 13);
-        if (S.min < 400 && Game.on) put(Y + 14, () => { g.fillStyle = '#c0e6da'; for (let i = 0; i < 14; i++) { const a = i * .45 + time * 5, r = (i * 5 + time * 40) % 20; g.fillRect(Math.round(X + 8 + Math.cos(a) * r), Math.round(Y + 2 + Math.sin(a) * r * .8), 1, 1); } });
-      } else if (MACHINES[o.t] && MACHINES[o.t].minutes) {
+      else if (MACHINES[o.t] && MACHINES[o.t].water) {               // sprinklers spray at dawn
+        const d = MACHINES[o.t], big = Math.max(...d.water.map(([a]) => a)), live = d.needs !== 'power' || on.has(k);
+        if (o.t === 'tower') img(Art.tower, X - 1, Y - 24, Y + 13); else img(Art[o.t], X, Y - 3, Y + 13);
+        if (S.min < 400 && Game.on && live) put(Y + 14, () => { g.fillStyle = '#c0e6da'; const R = big * 16 + 4, n = 10 + big * 6, top = o.t === 'tower' ? 20 : 2; for (let i = 0; i < n; i++) { const a = i * (6.283 / n) * 2.1 + time * 5, r = (i * 5 + time * 40) % R; g.fillRect(Math.round(X + 8 + Math.cos(a) * r), Math.round(Y + 2 - top * (1 - r / R) + Math.sin(a) * r * .8), 1, 1); } });
+      }
+      else if (o.t === 'belt') { if (o.item && Art.icon[o.item.id]) { const f = o.item.from || [0, 0], it = o.item; put(Y + 9, () => { const ix = X + f[0] * 16 * (1 - slide), iy = Y + f[1] * 16 * (1 - slide); g.fillStyle = 'rgba(30,24,50,.3)'; g.fillRect(this.snap(ix + 4), this.snap(iy + 10), 8, 2); g.drawImage(Art.icon[it.id], this.snap(ix), this.snap(iy - 3)); }); } }
+      else if (o.t === 'harvester' || o.t === 'planter') {
+        const st = machineState(k, on), lit = st !== 'nopower', f = st === 'working' ? Math.floor(time * 3) % 2 : 0; img(Art[o.t][(lit ? 2 : 0) + f], X - 2, Y - (o.t === 'harvester' ? 12 : 8), Y + 13);
+        if (st !== 'working') put(Y + 40, () => this.sign(g, st, X + 8, Y - 16 + Math.round(Math.sin(time * 2 + x))));
+      }
+      else if (o.t === 'windmill') { img(Art.windmill, X - 3, Y - 20, Y + 13); put(Y + 13.5, () => { g.save(); g.translate(X + 8, Y - 15); g.rotate(time * 1.4 + x); g.drawImage(Art.blades, -17, -17); g.restore(); }); }
+      else if (o.t === 'waterwheel') { const turn = sourceOn(k); put(Y + 13, () => { g.drawImage(Art.wheelFrame, X - 6, Y - 16); g.save(); g.translate(X + 8, Y - 3); g.rotate(turn ? time * 1.1 : 0); g.drawImage(Art.wheel, -13, -13); g.restore(); }); }
+      else if (o.t === 'solar') img(Art.solar, X - 2, Y - 3, Y + 13); else if (MACHINES[o.t] && MACHINES[o.t].minutes) {
         const st = machineState(k), busy = st === 'working'; img(Art[o.t][busy ? 1 + Math.floor(time * 2) % 2 : 0], X - 1, Y - 8, Y + 13); put(Y + 40, () => this.bubble(g, o, st, X + 8, Y - 12 + (busy ? 0 : Math.round(Math.sin(time * 2 + x)))));
       }
     }
@@ -187,18 +197,28 @@ const View = {
   },
   // Small sign over a machine: how far along it is, what is ready, or that it is switched off
   bubble(g, o, st, x, y) {
-    if (st === 'working') { g.fillStyle = INK; g.fillRect(x - 7, y, 14, 4); g.fillStyle = '#f7da7d'; g.fillRect(x - 6, y + 1, Math.round(12 * (1 - o.left / MACHINES[o.t].minutes)), 2); return; }
+    if (st === 'working') { g.fillStyle = INK; g.fillRect(x - 7, y, 14, 4); g.fillStyle = '#f7da7d'; g.fillRect(x - 6, y + 1, Math.round(12 * (1 - o.left / (o.total || MACHINES[o.t].minutes))), 2); return; }
     if (st === 'waiting') return;
     g.fillStyle = INK; g.fillRect(x - 9, y - 15, 18, 18); g.fillRect(x - 1, y + 3, 3, 2); g.fillStyle = st === 'blocked' ? '#f8a868' : st === 'off' ? '#9693a1' : '#fffbe6'; g.fillRect(x - 8, y - 14, 16, 16);
     if (o.out) g.drawImage(Art.icon[o.out.id], x - 8, y - 14); else { g.fillStyle = INK; g.fillRect(x - 4, y - 10, 3, 8); g.fillRect(x + 1, y - 10, 3, 8); }
   },
+  sign(g, st, x, y) {                                            // over a harvester or planter: no power, full, or out of seeds
+    g.fillStyle = INK; g.fillRect(x - 9, y - 15, 18, 18); g.fillRect(x - 1, y + 3, 3, 2); g.fillStyle = st === 'nopower' ? '#fff2b8' : st === 'blocked' ? '#f8a868' : '#c6c3cb'; g.fillRect(x - 8, y - 14, 16, 16);
+    if (st === 'nopower') g.drawImage(Art.icon.bolt, x - 8, y - 14); else { g.fillStyle = INK; g.fillRect(x - 4, y - 10, 3, 8); g.fillRect(x + 1, y - 10, 3, 8); }
+  },
   marks(g) {                                                     // the tile you are about to work on, and what a sprinkler reaches
     if (UI.panel || Me.inBed()) return; const s = held(), kind = s && ITEMS[s.id].kind, near = Me.pointed(), t = near || Me.facing(), soil = soilAt(t.x, t.y), o = objAt(t.x, t.y);
     const box = (x, y, c) => { g.fillStyle = c; for (const [a, b, w, h] of [[0, 0, 5, 1], [0, 0, 1, 5], [11, 0, 5, 1], [15, 0, 1, 5], [0, 15, 5, 1], [0, 11, 1, 5], [11, 15, 5, 1], [15, 11, 1, 5]]) g.fillRect(x * 16 + a, y * 16 + b, w, h); };
-    const cover = (x, y, ok) => { g.fillStyle = ok ? 'rgba(92,179,164,.45)' : 'rgba(204,74,58,.3)'; for (const [dx, dy] of MACHINES.sprinkler.water) g.fillRect((x + dx) * 16 + 1, (y + dy) * 16 + 1, 14, 14); };
-    if (s && s.id === 'sprinkler') for (const k in S.objs) if (S.objs[k].t === 'sprinkler') cover(k % MW, Math.floor(k / MW), true);
-    if (o && o.t === 'sprinkler') cover(t.x, t.y, true);
-    if (kind === 'place') { const ok = canPlace(t.x, t.y), a = Art.icon[s.id]; if (s.id === 'sprinkler') cover(t.x, t.y, ok); if (ok) { g.globalAlpha = .6; g.drawImage(a, t.x * 16 + 8 - (a.width >> 1), t.y * 16 + 15 - a.height); g.globalAlpha = 1; } box(t.x, t.y, ok ? '#fffbe6' : '#cc4a3a'); }
+    // What a machine reaches: water in teal, its work area in gold, a power source's reach in lilac
+    const offs = (id, q) => { const d = MACHINES[id]; return !d ? null : d.water ? [d.water, 'rgba(92,179,164,.45)'] : d.reach ? [d.reach(q ? q.lv || 0 : 0), d.power ? 'rgba(197,168,232,.4)' : 'rgba(247,218,125,.4)'] : null; };
+    const cover = (x, y, ok, id, q) => { const r = offs(id, q); if (!r) return; g.fillStyle = ok ? r[1] : 'rgba(204,74,58,.3)'; for (const [dx, dy] of r[0]) g.fillRect((x + dx) * 16 + 1, (y + dy) * 16 + 1, 14, 14); };
+    if (s && MACHINES[s.id] && MACHINES[s.id].water) for (const k in S.objs) if (MACHINES[S.objs[k].t] && MACHINES[S.objs[k].t].water) cover(k % MW, Math.floor(k / MW), true, S.objs[k].t);
+    if (o && MACHINES[o.t]) cover(t.x, t.y, true, o.t, o);
+    if (kind === 'place') {
+      const ok = canPlace(t.x, t.y, s.id), a = Art.icon[s.id]; cover(t.x, t.y, ok, s.id);
+      if (ok) { g.globalAlpha = .6; if (s.id === 'belt') { g.save(); g.translate(t.x * 16 + 8, t.y * 16 + 8); g.rotate((DIR_OF[P.dir] - 1) * Math.PI / 2); g.drawImage(Art.belt[0], -8, -8); g.restore(); } else g.drawImage(a, t.x * 16 + 8 - (a.width >> 1), t.y * 16 + 15 - a.height); g.globalAlpha = 1; }
+      box(t.x, t.y, ok ? '#fffbe6' : '#cc4a3a');
+    }
     else if (kind === 'tool' ? toolWorks(s.id, t.x, t.y) : kind === 'seed' && soil && !soil.crop) { box(t.x, t.y, '#fffbe6'); if (kind === 'tool' && !isWater(t.x, t.y)) for (const q of toolArea(s.id, t.x, t.y, P.dir).slice(1)) box(q.x, q.y, 'rgba(255,251,230,.45)'); } else if (near) box(t.x, t.y, 'rgba(255,251,230,.35)');
   },
   sky(g, time, s, night) {

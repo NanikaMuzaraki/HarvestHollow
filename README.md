@@ -23,6 +23,7 @@ To play, open `index.html`. There is nothing to install. Inviting friends with a
 - Rebuild the coop, keep hens and collect eggs
 - Rebuild the barn west of the farmhouse, keep cows in its pasture and milk them every morning
 - Fit the coop and the barn with an auto feeder and an auto collector, which work with a chest outside the gate
+- Learn engineering by building machines and letting them work. It unlocks conveyor belts, better sprinklers, an irrigation tower, an auto harvester and an auto planter, and windmills, waterwheels and solar panels to power them. Chests that touch work as one store
 - Set up sprinklers, chests, preserves jars and cheese presses. A machine beside a chest works by itself
 - Upgrade the hoe, can, axe and pickaxe to copper and then steel: wider tilling and watering, and fewer swings
 - Repair the bridge to the south field

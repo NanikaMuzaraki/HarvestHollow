@@ -115,6 +115,33 @@ const chestArt = () => paint(18, 20, p => { const W = RAMP.wood; p.rect(1, 8, 16
 const jarArt = f => paint(18, 24, p => { const g = RAMP.glass; p.rect(3, 9, 12, 13, f ? '#e8754a' : g[2]).rect(2, 11, 14, 9, f ? '#cc4a3a' : g[1]).rect(3, 11, 2, 9, g[4]).rect(3, 21, 12, 1, g[0]); if (f) p.rect(8, 11 + f, 2, 2, '#f8a868').rect(13, 19 - f, 2, 2, '#f8a868'); p.rect(4, 6, 10, 3, RAMP.straw[2]).rect(4, 6, 10, 1, RAMP.straw[4]).blob(9, 5, 7, 3, RAMP.red).rect(6, 14, 7, 4, RAMP.cream[3]); });
 const sprinklerArt = () => paint(16, 18, p => { const I = RAMP.iron; p.rect(7, 8, 2, 7, I[2]).box(4, 13, 8, 3, I).rect(2, 6, 12, 2, I[3]).rect(2, 7, 12, 1, I[1]).blob(8, 5, 3, 3, RAMP.teal).px(2, 5, I[4]).px(13, 5, I[4]); });
 
+// ---- phase 5: automation ----
+const beltArt = f => paint(16, 16, p => {                          // pointing right; f moves the chevrons along
+  const I = RAMP.iron; p.rect(0, 2, 16, 12, '#3a3646').rect(0, 2, 16, 2, I[1]).rect(0, 12, 16, 2, I[1]).rect(0, 2, 16, 1, I[3]).rect(0, 13, 16, 1, I[0]);
+  for (let x = -8; x < 24; x += 8) { const c = x + f * 2; for (let i = 0; i < 4; i++) { p.px(c + i, 4 + i, '#7b778b').px(c + i, 11 - i, '#7b778b'); } }
+  for (const x of [1, 14]) p.rect(x, 3, 1, 10, I[2]);
+}, null);
+const sprinklerPlus = (R, big) => paint(16, 18, p => { const I = RAMP.iron; p.rect(7, 8, 2, 7, I[2]).box(3, 13, 10, 3, I).rect(1, 6, 14, 2, R[3]).rect(1, 7, 14, 1, R[1]).blob(8, 5, big ? 4 : 3, 3, R).px(1, 5, R[4]).px(14, 5, R[4]); if (big) p.rect(7, 0, 2, 3, R[3]).px(4, 2, R[4]).px(11, 2, R[4]); });
+const towerArt = () => paint(18, 38, p => { const I = RAMP.steel, K = RAMP.teal; p.rect(7, 12, 4, 24, I[1]).rect(7, 12, 1, 24, I[3]).box(2, 33, 14, 4, RAMP.rock).blob(9, 8, 7, 6, K).rect(3, 8, 12, 1, K[1]).rect(1, 13, 16, 2, I[2]).px(1, 12, I[4]).px(16, 12, I[4]).rect(8, 1, 2, 2, I[3]); for (const y of [18, 24, 30]) p.rect(5, y, 8, 1, I[2]); });
+const harvesterArt = (f, lit) => paint(20, 26, p => {
+  const I = RAMP.steel, O = RAMP.orange; p.box(3, 10, 14, 11, I).rect(3, 10, 14, 2, I[3]).rect(5, 13, 10, 4, '#2a2f44').rect(6, 14, 3, 2, lit ? '#9adbbf' : '#cc4a3a').rect(11, 14, 3, 2, lit ? '#9adbbf' : '#cc4a3a');
+  p.box(2, 21, 16, 4, RAMP.iron).rect(4, 22, 2, 2, INK).rect(14, 22, 2, 2, INK).rect(9, 5, 2, 5, I[2]).blob(10, 4, 2, 2, O);
+  const a = f ? 2 : 0; p.line(17, 13, 19, 8 + a, I[2], 2).rect(17, 6 + a, 3, 2, O[3]).line(3, 13, 1, 8 - a, I[2], 2).rect(0, 6 - a, 3, 2, O[3]);
+});
+const planterArt = (f, lit) => paint(20, 22, p => {
+  const W = RAMP.wood, G = RAMP.green; p.rect(4, 2, 12, 3, G[3]).rect(3, 4, 14, 9, W[2]).rect(3, 4, 14, 2, W[4]).rect(4, 12, 12, 1, W[0]).rect(8, 7, 4, 4, RAMP.cream[3]).rect(9, 8, 2, 2, G[2]);
+  p.box(5, 13, 10, 4, RAMP.iron).rect(9, 17, 2, 2 + f, RAMP.iron[1]).blob(4, 18, 3, 3, RAMP.iron).blob(16, 18, 3, 3, RAMP.iron).px(15, 6, lit ? '#9adbbf' : '#cc4a3a');
+});
+const windmillArt = () => paint(22, 34, p => { const W = RAMP.wood, C = RAMP.cream; for (let y = 6; y < 31; y++) { const w = Math.round(4 + (y - 6) * .28); p.rect(11 - w, y, w * 2, 1, y % 5 ? C[3] : C[2]); } p.rect(8, 23, 6, 8, W[1]).rect(9, 24, 4, 7, W[0]).rect(5, 3, 12, 4, RAMP.red[2]).rect(5, 3, 12, 1, RAMP.red[3]).rect(9, 12, 4, 4, RAMP.glass[2]).box(3, 31, 16, 3, RAMP.rock); });
+const bladesArt = () => paint(34, 34, p => {                       // four sails, turned by the renderer around the middle
+  const W = RAMP.wood, C = RAMP.cream, rot = [(a, b) => [a, b], (a, b) => [-b, a], (a, b) => [-a, -b], (a, b) => [b, -a]];
+  for (const r of rot) { for (let a = 1; a <= 15; a++) for (let b = 0; b <= 1; b++) { const [x, y] = r(a, b); p.px(17 + x, 17 + y, W[1]); } for (let a = 4; a <= 15; a++) for (let b = -4; b <= -1; b++) { const [x, y] = r(a, b); p.px(17 + x, 17 + y, (a + b) % 3 ? C[3] : C[2]); } }
+  p.blob(17.5, 17.5, 2.5, 2.5, RAMP.iron);
+});
+const wheelArt = () => paint(26, 26, p => { const W = RAMP.wood; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), s = Math.sin(a * Math.PI / 4); p.line(13, 13, 13 + c * 11, 13 + s * 11, W[2], 2).rect(Math.round(13 + c * 11) - 2, Math.round(13 + s * 11) - 2, 4, 4, W[3]); } p.blob(13, 13, 3, 3, RAMP.iron); for (let a = 0; a < 40; a++) p.px(13 + Math.cos(a / 40 * 6.283) * 9, 13 + Math.sin(a / 40 * 6.283) * 9, W[1]); });
+const wheelFrame = () => paint(28, 30, p => { const W = RAMP.wood; p.rect(1, 10, 3, 19, W[1]).rect(1, 10, 1, 19, W[3]).rect(24, 10, 3, 19, W[1]).rect(24, 10, 1, 19, W[3]).box(0, 26, 28, 3, RAMP.rock).rect(4, 13, 20, 2, W[2]); });
+const solarArt = () => paint(20, 18, p => { const K = ['#1c2a4a', '#2c4470', '#4a6ea8', '#8fb4e0', '#d6e8ff']; p.rect(9, 11, 2, 5, RAMP.iron[2]).box(5, 15, 10, 2, RAMP.iron); for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) p.rect(1 + x * 5, 1 + y * 4, 4, 3, K[2]).px(1 + x * 5, 1 + y * 4, K[4]).rect(2 + x * 5, 3 + y * 4, 3, 1, K[1]); p.rect(0, 0, 20, 1, RAMP.iron[3]).rect(0, 13, 20, 1, RAMP.iron[1]); });
+
 // ---- 16 x 16 icons ----
 const ICON = (() => {
   const { wood: W, iron: I, teal: K, straw: Y, red: R, green: G, white: N, cream: C, purple: V, orange: O, rock } = RAMP;
@@ -132,6 +159,8 @@ const ICON = (() => {
     egg: p => p.blob(8, 8.5, 4.4, 5.4, RAMP.brownegg),
     milk: p => p.rect(5, 5, 6, 9, N[3]).rect(5, 5, 2, 9, N[4]).rect(10, 5, 1, 9, N[1]).rect(6, 2, 4, 3, N[2]).rect(6, 1, 4, 1, K[2]).rect(5, 8, 6, 3, K[2]).rect(5, 8, 6, 1, K[3]),
     cheese: p => { for (let i = 0; i < 9; i++) p.rect(2 + i, 12 - i, 12 - i, i + 1, Y[i < 2 ? 2 : 3]); p.rect(2, 12, 12, 2, Y[1]).px(6, 10, Y[1]).px(9, 8, Y[1]).px(10, 11, Y[1]); },
+    gear: p => { p.blob(8, 8, 6, 6, I); for (const [x, y] of [[7, 0], [7, 14], [0, 7], [14, 7], [2, 2], [12, 2], [2, 12], [12, 12]]) p.rect(x, y, 2, 2, I[2]); p.blob(8, 8, 2.4, 2.4, ['#2a1d2e']); },
+    bolt: p => p.line(10, 1, 5, 9, Y[3], 2).line(5, 8, 11, 8, Y[3], 2).line(11, 8, 6, 15, Y[3], 2),
     feeder: p => p.box(2, 7, 12, 7, W).rect(3, 4, 10, 3, Y[3]).rect(3, 4, 10, 1, Y[4]).rect(5, 2, 6, 2, I[3]).rect(7, 9, 2, 2, I[2]),
     collector: p => p.box(2, 6, 12, 8, W).rect(2, 6, 12, 2, W[4]).blob(6, 4, 2.4, 2.8, RAMP.brownegg).rect(9, 2, 3, 4, N[3]).rect(9, 1, 3, 1, K[2]),
     coins: p => p.blob(8, 8, 5.6, 5.6, Y).rect(7, 5, 2, 6, Y[1]),
@@ -164,10 +193,12 @@ function buildArt() {
   Art.house = [0, 1, 2, 3].map(s => [houseArt(s, 0), houseArt(s, 1)]); Art.coop = [0, 1, 2, 3].map(s => [coopArt(s, 0), coopArt(s, 1)]);
   Art.ruin = ruinArt(); Art.stallBack = stallArt(true); Art.stall = stallArt(false); Art.bin = binArt(); Art.sign = signArt(); Art.bridge = [bridgeArt(false), bridgeArt(true)];
   Art.chest = chestArt(); Art.jar = [0, 1, 2].map(jarArt); Art.press = [0, 1, 2].map(pressArt); Art.cow = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => cowArt(v, f)));
-  Art.barn = [0, 1, 2, 3].map(s => [barnArt(s, 0), barnArt(s, 1)]); Art.barnRuin = barnRuinArt(); Art.drop = paint(9, 11, p => p.blob(4.5, 6.6, 3.2, 3.4, RAMP.white).rect(4, 1, 1, 3, RAMP.white[3]).rect(3, 3, 3, 1, RAMP.white[3]).px(3, 5, '#ffffff')); Art.sprinkler = sprinklerArt(); Art.egg = paint(10, 10, p => p.blob(5, 5, 3, 3.6, RAMP.brownegg));
+  Art.barn = [0, 1, 2, 3].map(s => [barnArt(s, 0), barnArt(s, 1)]); Art.barnRuin = barnRuinArt(); Art.belt = [0, 1, 2, 3].map(beltArt); Art.sprinkler2 = sprinklerPlus(RAMP.straw, 0); Art.sprinkler3 = sprinklerPlus(RAMP.steel, 1); Art.tower = towerArt(); Art.harvester = [0, 1].flatMap(l => [0, 1].map(f => harvesterArt(f, l))); Art.planter = [0, 1].flatMap(l => [0, 1].map(f => planterArt(f, l)));
+  Art.windmill = windmillArt(); Art.blades = bladesArt(); Art.wheel = wheelArt(); Art.wheelFrame = wheelFrame(); Art.solar = solarArt();
+  Art.drop = paint(9, 11, p => p.blob(4.5, 6.6, 3.2, 3.4, RAMP.white).rect(4, 1, 1, 3, RAMP.white[3]).rect(3, 3, 3, 1, RAMP.white[3]).px(3, 5, '#ffffff')); Art.sprinkler = sprinklerArt(); Art.egg = paint(10, 10, p => p.blob(5, 5, 3, 3.6, RAMP.brownegg));
   Art.elaras = [STAND, STAND + 1, STAND + 2].map(f => drawPerson(ELARA, 'down', f)); Art.elara = Art.elaras[0];
   for (const f of FENCES) { const has = (x, y) => FENCES.some(q => q.x === x && q.y === y), k = [has(f.x - 1, f.y), has(f.x + 1, f.y), has(f.x, f.y - 1)].map(Number); f.k = k.join(''); if (!Art.fence[f.k]) Art.fence[f.k] = fenceArt(...k); }
-  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], press: Art.press[0], hen: Art.hen[0][0], cow: Art.cow[0][0], coop: Art.coop[0][0], barn: Art.barn[0][0], elara: Art.elara });
+  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], press: Art.press[0], belt: Art.belt[0], sprinkler2: Art.sprinkler2, sprinkler3: Art.sprinkler3, tower: Art.tower, harvester: Art.harvester[2], planter: Art.planter[2], windmill: Art.windmill, waterwheel: Art.wheel, solar: Art.solar, hen: Art.hen[0][0], cow: Art.cow[0][0], coop: Art.coop[0][0], barn: Art.barn[0][0], elara: Art.elara });
   for (const id in ICON) Art.icon[id] = paint(16, 16, ICON[id]);
   for (const id in Art.icon) Art.url[id] = Art.icon[id].toDataURL();
 }

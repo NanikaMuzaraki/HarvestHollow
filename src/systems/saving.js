@@ -35,11 +35,15 @@ function readSave(text) {
   for (const k in out.objs) {
     const o = out.objs[k], m = Object.hasOwn(MACHINES, o.t) && MACHINES[o.t];
     if (!m && !['tree', 'rock', 'twig', 'weed', 'egg'].includes(o.t)) delete out.objs[k];
-    else if (m && m.slots) o.items = clean(o.items, m.slots);
+    else if (o.t === 'belt') { o.d = clamp(o.d | 0, 0, 3); const it = o.item && slot({ ...o.item, n: 1 }); const f = o.item && o.item.from; o.item = it ? { id: it.id, q: it.q, from: Array.isArray(f) && f.length === 2 && f.every(v => [-1, 0, 1].includes(v)) ? [f[0], f[1]] : null } : null; }
+    else if (m && m.slots) { o.items = clean(o.items, m.slots); if (o.t === 'planter') o.seed = ITEMS[o.seed] && ITEMS[o.seed].kind === 'seed' ? o.seed : ''; }
     else if (m && m.minutes) { if (o.in && !(Object.hasOwn(ITEMS, o.in.id) && m.make(o.in.id))) o.in = null; o.out = slot(o.out); }
   }
   for (const k in out.soil) { const c = out.soil[k].crop; if (c && !Object.hasOwn(CROPS, c.id)) out.soil[k].crop = null; }
   clearField(out);
+  for (const k in out.objs) { const o = out.objs[k]; if (o.lv) o.lv = MACHINES[o.t] && MACHINES[o.t].lv ? 1 : undefined; if (o.lv === undefined) delete o.lv; }
+  // A farm from before engineering gets the experience its machines would have earned
+  out.eng = Number.isFinite(d.eng) ? Math.max(0, d.eng) : (out.stats.made || 0) * 2 + Object.values(out.objs).filter(o => MACHINES[o.t] && o.t !== 'chest').length * 3;
   return out;
 }
 // The pasture was open land before the barn came. On a farm from then, anything standing there is cleared, and anything built there is moved

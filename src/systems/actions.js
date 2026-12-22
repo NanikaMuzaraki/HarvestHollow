@@ -65,6 +65,8 @@ function interactAt(x, y) {
     if (o.t === 'egg') return { text: 'Pick up egg', act: () => { if (give('egg', 1, o.q)) { delete S.objs[at(x, y)]; S.stats.eggs++; Hook.sfx('harvest'); Hook.fx('pop', x, y, { id: 'egg' }); } } };
     if (o.t === 'weed') return { text: 'Pull weeds', low: 1, act: () => pullWeed(x, y) };
     if (o.t === 'chest') return { text: 'Open chest', act: 'chest', k: at(x, y) };
+    if (o.t === 'belt') return { text: 'Turn belt', act: () => { o.d = (o.d + 1) % 4; Hook.sfx('click'); } };
+    if (MACHINES[o.t] && !MACHINES[o.t].minutes && !/^sprinkler/.test(o.t)) return { text: `Look at ${MACHINES[o.t].name.toLowerCase()}`, act: 'machine', k: at(x, y) };
     if (MACHINES[o.t] && MACHINES[o.t].minutes) {
       const k = at(x, y), h = held();
       if (o.out) return { text: `Take ${ITEMS[o.out.id].name}`, act: () => emptyMachine(k) };

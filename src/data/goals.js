@@ -15,5 +15,8 @@ const GOALS = [
   { id: 'tool', text: 'Upgrade a tool', hint: 'Crafting (C) has tool upgrades. Stone comes from rocks', max: 1, now: s => Math.max(0, ...Object.values(s.farmers).map(f => Math.max(0, ...Object.values(f.tools || {})))), reward: 100 },
   { id: 'barn', text: 'Rebuild the old barn', hint: 'It stands in the pasture west of the farmhouse', max: 1, now: s => s.barn.built ? 1 : 0, reward: 0 },
   { id: 'milk', text: 'Milk a cow', hint: 'Buy a cow from Elara and keep hay in the barn trough', max: 1, now: s => s.stats.milk, reward: 150 },
-  { id: 'auto', text: 'Fit an auto feeder or collector', hint: 'Look in the coop or the barn, and put a chest outside its gate', max: 1, now: s => s.coop.feeder || s.coop.collector || s.barn.feeder || s.barn.collector ? 1 : 0, reward: 150 }
+  { id: 'auto', text: 'Fit an auto feeder or collector', hint: 'Look in the coop or the barn, and put a chest outside its gate', max: 1, now: s => s.coop.feeder || s.coop.collector || s.barn.feeder || s.barn.collector ? 1 : 0, reward: 150 },
+  { id: 'belt', text: 'Move something on a conveyor belt', hint: 'Engineering level 1. Machines teach it: build them and let them work', max: 1, now: s => s.stats.belted, reward: 100 },
+  { id: 'robot', text: 'Let an auto harvester pick a crop', hint: 'It needs power: put a windmill near it', max: 1, now: s => s.stats.robotPicked, reward: 250 },
+  { id: 'sow', text: 'Let an auto planter sow a seed', hint: 'Put seeds in a chest beside it, or bring them on a belt', max: 1, now: s => s.stats.robotSown, reward: 250 }
 ];

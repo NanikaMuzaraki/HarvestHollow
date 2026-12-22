@@ -13,7 +13,16 @@ const ITEMS = {
   sprinkler: { name: 'Basic Sprinkler', kind: 'place', sell: 60, desc: 'Every morning it waters the four tiles touching it.' },
   chest: { name: 'Storage Chest', kind: 'place', sell: 0, desc: 'Holds 24 stacks. Machines next to it take from it and fill it.' },
   jar:   { name: 'Preserves Jar', kind: 'place', sell: 0, desc: 'Turns any crop into preserves worth more than twice as much.' },
-  press: { name: 'Cheese Press', kind: 'place', sell: 0, desc: 'Turns milk into cheese, worth two and a half times as much.' }
+  press: { name: 'Cheese Press', kind: 'place', sell: 0, desc: 'Turns milk into cheese, worth two and a half times as much.' },
+  sprinkler2: { name: 'Quality Sprinkler', kind: 'place', sell: 150, desc: 'Every morning it waters the eight tiles around it.' },
+  sprinkler3: { name: 'Advanced Sprinkler', kind: 'place', sell: 300, desc: 'Every morning it waters five by five tiles around it.' },
+  tower: { name: 'Irrigation Tower', kind: 'place', sell: 0, desc: 'Waters seven by seven tiles every morning, if it has power at dawn.' },
+  belt: { name: 'Conveyor Belt', kind: 'place', sell: 0, desc: 'Moves one thing a tile every ten minutes, the way you face when you put it down. Takes from what is behind it and gives to what is in front. E turns it.' },
+  harvester: { name: 'Auto Harvester', kind: 'place', sell: 0, desc: 'Needs power. Picks ripe crops five by five around it, into chests beside it or its own store.' },
+  planter: { name: 'Auto Planter', kind: 'place', sell: 0, desc: 'Needs power. Sows seeds from chests beside it, or from a belt, into empty soil five by five around it.' },
+  windmill: { name: 'Windmill', kind: 'place', sell: 0, desc: 'Powers three machines within four tiles, day and night.' },
+  waterwheel: { name: 'Waterwheel', kind: 'place', sell: 0, desc: 'Must touch water. Powers six machines within four tiles.' },
+  solar: { name: 'Solar Panel', kind: 'place', sell: 0, desc: 'Powers two machines within three tiles, but only on clear days, 6 AM to 6 PM.' }
 };
 for (const [id, c] of Object.entries(CROPS)) {
   ITEMS[id] = { name: c.name, kind: 'crop', sell: c.sell, eat: c.energy, crop: id, desc: `Grown in ${SEASONS[c.season].toLowerCase()}.` };

@@ -18,36 +18,37 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**The first playable version (plan section 26), co-op and phase 4 (livestock, building, equipment, tool upgrades) are written, and they pass an automatic playthrough.** Nobody has played it for a longer time by hand yet.
+**The first playable version (plan section 26), co-op, phase 4 (livestock, building, equipment, tool upgrades) and phase 5 (advanced automation) are written, and they pass an automatic playthrough.** Phase 5 is pushed. Nobody has played it for a longer time by hand yet.
 
 In the game:
 
 - One farm map: farmhouse, pond, stream, the hens' fenced yard, the cows' pasture with a barn, Elara's stall, and a broken bridge to a south field
 - Hoe, watering can, axe and pickaxe, each upgradable to copper and then steel
 - Eight crops over four seasons, four quality levels, farming level, rain and snow, day and night, energy
-- Shipping bin, seed stall, hens and coop, cows and barn, chest, basic sprinkler, preserves jar, cheese press
-- Automation: a machine beside a chest takes from it and puts its product back. The coop and the barn can get an auto feeder and an auto collector
-- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and a "first steps" goal guide with 16 goals
+- Shipping bin, seed stall, hens and coop, cows and barn, chest, three sprinklers and an irrigation tower, preserves jar, cheese press
+- Automation: machines beside chests feed themselves, conveyor belts, an auto harvester and an auto planter, three power sources, engineering levels. The coop and the barn can get an auto feeder and an auto collector
+- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and a "first steps" goal guide with 19 goals
 - Saving every night and on demand, plus saving a farm to a file and loading it on another computer
 - Co-op for 2 to 4 players, with a farm code, an invite link, or a Game Holder room
 - A wardrobe (O): 10 hats, 4 hairstyles, 6 extras and colours. Some cost coins once
 
 ### Last worked on
 
-- **Phase 4 and smoother animation (2026-12-22), pushed.**
-  - **Barn and cows.** A barn in a fenced pasture west of the farmhouse (`PLACE.barn`, `PLACE.field` in `src/world/map.js`). Rebuilding costs 1,500 coins, 80 wood and 40 stone; Elara sells cows for 800, up to four. A fed cow has milk the next morning (E next to her in the pasture, or the barn page). She is out on sunny days outside winter. Rules in `src/systems/animals.js`.
-  - **Coop and barn pages.** E on either building opens a page with the trough, the animals (pet, milk) and the equipment. Before, E on the coop filled the trough at once.
-  - **Auto feeder and auto collector** (`UPGRADES` in `src/data/machines.js`), for each building. Both use storage chests standing just outside the building's gate: the feeder tops up the trough from them every night, and the collector puts eggs and milk into them.
-  - **Tool upgrades** under Crafting: copper (600 coins, 25 stone), then steel (2,500 coins, 60 stone, 30 wood). The hoe and can work on three tiles in a row, then three by three. The can holds 20, 40 or 70. The axe and pickaxe need fewer swings. Each farmer has their own levels (`tools`). The tiles a swing reaches are marked on the ground.
-  - **Cheese press:** milk becomes cheese. It unlocks at 2,500 coins sold.
-  - **Old saves:** the pasture used to be open land. On loading, soil and anything standing there is cleared, and machines are moved to the nearest free tile with what is inside them.
-  - **Animation.** The canvas now has every screen pixel, so the camera and anything that moves glide in screen-pixel steps instead of jumping a whole art pixel. The camera looks a little ahead of where you walk and shakes briefly when a tree falls or a rock breaks. Farmers have an eight-frame walk, breathe and blink when they stand, and wind up before a swing, with a blur on the fast part. Walking gets up to speed in a few steps. Also: dust where your feet land, weeds rustling as you pass, crops springing up when planted or grown, items popping out of what you harvest, rings where water lands, hens hopping, cows walking, grazing, chewing and swishing their tails, Elara blinking, and pages and messages sliding in.
-  - New goals: upgrade a tool, rebuild the barn, milk a cow, fit a feeder or collector. `NET_V` is now 3: players on the old version are told to refresh.
-- **Wardrobe**, pushed earlier the same day. Clothes are only looks; see `src/data/cosmetics.js`. Your outfit is also kept apart from the farm, so you arrive at a friend's farm in your own clothes.
+- **Phase 5, advanced automation (2026-12-22), pushed.** Data in `src/data/machines.js`, rules in `src/systems/machines.js`.
+  - **Engineering** (`S.eng`, shared by the farm). Building a machine gives 3 experience (a chest or belts 1), each product a machine makes 2, each crop picked or seed sown by a robot 1, a machine upgrade 4. Level = square root of (experience / 10), up to 10. Each level makes machines 3% faster; at 8 every power source runs one more machine. Recipes wait for a level: belts 1, quality sprinkler 2, windmill 3, harvester 4, advanced sprinkler and planter 5, waterwheel and solar 6, tower 7. The level and what comes next are in the journal. Old saves get experience for the machines they already have.
+  - **Conveyor belts** (5 per craft). A belt points the way you face when you put it down; E turns it. Every ten minutes each belt moves its item one tile (a full line moves together). It gives to a chest, a machine that takes the item, a planter (seeds), or the shipping bin; when empty, it takes from what is behind it: a chest, a finished machine, or a harvester's store. Items slide smoothly between tiles. You can walk over belts.
+  - **Connected storage:** chests that touch work as one store for machines and robots.
+  - **Sprinklers:** quality (8 tiles), advanced (5 by 5), irrigation tower (7 by 7, needs power at dawn).
+  - **Power:** windmill (3 machines within 4 tiles), waterwheel (6, must stand beside water), solar panel (2 within 3, only clear days 6 AM to 6 PM). The nearest power source with room runs a machine. Without power a robot shows a lightning sign.
+  - **Auto harvester:** picks one ripe crop every ten minutes, 5 by 5 around it, into chests beside it or its own store of 6. Upgrade: 7 by 7.
+  - **Auto planter:** sows one seed every ten minutes into empty soil 5 by 5 around it, from its store, the chests beside it, or a belt. You choose "any seeds in season" or one kind. Upgrade: it tills grass first.
+  - **Upgrades** for the jar and press too (40% faster). A machine page shows its state, store, power and upgrade. The Machines page lists the robots, power sources and belts. Aiming at a machine, or holding one, marks the tiles it reaches (teal water, gold work, lilac power).
+  - New goals: move something on a belt, let a harvester pick, let a planter sow. `NET_V` is now 4.
+- **Phase 4 and smoother animation**, pushed earlier the same day: barn and cows, coop and barn pages, auto feeder and collector, tool upgrades, cheese press, a camera and animation overhaul.
 
-**Tested:** the whole solo playthrough, now also with the barn: rebuilding, buying a cow, the pasture gate and fence, petting, milk after a fed night, milking, fitting both upgrades, the feeder filling the trough from a chest, the collector putting milk into it, the cheese press, the copper hoe and steel can on three tiles, the clearing of an old farm's pasture, a reload. In co-op: a visitor upgrades only their own hoe, a visitor's wide hoe works in the direction they face, and a visitor milks a cow into their own bag. The walk, idle and swing poses were looked at from all four sides.
+**Tested:** the whole solo playthrough, now also with phase 5: recipes waiting for engineering, crafting five belts, laying a belt facing right and turning it with E, a chest → belt → jar → belt → chest line, two touching chests feeding a jar, a harvester saying "No power", then picking once a windmill stands near, the planter page (filling it from the bag, choosing turnips, the upgrade), the upgraded planter tilling and sowing, the waterwheel only beside water, the tower watering only with power, engineering for an old save, a farm file and a reload reading back the same. By hand in the browser: a line to the shipping bin, a solar panel powering a planter. In co-op: a visitor lays a belt the way they face, the belt moves a turnip between chests on both screens, a visitor fills a planter from their own bag, and it sows for both.
 
-**Not tested:** the auto collector and feeder on the coop (only the barn's, but it is the same code), sound (the new moo and milk sounds were never listened to), three or four players, two real computers on different networks, other browsers than Chrome, small windows, and long play. How smooth it feels on a slow computer was not measured: the canvas now has many more pixels. Prices and pace are first guesses.
+All new machines were looked at once on the map. **Not tested:** whether the dawn spray of the bigger sprinklers looks right, the harvester upgrade, belts carrying into a cheese press, a harvester feeding a belt behind it, how it runs with very many belts, sound, three or four players, other browsers than Chrome, slow computers, long play. Prices, engineering pace and power numbers are first guesses.
 
 ### Known problems
 
@@ -55,8 +56,8 @@ In the game:
 
 ## Next step
 
-1. Play it by hand for a few seasons, and judge pace, prices, sound and how smooth it feels.
-2. Continue with the roadmap in plan section 25: phase 5, advanced automation (conveyor belts, connected storage, automatic planting and harvesting, irrigation, power).
+1. Play it by hand for a few seasons, and judge pace, prices, engineering speed, sound and how smooth it feels.
+2. Continue with the roadmap in plan section 25: phase 6, the village and the mine.
 
 Run both tests after every change: `node tools/test.mjs` and `node tools/coop-test.mjs`.
 
@@ -79,4 +80,5 @@ Left out on purpose for now: a house interior, fertilizer, music, the village (a
 - Should Elara sell the clothes instead of the wardrobe page? Now anyone can buy them from the menu at any time.
 - Tool upgrades are instant and need only coins, stone and wood. Once there is a village and a mine (phase 6), should a smith do them, with ore, over a day or two?
 
+- On the planter page, the chosen seed shows as a greyed button and the others as red ones. Clear enough, or should the choice be highlighted instead?
 - Is a day of 14 real minutes about right?

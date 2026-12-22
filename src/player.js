@@ -46,7 +46,7 @@ const Me = {
       return;
     }
     if (kind === 'seed' && soil && !soil.crop) { this.wait = .14; return run('plant', P.sel, t.x, t.y); }
-    if (kind === 'place' && fresh && canPlace(t.x, t.y)) return run('place', P.sel, t.x, t.y);
+    if (kind === 'place' && fresh && canPlace(t.x, t.y, s.id)) return run('place', P.sel, t.x, t.y, P.dir);
     if (fresh && a && (mouse || a.low)) this.act(t, a);
   },
   // What E would do now

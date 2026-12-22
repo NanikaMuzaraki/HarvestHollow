@@ -11,10 +11,10 @@ function newFarmer(name, look, seeds) {
 }
 function newGame(seed = Math.floor(Math.random() * 1e9), pid = 'solo', name = 'Farmer') {
   S = {
-    v: SAVE_V, id: seed.toString(36) + Date.now().toString(36), seed, owner: pid, day: 1, min: 360, weather: 'sun', next: 'sun', coins: 300, earned: 0, xp: 0,
+    v: SAVE_V, id: seed.toString(36) + Date.now().toString(36), seed, owner: pid, day: 1, min: 360, weather: 'sun', next: 'sun', coins: 300, earned: 0, xp: 0, eng: 0,
     farmers: { [pid]: newFarmer(name, 0, 10) }, beds: {}, soil: {}, objs: {}, bin: new Array(30).fill(null),
     coop: { built: false, hay: 0, hens: [], feeder: 0, collector: 0 }, barn: { built: false, hay: 0, cows: [], feeder: 0, collector: 0 }, bridge: false, goals: {},
-    stats: { tilled: 0, planted: 0, watered: 0, harvested: 0, shipped: 0, nights: 0, sprinklers: 0, eggs: 0, made: 0, autoMade: 0, milk: 0 }
+    stats: { tilled: 0, planted: 0, watered: 0, harvested: 0, shipped: 0, nights: 0, sprinklers: 0, eggs: 0, made: 0, autoMade: 0, milk: 0, belted: 0, robotPicked: 0, robotSown: 0 }
   };
   be(pid);
   const r = mulberry(seed);

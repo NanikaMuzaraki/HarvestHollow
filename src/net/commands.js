@@ -6,13 +6,13 @@ const tileOK = (x, y) => int(x, MW) && int(y, MH);
 const COMMANDS = {
   swing: (id, x, y, dir) => tileOK(x, y) && ITEMS[id] && ITEMS[id].kind === 'tool' && P.energy > 0 && countOf(id) > 0 && swing(id, x, y, DIRS.includes(dir) ? dir : P.dir),
   plant: (i, x, y) => tileOK(x, y) && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind === 'seed' && plant(i, x, y),
-  place: (i, x, y) => { if (!tileOK(x, y) || !int(i, INV_SLOTS) || !P.inv[i] || ITEMS[P.inv[i].id].kind !== 'place' || someoneOn(x, y)) return; if (placeObj(P.inv[i].id, x, y)) takeSlot(P.inv, i); },
+  place: (i, x, y, dir) => { if (!tileOK(x, y) || !int(i, INV_SLOTS) || !P.inv[i] || ITEMS[P.inv[i].id].kind !== 'place' || (MACHINES[P.inv[i].id].solid && someoneOn(x, y))) return; if (placeObj(P.inv[i].id, x, y, DIRS.includes(dir) ? dir : P.dir)) takeSlot(P.inv, i); },
   touch: (x, y, sel) => { if (!tileOK(x, y) || !int(sel, HOTBAR)) return; P.sel = sel; const a = interactAt(x, y); if (a && typeof a.act === 'function') a.act(); },
   swap: (i, j) => {
     if (!int(i, INV_SLOTS) || !int(j, INV_SLOTS) || i === j) return; const a = P.inv[i], b = P.inv[j]; if (!a) return;
     if (b && a.id === b.id && a.q === b.q && maxStack(a.id) > 1) { const k = Math.min(a.n, maxStack(a.id) - b.n); b.n += k; a.n -= k; if (!a.n) P.inv[i] = null; } else { P.inv[i] = b; P.inv[j] = a; }
   },
-  store: (k, i, n) => { const c = S.objs[k]; if (c && c.items && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind !== 'tool') if (!moveStack(P.inv, i, c.items, n)) Hook.toast('The chest is full'); },
+  store: (k, i, n) => { const c = S.objs[k]; if (c && c.items && (c.t === 'chest' || c.t === 'planter' && P.inv[i] && ITEMS[P.inv[i].id].kind === 'seed') && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind !== 'tool') if (!moveStack(P.inv, i, c.items, n)) Hook.toast('It is full'); },
   fetch: (k, i, n) => { const c = S.objs[k]; if (c && c.items && int(i, c.items.length) && c.items[i] && !moveStack(c.items, i, P.inv, n)) Hook.toast('Your bag is full'); },
   ship: (i, n) => { if (!int(i, INV_SLOTS) || !P.inv[i]) return; if (!ITEMS[P.inv[i].id].sell) return Hook.toast('Nobody would buy that'); if (!moveStack(P.inv, i, S.bin, n)) Hook.toast('The bin is full'); },
   unship: (i, n) => { if (int(i, S.bin.length) && S.bin[i] && !moveStack(S.bin, i, P.inv, n)) Hook.toast('Your bag is full'); },
@@ -32,7 +32,8 @@ const COMMANDS = {
   tool: id => TOOLS.includes(id) && upgradeTool(id),
   wear: (part, id) => dress(part, id),
   eat: i => int(i, INV_SLOTS) && eat(i),
-  machine: (k, what) => { const m = S.objs[k]; if (m && MACHINES[m.t] && MACHINES[m.t].minutes && (what === 'on' || what === 'auto')) m[what] = m[what] ? 0 : 1; },
+  machine: (k, what, v) => { const m = S.objs[k]; if (!m || !MACHINES[m.t]) return; if (MACHINES[m.t].minutes && (what === 'on' || what === 'auto')) m[what] = m[what] ? 0 : 1; if (m.t === 'planter' && what === 'seed' && (v === '' || (ITEMS[v] && ITEMS[v].kind === 'seed'))) m.seed = v; },
+  improve: k => improveMachine(k),
   take: k => { const m = S.objs[k]; if (m && m.out) emptyMachine(+k); },
   bed: on => { if (on) S.beds[pidOf(P)] = S.min; else delete S.beds[pidOf(P)]; }
 };

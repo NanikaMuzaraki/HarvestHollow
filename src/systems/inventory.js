@@ -23,11 +23,11 @@ function moveStack(from, i, to, n) {
 }
 const canPay = cost => Object.entries(cost).every(([k, n]) => (k === 'coins' ? S.coins : countOf(k)) >= n);
 function pay(cost) { if (!canPay(cost)) return false; for (const [k, n] of Object.entries(cost)) if (k === 'coins') S.coins -= n; else takeFrom(P.inv, k, n); return true; }
-const recipeOpen = r => !r.needEarned || S.earned >= r.needEarned;
+const recipeOpen = r => (!r.needEarned || S.earned >= r.needEarned) && (!r.needEng || engLevel() >= r.needEng);
 function craft(r) {
   if (!recipeOpen(r) || !canPay(r.cost)) return false;
-  if (!roomFor(P.inv, r.id)) { Hook.toast('Your bag is full'); return false; }
-  pay(r.cost); give(r.id); Hook.sfx('craft'); return true;
+  if (roomFor(P.inv, r.id) < (r.n || 1)) { Hook.toast('Your bag is full'); return false; }
+  pay(r.cost); give(r.id, r.n || 1); addEng(r.id === 'chest' || r.id === 'belt' ? 1 : 3); Hook.sfx('craft'); return true;
 }
 function buy(id, price, n = 1) {
   if (S.coins < price * n) { Hook.toast('Not enough coins'); return false; }

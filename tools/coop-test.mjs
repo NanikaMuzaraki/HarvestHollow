@@ -41,6 +41,15 @@ try {
   check('a visitor milks a cow into their own bag', await until(h, `countOf('milk', S.farmers['${birch}'].inv) === 1 && S.barn.cows[0].milk === 0 && countOf('milk') === 0`) && await until(g, `countOf('milk') === 1`)); if (shots) await g.shot(join(shots, 'coop-milk.png'));
   check('the farms match after that', await agree(h, g));
 
+  // ---- belts and an auto planter ----
+  await h.eval(`for (let y = 16; y < 19; y++) for (let x = 14; x < 21; x++) { delete S.objs[at(x, y)]; delete S.soil[at(x, y)]; } const f = S.farmers['${birch}']; addTo(f.inv, 'belt', 2); addTo(f.inv, 'turnip_seed', 3); S.objs[at(15, 17)] = newObj('chest'); addTo(objAt(15, 17).items, 'turnip', 1); S.objs[at(17, 17)] = newObj('chest'); S.objs[at(19, 18)] = newObj('planter'); S.objs[at(18, 16)] = newObj('windmill'); S.soil[at(20, 17)] = { wet: 0, crop: null }; Co.dirty = true`);
+  await until(g, `countOf('belt') === 2 && objAt(19, 18)?.t === 'planter'`); await g.eval(`run('place', P.inv.findIndex(s => s && s.id === 'belt'), 16, 17, 'right')`);
+  check('a visitor lays a belt the way they face', await until(h, `objAt(16, 17)?.t === 'belt' && objAt(16, 17).d === 1 && countOf('belt', S.farmers['${birch}'].inv) === 1`));
+  await h.eval(`for (let i = 0; i < 3; i++) stepMachines(); Co.dirty = true`); check('the belt moves a turnip from chest to chest for both', await until(g, `countOf('turnip', objAt(17, 17).items) === 1 && !countOf('turnip', objAt(15, 17).items)`));
+  await g.eval(`UI.open('machine', at(19, 18))`); await sleep(200); await tap(g, `[data-box=bag][data-i="${await g.eval(`P.inv.findIndex(s => s && s.id === 'turnip_seed')`)}"]`);
+  check('a visitor fills the planter from their bag', await until(h, `countOf('turnip_seed', objAt(19, 18).items) >= 3 && !countOf('turnip_seed', S.farmers['${birch}'].inv)`)); if (shots) await g.shot(join(shots, 'coop-planter.png')); await g.key('Escape');
+  await h.eval(`stepMachines(); Co.dirty = true`); check('it sows for both', await until(g, `S.stats.robotSown === 1 && soilAt(20, 17).crop?.id === 'turnip'`)); check('the farms match after the machines', await agree(h, g));
+
   // ---- nights ----
   await bed(h); await sleep(500); check('one in bed does not end the day', await h.eval('S.day') === 1 && await h.eval('Me.inBed()') && await g.eval(`Object.keys(S.beds).length`) === 1); if (shots) await h.shot(join(shots, 'coop-bed.png'));
   await bed(g); check('the night starts when both are in bed', await until(h, `S.day === 2 && UI.panel === 'morning'`) && await until(g, `S.day === 2 && UI.panel === 'morning'`)); await sleep(500);
