@@ -1,4 +1,9 @@
-// 20 x 30, boots just above the bottom row. frame: 0 and 2 standing, 1 and 3 steps
+// 20 x 30, boots just above the bottom row. Frames: 0 to 7 a walk cycle, then standing, breathing out, blinking, winding up a swing and striking
+const POSE = [
+  ...[0, 1, 2, 1, 0, -1, -2, -1].map((leg, i) => ({ leg, hu: i % 4 ? 0 : 1, tu: i % 4 ? 0 : 1 })),
+  { leg: 0, hu: 0, tu: 0 }, { leg: 0, hu: -1, tu: 0 }, { leg: 0, hu: 0, tu: 0, blink: 1 }, { leg: 0, hu: 1, tu: 1 }, { leg: 0, hu: -1, tu: -1 }
+];
+const STAND = 8, FRAMES = POSE.length;
 const LOOKS = [{ tag: '#e8754a' }, { tag: '#5cb3a4' }, { tag: '#f7da7d' }, { tag: '#ecc0dc' }];   // the colour that marks each farmer in lists
 // Colours for the choices in src/data/cosmetics.js. Shirts and tints are ramps from paint.js with the same name
 const PANTS = {
@@ -21,22 +26,25 @@ const HATS = {
 };
 const ELARA = { shirt: RAMP.cream, bib: ['#2a5a48', '#3a7a5a', '#5a9e74', '#8cc494'], hair: '#8f3f2e', hairLight: '#bd6440', skin: ['#c98a66', '#eab894'], scarf: RAMP.red, nohat: 1 };
 function drawPerson(o, dir, f) {
-  const p = new Paint(20, 30), step = f === 1 ? 1 : f === 3 ? -1 : 0, up = step ? 1 : 0, side = dir === 'left' || dir === 'right', back = dir === 'up';
-  const [sd, sk] = o.skin, B = o.bib, boot = '#4a2f33', T = 16 - up;
+  const q = POSE[f] || POSE[STAND], leg = q.leg, step = Math.sign(leg), up = q.hu, eye = q.blink ? 1 : 2, ey = q.blink ? 12 : 11;
+  const p = new Paint(20, 30), side = dir === 'left' || dir === 'right', back = dir === 'up';
+  const [sd, sk] = o.skin, B = o.bib, boot = '#4a2f33', T = 16 - q.tu;
   if (side) {
-    const a = step * 3; p.rect(8 - a, 23, 3, 4, B[0]).rect(8 - a, 26, 4, 2, boot).rect(8 + a, 23, 3, 4, B[1]).rect(8 + a, 26, 4, 2, '#5e3c3c');
+    const a = [0, 2, 3][Math.abs(leg)] * step, lift = Math.abs(leg) === 1 ? 1 : 0;
+    p.rect(8 - a, 23, 3, 4 - lift, B[0]).rect(8 - a, 26 - lift, 4, 2, boot).rect(8 + a, 23, 3, 4, B[1]).rect(8 + a, 26, 4, 2, '#5e3c3c');
     p.rect(7, T, 7, 8, B[2]).rect(7, T, 7, 2, o.shirt[2]).rect(7, T + 7, 7, 1, B[1]).rect(7, T + 2, 1, 5, B[1]).rect(12, T + 1, 1, 2, B[3]);
-    p.rect(9 + step, T + 1, 3, 5, o.shirt[1]).rect(9 + step, T + 1, 2, 4, o.shirt[3]).rect(9 + step * 2, T + 5, 3, 2, sk);
-    p.rect(6, 7 - up, 9, 9, sk).rect(6, 15 - up, 9, 1, sd).rect(15, 11 - up, 1, 2, sk).rect(12, 11 - up, 1, 2, INK).px(13, 14 - up, '#e58a78');
+    p.rect(9 + step, T + 1, 3, 5, o.shirt[1]).rect(9 + step, T + 1, 2, 4, o.shirt[3]).rect(9 + leg, T + 5, 3, 2, sk);
+    p.rect(6, 7 - up, 9, 9, sk).rect(6, 15 - up, 9, 1, sd).rect(15, 11 - up, 1, 2, sk).rect(12, ey - up, 1, eye, INK).px(13, 14 - up, '#e58a78');
     p.rect(5, 7 - up, 4, 7, o.hair).rect(5, 7 - up, 9, 2, o.hair).rect(9, 9 - up, 1, 2, o.hair);
   } else {
-    p.rect(7, 23, 3, step > 0 ? 3 : 4, B[1]).rect(11, 23, 3, step < 0 ? 3 : 4, B[1]).rect(7, step > 0 ? 25 : 26, 3, 2, boot).rect(11, step < 0 ? 25 : 26, 3, 2, boot);
+    const l = Math.max(0, leg), r = Math.max(0, -leg);
+    p.rect(7, 23, 3, 4 - l, B[1]).rect(11, 23, 3, 4 - r, B[1]).rect(7, 26 - l, 3, 2, boot).rect(11, 26 - r, 3, 2, boot);
     p.rect(6, T, 9, 8, B[2]).rect(6, T + 7, 9, 1, B[1]);
     if (back) p.rect(6, T, 9, 3, o.shirt[2]).rect(8, T, 1, 3, B[3]).rect(12, T, 1, 3, B[3]);
     else p.rect(6, T, 9, 2, o.shirt[2]).rect(7, T, 1, 3, B[3]).rect(13, T, 1, 3, B[3]).rect(9, T + 3, 3, 2, B[3]);
     p.rect(4, T + 1 + step, 2, 5, o.shirt[2]).rect(4, T + 5 + step, 2, 2, sk).rect(15, T + 1 - step, 2, 5, o.shirt[1]).rect(15, T + 5 - step, 2, 2, sk);
     p.rect(5, 7 - up, 11, 9, back ? o.hair : sk);
-    if (!back) p.rect(5, 15 - up, 11, 1, sd).rect(5, 7 - up, 11, 2, o.hair).rect(5, 8 - up, 1, 5, o.hair).rect(15, 8 - up, 1, 5, o.hair).rect(6, 9 - up, 2, 1, o.hair).rect(8, 11 - up, 1, 2, INK).rect(12, 11 - up, 1, 2, INK).px(7, 14 - up, '#e58a78').px(13, 14 - up, '#e58a78');
+    if (!back) p.rect(5, 15 - up, 11, 1, sd).rect(5, 7 - up, 11, 2, o.hair).rect(5, 8 - up, 1, 5, o.hair).rect(15, 8 - up, 1, 5, o.hair).rect(6, 9 - up, 2, 1, o.hair).rect(8, ey - up, 1, eye, INK).rect(12, ey - up, 1, eye, INK).px(7, 14 - up, '#e58a78').px(13, 14 - up, '#e58a78');
     p.px(5, 15 - up, null).px(15, 15 - up, null);
   }
   if (o.nohat) {
@@ -57,13 +65,13 @@ function drawPerson(o, dir, f) {
   }
   p.outline(); if (dir === 'left') p.mirror(); return p.canvas();
 }
-// Pictures of a farmer in an outfit, made the first time someone wears it: { down: [4 frames], up, left, right }
+// Pictures of a farmer in an outfit, made the first time someone wears it: { down: [every frame], up, left, right }
 const DRESSED = new Map(), WEAR_URL = new Map();
 const wearKey = w => Object.values(w).join();
 const outfitArt = w => ({ shirt: RAMP[w.shirt], bib: PANTS[w.pants], hair: HAIR[w.hair][0], hairLight: HAIR[w.hair][1], skin: SKIN[w.skin], tint: RAMP[w.tint], hat: w.hat, style: w.style, extra: w.extra });
 function personArt(wear, look) {
   const w = cleanWear(wear, look), k = wearKey(w); let r = DRESSED.get(k);
-  if (!r) { if (DRESSED.size > 60) DRESSED.clear(); const o = outfitArt(w); r = {}; for (const d of ['down', 'up', 'left', 'right']) r[d] = [0, 1, 2, 3].map(f => drawPerson(o, d, f)); DRESSED.set(k, r); }
+  if (!r) { if (DRESSED.size > 60) DRESSED.clear(); const o = outfitArt(w); r = {}; for (const d of ['down', 'up', 'left', 'right']) r[d] = Array.from({ length: FRAMES }, (_, f) => drawPerson(o, d, f)); DRESSED.set(k, r); }
   return r;
 }
-function wearURL(w, dir = 'down') { const k = wearKey(w) + dir; if (!WEAR_URL.has(k)) { if (WEAR_URL.size > 400) WEAR_URL.clear(); WEAR_URL.set(k, drawPerson(outfitArt(w), dir, 0).toDataURL()); } return WEAR_URL.get(k); }
+function wearURL(w, dir = 'down') { const k = wearKey(w) + dir; if (!WEAR_URL.has(k)) { if (WEAR_URL.size > 400) WEAR_URL.clear(); WEAR_URL.set(k, drawPerson(outfitArt(w), dir, STAND).toDataURL()); } return WEAR_URL.get(k); }

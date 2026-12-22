@@ -21,7 +21,7 @@ function rollWeather(day, r = Math.random) {
 // anybody here who is not in it collapsed where they stood. "here" lists the farmers who are playing.
 function endDay(here, r = Math.random) {
   const down = here.filter(id => !(id in S.beds));
-  const rep = { sold: [], total: 0, down, collapsed: down.map(id => S.farmers[id].name), lost: 0, hungry: 0, withered: 0, oldSeason: seasonOf() };
+  const rep = { sold: [], total: 0, down, collapsed: down.map(id => S.farmers[id].name), lost: 0, hungry: 0, hungryCows: 0, withered: 0, oldSeason: seasonOf() };
   for (let m = S.min; m < DAY_START + 1440; m += 10) stepMachines();   // machines keep going while you sleep
   for (let i = 0; i < S.bin.length; i++) { const s = S.bin[i]; if (s) { const v = itemPrice(s) * s.n; rep.sold.push({ ...s, v }); rep.total += v; S.stats.shipped += s.n; S.bin[i] = null; } }
   if (down.length) { rep.lost = Math.min(300, Math.floor(S.coins * .1)); S.coins -= rep.lost; }
@@ -32,7 +32,7 @@ function endDay(here, r = Math.random) {
   });
   S.beds = {}; S.day++; S.min = DAY_START; minuteCarry = 0; S.stats.nights++;
   S.weather = S.next; S.next = rollWeather(S.day + 1, r);
-  rep.withered = growCrops(r); rep.hungry = henNight(r); regrow(r);
+  rep.withered = growCrops(r); rep.hungry = henNight(r); rep.hungryCows = cowNight(r); regrow(r);
   rep.newSeason = seasonOf() !== rep.oldSeason; checkGoals();
   return rep;
 }

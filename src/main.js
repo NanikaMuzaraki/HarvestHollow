@@ -14,7 +14,7 @@ const Game = {
   },
   title() { this.on = false; this.stored = storedSave('farm'); this.friendFarm = storedSave('friend'); if (this.stored) { S = this.stored; takeSeat(homePid); } else newGame(7, homePid, farmerName); S = JSON.parse(JSON.stringify(S)); S.min = 1000; S.weather = 'sun'; S.beds = {}; be(myPid); UI.dirty = true; },
   // ---- starting and stopping ----
-  start() { this.on = true; UI.close(); Object.assign(Me, { swing: 0, hit: true, step: 0 }); FX.list = []; View.camera(P.x, P.y, 0); UI.dirty = true; document.activeElement.blur(); },
+  start() { this.on = true; UI.close(); Object.assign(Me, { swing: 0, hit: true, step: 0 }); FX.list = []; View.seen = {}; View.warm = false; View.camera(P.x, P.y, 0); UI.dirty = true; document.activeElement.blur(); },
   load(slot) { const s = storedSave(slot); if (!s) return UI.toast('That farm could not be read', 'bad'); saveSlot = slot; S = s; takeSeat(homePid); minuteCarry = 0; this.start(); },
   fresh() { saveSlot = 'farm'; newGame(undefined, homePid, farmerName); putOn(P, myOutfit()); minuteCarry = 0; saveGame(); this.start(); },
   quit() { if (this.on) saveGame(); this.on = false; UI.close(); this.title(); },
@@ -34,7 +34,7 @@ const Game = {
   background(dt) { if (!this.on) return; this.last = performance.now(); for (let left = Math.min(dt, 5); left > 0; left -= .25) this.world(Math.min(left, .25)); },
   frame(t) {
     requestAnimationFrame(q => this.frame(q)); const dt = clamp((t - this.last) / 1000, 0, .1); this.last = Math.max(t, this.last); this.time += dt;
-    if (this.on) { Me.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt); }
+    if (this.on) { Me.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
     else { View.camera(430 + Math.sin(this.time * .06) * 90, 190 + Math.sin(this.time * .045) * 30, dt); }
     FX.update(dt); View.draw(this.time); UI.frame();
   }

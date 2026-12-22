@@ -34,6 +34,11 @@ function buy(id, price, n = 1) {
   if (!give(id, n)) return false;
   S.coins -= price * n; Hook.sfx('coin'); return true;
 }
+// Copper, then steel. Paid from the farm's coins and your own bag
+function upgradeTool(id) {
+  const l = toolLevel(id), next = TOOL_LEVELS[l + 1]; if (!next || !pay(next.cost)) return false;
+  P.tools[id] = l + 1; if (id === 'can') P.water = canSize(); Hook.sfx('build'); Hook.toast(`${next.name} ${ITEMS[id].name.toLowerCase()}. ${TOOL_GAIN[id][l + 1]}`, 'good'); checkGoals(); return true;
+}
 // Puts something on, and pays for it the first time
 function dress(part, id) {
   const it = wearItem(part, id); if (!it) return false;

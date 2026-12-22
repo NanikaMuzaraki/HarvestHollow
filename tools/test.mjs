@@ -67,8 +67,8 @@ try {
 
   // ---- coop, hen, egg ----
   await ev(`addTo(P.inv, 'wood', 99); addTo(P.inv, 'wood', 99); addTo(P.inv, 'stone', 50); UI.dirty = true`);
-  await stand(38, 8, 'up'); await p.key('KeyE'); check('the ruin explains itself', await panel() === 'coop'); await shot('09-coop'); await tap('[data-do=coop]'); check('coop built', await ev('S.coop.built') && !await panel(), await panel());
-  await p.key('KeyE'); check('trough filled', await ev('S.coop.hay') > 5 && await have('hay') === 0, [await ev('S.coop.hay'), await have('hay')]);
+  await stand(38, 8, 'up'); await p.key('KeyE'); check('the ruin explains itself', await panel() === 'coop'); await shot('09-coop'); await tap('[data-do=coop]'); check('coop built, and you look inside', await ev('S.coop.built') && await panel() === 'coop', await panel());
+  await tap('[data-do=trough]'); check('trough filled', await ev('S.coop.hay') > 5 && await have('hay') === 0, [await ev('S.coop.hay'), await have('hay')]); await shot('09b-inside-coop'); await p.key('KeyE'); check('E closes the coop', !await panel());
   await stand(46, 18, 'up'); await p.key('KeyE'); await tap('[data-do=hen]'); await tap('[data-do=hen]'); check('two hens', await ev('S.coop.hens.length') === 2); await p.key('Escape');
   await ev(`S.weather = 'sun'`); const pet = await ev(`(() => { const h = henPos(0); P.x = h.x; P.y = h.y + 6; View.camera(P.x, P.y, 0); return hensOut(); })()`); await sleep(60); await shot('10-hens'); await p.key('KeyE'); check('petted a hen', pet && await ev('S.coop.hens.some(h => h.petted)'));
   await ev(`S.next = 'sun'`); await night(); await wake();
@@ -107,8 +107,34 @@ try {
   await stand(26, 30); y0 = await ev('P.y'); await p.key('KeyS', 500); check('the broken bridge stops you', await ev('P.y') < 31 * 16 + 1, await ev('P.y'));
   await stand(25, 29, 'down'); await p.key('KeyE'); check('bridge panel', await panel() === 'bridge', await panel()); await tap('[data-do=bridge]'); check('bridge repaired', await ev('S.bridge')); await stand(26, 30); await hold('KeyS', 'P.y > 34 * 16', 8000); check('walked across', await ev('P.y') > 34 * 16, await ev('P.y')); await shot('19-bridge');
 
+  // ---- barn, cows, milk, equipment ----
+  await ev(`S.min = 600; S.weather = 'sun'; S.coins = 9000; S.barn.hay = 0; addTo(P.inv, 'stone', 99); addTo(P.inv, 'wood', 99); UI.dirty = true`);
+  await stand(10, 8, 'up'); await p.key('KeyE'); check('the old barn explains itself', await panel() === 'barn', await panel()); await shot('19b-barn-ruin');
+  await tap('[data-do=barn]'); check('barn rebuilt', await ev('S.barn.built') && await panel() === 'barn'); await p.key('Escape');
+  await stand(46, 18, 'up'); await p.key('KeyE'); await tap('[data-do=buycow]'); check('bought a cow', await ev('S.barn.cows.length') === 1 && await ev('S.coins') === 9000 - 1500 - 800, await ev('S.coins')); await p.key('Escape');
+  await ev(`addTo(P.inv, 'hay', 10); UI.dirty = true`); await stand(10, 8, 'up'); await p.key('KeyE'); await tap('[data-do=trough]'); check('barn trough filled', await ev('S.barn.hay') >= 10 && await have('hay') === 0, [await ev('S.barn.hay'), await have('hay')]); const hay = await ev('S.barn.hay'); await p.key('KeyE');
+  await stand(11, 12, 'up'); await hold('KeyW', 'P.y < 11 * TILE', 3000); check('the pasture gate lets you in', await ev('P.y < 11 * TILE'), await ev('P.y'));
+  await stand(14, 12, 'up'); await p.key('KeyW', 700); check('the pasture fence stops you', await ev('P.y >= 11 * TILE + 8'), await ev('P.y'));
+  const near = async () => { const ok = await ev(`(() => { if (!cowsOut()) return false; const c = cowPos(0); P.x = c.x + 14; P.y = c.y + 4; P.dir = 'left'; View.camera(P.x, P.y, 0); return true; })()`); await sleep(80); return ok; };
+  check('the cow is out in the pasture', await near()); await shot('19c-pasture'); await p.key('KeyE'); check('petted the cow', await ev('S.barn.cows[0].petted') === 1);
+  await ev(`S.next = 'sun'`); await night(); await wake(); await ev(`S.min = 600; UI.dirty = true`); check('milk is ready after a fed night', await ev('S.barn.cows[0].milk') > 0 && await ev('S.barn.hay') === hay - 1);
+  await near(); await shot('19d-milk-ready'); await p.key('KeyE'); check('milked the cow', await have('milk') === 1 && await ev('S.barn.cows[0].milk') === 0 && await ev('S.goals.milk') === 1);
+  await ev(`for (const [x, y] of [[10, 12], [11, 12], [12, 12], [11, 13]]) { delete S.objs[at(x, y)]; delete S.soil[at(x, y)]; } S.objs[at(11, 13)] = newObj('chest'); addTo(S.objs[at(11, 13)].items, 'hay', 30); S.barn.hay = 0; UI.dirty = true`);
+  await stand(10, 8, 'up'); await p.key('KeyE'); check('the barn sees the chest by its gate', await ev(`gateChests('barn').length`) === 1 && await ev(`!!document.querySelector('[data-what=feeder]')`));
+  await tap('[data-b=barn][data-what=feeder]'); await tap('[data-b=barn][data-what=collector]'); check('fitted a feeder and a collector', await ev('S.barn.feeder && S.barn.collector') && await ev('S.goals.auto') === 1); await shot('19e-barn-equipment'); await p.key('Escape');
+  await night(); await wake(); check('fed from the chest, milk went into it', await ev('S.barn.hay') === 19 && await ev(`countOf('hay', objAt(11, 13).items)`) === 10 && await ev(`countOf('milk', objAt(11, 13).items)`) === 1 && await ev('S.barn.cows[0].milk') === 0, await ev(`[S.barn.hay, objAt(11, 13).items.filter(Boolean)]`));
+  await ev(`S.objs[at(30, 24)] = newObj('press'); loadMachine(at(30, 24), P.inv.findIndex(s => s && s.id === 'milk'))`); await hours(5); check('the cheese press makes cheese', await ev(`objAt(30, 24).out && objAt(30, 24).out.id`) === 'cheese', await ev('objAt(30, 24)'));
+  check('a farm from before the barn is cleared where the pasture is', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.barn = undefined; t.soil[at(10, 10)] = { wet: 0, crop: null }; t.objs[at(9, 9)] = { t: 'rock', hp: 2, v: 0 }; t.objs[at(13, 9)] = { t: 'jar', in: null, left: 0, out: { id: 'turnip_jar', n: 1, q: 0 }, on: 1, auto: 1 }; const c = readSave(JSON.stringify(t)), moved = Object.keys(c.objs).filter(k => c.objs[k].t === 'jar' && c.objs[k].out); return !c.barn.built && !c.soil[at(10, 10)] && !c.objs[at(9, 9)] && !c.objs[at(13, 9)] && moved.length === Object.keys(S.objs).filter(k => S.objs[k].t === 'jar' && S.objs[k].out).length + 1 && moved.every(k => !inField(k % MW, Math.floor(k / MW))); })()`));
+
+  // ---- tool upgrades ----
+  await p.key('KeyC'); check('upgrades are in the crafting page', await ev(`!!document.querySelector('[data-do=tool][data-id=hoe]')`)); await shot('19f-tools');
+  await tap('[data-do=tool][data-id=hoe]'); check('a copper hoe', await ev('P.tools.hoe') === 1 && await ev('S.goals.tool') === 1 && await ev(`itemName(P.inv[0])`) === 'Copper Hoe', await ev(`itemName(P.inv[0])`)); await p.key('Escape');
+  await ev(`for (let y = 22; y < 28; y++) { delete S.objs[at(31, y)]; delete S.soil[at(31, y)]; } P.energy = 100`); let tilled = await ev('S.stats.tilled');
+  await choose('hoe'); await stand(31, 22, 'down'); await p.key('Space'); await settle(); check('the copper hoe tills three in a row', await ev('S.stats.tilled') === tilled + 3 && await ev('!!soilAt(31, 25) && !soilAt(31, 26)'), await ev('S.stats.tilled') - tilled);
+  await ev(`P.tools.can = 2; P.water = canSize()`); await choose('can'); await stand(31, 22, 'down'); await p.key('Space'); await settle(); check('the steel can waters them all', await ev('[23, 24, 25].every(y => soilAt(31, y).wet) && P.water === 67'), await ev('P.water')); await shot('19g-wide-tools');
+
   // ---- saving ----
-  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.bridge, S.goals, S.stats, P.inv, P.energy, P.wear, P.owned])`;
+  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, P.inv, P.energy, P.wear, P.owned, P.tools])`;
   const before = await ev(same); check('a farm file reads back the same', await ev(`(() => { const a = JSON.parse(JSON.stringify(S)), c = readSave(JSON.stringify(S)); a.beds = {}; return Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(c[k])); })()`).then(d => (d.length && console.log('     differs:', d), !d.length)));
   check('rubbish is not loaded', await ev(`['', '{}', '[1]', '{"v":1}', 'x'].every(t => readSave(t) === null)`));
   await ev('location.reload()'); await sleep(1500); await shot('20-title-again'); await tap('#menu [data-do=continue]'); const after = await ev(same); check('the farm is the same after a reload', after === before, [before.slice(0, 200), after.slice(0, 200)]);
@@ -120,7 +146,7 @@ try {
   for (const [d, n] of [[57, 'autumn'], [85, 'winter']]) { await ev(`S.day = ${d}; S.min = 600; UI.dirty = true`); await sleep(500); await shot('24-' + n); }
   await p.key('Escape'); await tap('[data-do=quit]'); check('back to the title', await ev('!Game.on') && !await panel());
   await tap('#menu [data-do=new]'); check('asks before replacing a farm', await panel() === 'confirmNew'); await shot('25-confirm');
-  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 12, goals);
+  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 16, goals);
   await tap('[data-do=reallyNew]'); check('a new farm keeps your clothes', await ev(`P.wear.hat === 'frog' && P.wear.hair === 'pink' && P.owned.includes('hat.frog')`));
   check('no errors in the console', !p.errors.length, p.errors);
 } catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }

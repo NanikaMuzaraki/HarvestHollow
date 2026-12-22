@@ -24,7 +24,7 @@ function machineState(k) {
   if (m.out) return m.auto && chestsBeside(k).length ? 'blocked' : 'ready';
   return m.on ? 'waiting' : 'off';
 }
-const STATE_TEXT = { working: 'Working', ready: 'Ready to collect', blocked: 'Chest is full', waiting: 'Needs crops', off: 'Switched off' };
+const STATE_TEXT = { working: 'Working', ready: 'Ready to collect', blocked: 'Chest is full', waiting: 'Waiting', off: 'Switched off' };
 function loadMachine(k, i) {
   const m = S.objs[k], s = P.inv[i]; if (!s || m.in || m.out || !accepts(m, s.id)) return false;
   startMachine(m, s.id); m.linked = 0; takeSlot(P.inv, i); Hook.sfx('plop'); return true;

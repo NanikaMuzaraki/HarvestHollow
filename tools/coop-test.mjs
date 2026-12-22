@@ -7,7 +7,7 @@ const until = async (p, x, ms = 5000) => { const end = Date.now() + ms; while (D
 const tap = async (p, sel) => { const r = await p.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); if (!r) throw new Error('Cannot click ' + sel); await p.click(...r); await sleep(120); };
 const stand = async (p, x, y, dir) => { await p.eval(`P.x = ${x} * TILE + 8; P.y = ${y} * TILE + 12; P.dir = '${dir}'; View.camera(P.x, P.y, 0)`); await sleep(80); };
 // Everything both should agree on. Clock and position are left out: they move all the time
-const farm = `JSON.stringify([S.id, S.day, S.coins, S.weather, S.next, S.coop, S.bridge, S.goals, S.stats, S.bin, Object.entries(S.soil).sort(), Object.entries(S.objs).sort(), Object.entries(S.farmers).sort().map(([k, f]) => [k, f.name, f.look, f.inv, f.energy, f.water])].map(v => v), (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)`;
+const farm = `JSON.stringify([S.id, S.day, S.coins, S.weather, S.next, S.coop, S.barn, S.bridge, S.goals, S.stats, S.bin, Object.entries(S.soil).sort(), Object.entries(S.objs).sort(), Object.entries(S.farmers).sort().map(([k, f]) => [k, f.name, f.look, f.inv, f.energy, f.water, f.tools])].map(v => v), (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)`;
 const agree = async (p, q) => { for (let i = 0; i < 40; i++) { const [x, y] = await Promise.all([p.eval(farm), q.eval(farm)]); if (x === y) return true; await sleep(100); } return false; };
 const join2 = async (p, code) => { await tap(p, '#menu [data-do=friends]'); await p.eval(`document.querySelector('#code').value = '${code}'`); await tap(p, '[data-do=join]'); return until(p, 'Game.on', 45000); };
 const bed = async p => { await stand(p, 23, 9, 'up'); await p.key('KeyE'); await sleep(80); await tap(p, '[data-do=sleep]'); };
@@ -31,6 +31,15 @@ try {
   await h.eval(`S.coins = 2000; S.min = 600; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.coins === 2000'); await stand(g, 46, 18, 'up'); await g.key('KeyE'); check('the visitor can shop', await g.eval('UI.panel') === 'shop'); await tap(g, '[data-id=sprinkler][data-n="1"]');
   check('coins are shared, the sprinkler is not', await until(h, 'S.coins === 1780') && await until(g, `S.coins === 1780 && countOf('sprinkler') === 1`) && await h.eval(`countOf('sprinkler')`) === 0); await g.key('Escape');
   const same = await Promise.all([h, g].map(p => p.eval('S.min * 1 + minuteCarry'))); check('the clocks agree', Math.abs(same[0] - same[1]) < 2, same);
+
+  // ---- tools, cows ----
+  const birch = await g.eval('myPid'); await h.eval(`addTo(S.farmers['${birch}'].inv, 'stone', 30); for (let x = 15; x < 19; x++) { delete S.objs[at(x, 15)]; delete S.soil[at(x, 15)]; } Co.dirty = true`); await until(g, `countOf('stone') >= 30`);
+  await g.key('KeyC'); await tap(g, '[data-do=tool][data-id=hoe]'); check('a visitor upgrades their own hoe only', await until(h, `S.farmers['${birch}'].tools.hoe === 1`) && await h.eval('P.tools.hoe') === 0 && await until(g, 'P.tools.hoe === 1')); await g.key('Escape');
+  await stand(g, 19, 15, 'left'); await g.key('Digit1'); await g.key('Space'); check('the wide hoe works the way the visitor faces', await until(h, '[18, 17, 16].every(x => soilAt(x, 15)) && !soilAt(15, 15)'), await h.eval('[15, 16, 17, 18].map(x => !!soilAt(x, 15))'));
+  await h.eval(`S.barn.built = true; S.barn.cows = [{ name: 'Daisy', v: 1, love: 50, petted: 0, milk: 2 }]; S.min = 600; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.barn.cows.length === 1');
+  await g.eval(`(() => { const c = cowPos(0); P.x = c.x + 14; P.y = c.y + 4; P.dir = 'left'; View.camera(P.x, P.y, 0); })()`); await sleep(300); await g.key('KeyE');
+  check('a visitor milks a cow into their own bag', await until(h, `countOf('milk', S.farmers['${birch}'].inv) === 1 && S.barn.cows[0].milk === 0 && countOf('milk') === 0`) && await until(g, `countOf('milk') === 1`)); if (shots) await g.shot(join(shots, 'coop-milk.png'));
+  check('the farms match after that', await agree(h, g));
 
   // ---- nights ----
   await bed(h); await sleep(500); check('one in bed does not end the day', await h.eval('S.day') === 1 && await h.eval('Me.inBed()') && await g.eval(`Object.keys(S.beds).length`) === 1); if (shots) await h.shot(join(shots, 'coop-bed.png'));

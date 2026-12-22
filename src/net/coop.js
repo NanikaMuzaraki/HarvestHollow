@@ -100,7 +100,7 @@ const Co = {
     else if (what === 'goal') UI.goal(a[0]); else if (what === 'day') { Object.assign(P, morningSpot(Object.keys(S.farmers).indexOf(myPid))); Game.morning(a[0]); }
   },
   move(dt) {                                                  // glide the others towards where they last said they were
-    for (const m of this.mates.values()) { const t = 1 - Math.exp(-dt * 14); m.x = lerp(m.x, m.tx, t); m.y = lerp(m.y, m.ty, t); m.step += m.walk ? dt * 7 : 0; if (!m.walk) m.step = 0; m.swing = Math.max(0, m.swing - dt); }
+    for (const m of this.mates.values()) { const t = 1 - Math.exp(-dt * 14); m.x = lerp(m.x, m.tx, t); m.y = lerp(m.y, m.ty, t); const was = Math.floor(m.step) % 4; m.step += m.walk ? dt * STRIDE : 0; if (!m.walk) m.step = 0; else if (was !== 2 && Math.floor(m.step) % 4 === 2 && Math.hypot(m.x - P.x, m.y - P.y) < 200) footfall(m.x, m.y); m.swing = Math.max(0, m.swing - dt); }
   },
   beat() {                                                    // twenty times a second, also when the tab is hidden
     if (!this.live()) return; const t = performance.now();

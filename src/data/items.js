@@ -6,11 +6,14 @@ const ITEMS = {
   pickaxe: { name: 'Pickaxe', kind: 'tool', sell: 0, energy: 4, desc: 'Breaks rocks and turns empty soil back into grass. Also picks up things you have placed.' },
   wood:  { name: 'Wood', kind: 'stuff', sell: 2, desc: 'From trees and fallen branches.' },
   stone: { name: 'Stone', kind: 'stuff', sell: 2, desc: 'From rocks.' },
-  hay:   { name: 'Hay', kind: 'stuff', sell: 3, desc: 'Hens eat one bundle a day. Pulling weeds sometimes gives some.' },
+  hay:   { name: 'Hay', kind: 'stuff', sell: 3, desc: 'Hens and cows eat one bundle a day. Pulling weeds sometimes gives some.' },
   egg:   { name: 'Egg', kind: 'food', sell: 45, eat: 12, desc: 'Still warm. Happy hens lay better ones.' },
+  milk:  { name: 'Milk', kind: 'food', sell: 80, eat: 20, desc: 'Fresh from the barn. Happy cows give better milk.' },
+  cheese: { name: 'Cheese', kind: 'food', sell: 200, eat: 40, desc: 'Made in a cheese press.' },
   sprinkler: { name: 'Basic Sprinkler', kind: 'place', sell: 60, desc: 'Every morning it waters the four tiles touching it.' },
   chest: { name: 'Storage Chest', kind: 'place', sell: 0, desc: 'Holds 24 stacks. Machines next to it take from it and fill it.' },
-  jar:   { name: 'Preserves Jar', kind: 'place', sell: 0, desc: 'Turns any crop into preserves worth more than twice as much.' }
+  jar:   { name: 'Preserves Jar', kind: 'place', sell: 0, desc: 'Turns any crop into preserves worth more than twice as much.' },
+  press: { name: 'Cheese Press', kind: 'place', sell: 0, desc: 'Turns milk into cheese, worth two and a half times as much.' }
 };
 for (const [id, c] of Object.entries(CROPS)) {
   ITEMS[id] = { name: c.name, kind: 'crop', sell: c.sell, eat: c.energy, crop: id, desc: `Grown in ${SEASONS[c.season].toLowerCase()}.` };
@@ -18,4 +21,27 @@ for (const [id, c] of Object.entries(CROPS)) {
   ITEMS[id + '_jar'] = { name: c.jar, kind: 'food', sell: Math.round(c.sell * 2.1 + 20), eat: Math.round(c.energy * 1.6), crop: id, desc: 'Made in a preserves jar.' };
 }
 const itemPrice = s => Math.floor(ITEMS[s.id].sell * QUALITY[s.q || 0].mult);
-const itemName = s => (s.q ? QUALITY[s.q].name + ' ' : '') + ITEMS[s.id].name;
+const itemName = s => (s.q ? QUALITY[s.q].name + ' ' : '') + (TOOLS.includes(s.id) && P && toolLevel(s.id) ? TOOL_LEVELS[toolLevel(s.id)].name + ' ' : '') + ITEMS[s.id].name;
+
+// Tool upgrades. Every farmer has their own tools, so the level is kept per farmer (f.tools). Level 1 is copper, level 2 steel
+const TOOLS = ['hoe', 'can', 'axe', 'pickaxe'];
+const TOOL_LEVELS = [
+  { name: '', cost: null },
+  { name: 'Copper', cost: { coins: 600, stone: 25 } },
+  { name: 'Steel', cost: { coins: 2500, stone: 60, wood: 30 } }
+];
+const TOOL_GAIN = {
+  hoe: ['Tills one tile.', 'Tills three tiles in a row.', 'Tills a block of three by three.'],
+  can: ['Holds 20 water, waters one tile.', 'Holds 40 water, waters three tiles in a row.', 'Holds 70 water, waters three by three.'],
+  axe: ['Fells a tree in three swings.', 'Fells a tree in two swings.', 'Fells a tree in one swing.'],
+  pickaxe: ['Breaks a rock in two swings.', 'Breaks a rock in one swing.', 'Breaks a rock in one swing and clears three tiles of soil.']
+};
+const toolLevel = (id, f = P) => (f && f.tools && f.tools[id]) || 0;
+const toolArt = (id, f) => toolLevel(id, f) ? id + toolLevel(id, f) : id;
+const canSize = (f = P) => [20, 40, 70][toolLevel('can', f)];
+// The tiles one swing works on: the aimed one, then further on in the direction the farmer faces
+function toolArea(id, x, y, dir, f = P) {
+  const l = id === 'hoe' || id === 'can' ? toolLevel(id, f) : id === 'pickaxe' && toolLevel(id, f) === 2 ? 1 : 0, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir] || [0, 1], out = [];
+  for (let a = 0; a < (l ? 3 : 1); a++) for (let b = l === 2 ? -1 : 0; b <= (l === 2 ? 1 : 0); b++) out.push({ x: x + d[0] * a + d[1] * b, y: y + d[1] * a + d[0] * b });
+  return out.filter(t => inMap(t.x, t.y));
+}

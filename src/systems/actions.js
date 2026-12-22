@@ -15,28 +15,39 @@ function pullWeed(x, y) {
   delete S.objs[at(x, y)]; Hook.fx('leaf', x, y); Hook.sfx('rustle');
   if (hash2(x, y, S.day) < .3 && roomFor(P.inv, 'hay')) give('hay');
 }
-function swing(id, x, y) {
+// One swing. Better tools hit harder, and the hoe, the can and the steel pickaxe work on more tiles at once (toolArea in src/data/items.js)
+function swing(id, x, y, dir = P.dir) {
   if (!toolWorks(id, x, y)) return false;
-  const o = objAt(x, y), k = at(x, y);
-  if (o && o.t === 'weed') { pullWeed(x, y); return true; }
-  if (id === 'can' && isWater(x, y)) { P.water = CAN_SIZE; Hook.sfx('fill'); Hook.fx('drop', x, y); return true; }
+  const o = objAt(x, y), k = at(x, y), hit = 1 + toolLevel(id), more = toolArea(id, x, y, dir).slice(1);
+  if (o && o.t === 'weed') { pullWeed(x, y); if (id === 'hoe') for (const t of more) tillMore(t.x, t.y); return true; }
+  if (id === 'can' && isWater(x, y)) { P.water = canSize(); Hook.sfx('fill'); Hook.fx('drop', x, y); return true; }
   if (id === 'can' && !P.water) { Hook.toast('The can is empty. Fill it at the pond or the stream'); return false; }
   if (o && MACHINES[o.t]) return pickUpObj(x, y);
   if (id === 'hoe') {
     if (soilAt(x, y)) soilAt(x, y).crop = null; else { S.soil[k] = { wet: S.weather === 'rain' ? 1 : 0, crop: null }; S.stats.tilled++; }
-    Hook.sfx('hoe'); Hook.fx('dirt', x, y);
-  } else if (id === 'can') { P.water--; waterTile(x, y); S.stats.watered++; Hook.sfx('water'); Hook.fx('drop', x, y); }
-  else if (id === 'pickaxe' && !o) { delete S.soil[k]; Hook.sfx('hoe'); Hook.fx('dirt', x, y); }
-  else if (o.t === 'twig') { if (!give('wood', 2)) return false; delete S.objs[k]; Hook.sfx('chop'); Hook.fx('wood', x, y); }
+    Hook.sfx('hoe'); Hook.fx('dirt', x, y); for (const t of more) tillMore(t.x, t.y);
+  } else if (id === 'can') {
+    P.water--; waterTile(x, y); S.stats.watered++; Hook.sfx('water'); Hook.fx('drop', x, y);
+    for (const t of more) { const q = soilAt(t.x, t.y); if (!P.water) break; if (q && !q.wet) { P.water--; waterTile(t.x, t.y); S.stats.watered++; Hook.fx('drop', t.x, t.y); } }
+  }
+  else if (id === 'pickaxe' && !o) { delete S.soil[k]; Hook.sfx('hoe'); Hook.fx('dirt', x, y); for (const t of more) { const q = soilAt(t.x, t.y); if (q && !objAt(t.x, t.y) && (!q.crop || q.crop.dead)) { delete S.soil[at(t.x, t.y)]; Hook.fx('dirt', t.x, t.y); } } }
+  else if (o.t === 'twig') { if (!give('wood', 2)) return false; delete S.objs[k]; Hook.sfx('chop'); Hook.fx('wood', x, y); Hook.fx('pop', x, y, { id: 'wood' }); }
   else if (o.t === 'tree') {
     if (o.age < 9) { delete S.objs[k]; Hook.sfx('chop'); Hook.fx('leaf', x, y); }
-    else if (o.hp > 1) { o.hp--; Hook.sfx('chop'); Hook.fx('chop', x, y); }
-    else { if (!give('wood', 8)) return false; delete S.objs[k]; Hook.sfx('fell'); Hook.fx('fell', x, y, o); }
+    else if (o.hp > hit) { o.hp -= hit; Hook.sfx('chop'); Hook.fx('chop', x, y); }
+    else { if (!give('wood', 8)) return false; delete S.objs[k]; Hook.sfx('fell'); Hook.fx('fell', x, y, o); Hook.fx('pop', x, y, { id: 'wood' }); }
   } else if (o.t === 'rock') {
-    if (o.hp > 1) { o.hp--; Hook.sfx('pick'); Hook.fx('stone', x, y); }
-    else { if (!give('stone', 3)) return false; delete S.objs[k]; Hook.sfx('crack'); Hook.fx('stone', x, y); }
+    if (o.hp > hit) { o.hp -= hit; Hook.sfx('pick'); Hook.fx('stone', x, y); }
+    else { if (!give('stone', 3)) return false; delete S.objs[k]; Hook.sfx('crack'); Hook.fx('stone', x, y, { big: 1 }); Hook.fx('pop', x, y, { id: 'stone' }); }
   }
   spend(id); return true;
+}
+// The extra tiles of a wide hoe: grass becomes soil, weeds are pulled, a withered crop is cleared. Nothing else is touched
+function tillMore(x, y) {
+  const o = objAt(x, y), s = soilAt(x, y);
+  if (o && o.t === 'weed') return pullWeed(x, y);
+  if (o) return; if (s) { if (s.crop && s.crop.dead) s.crop = null; return; }
+  if (!openGround(x, y)) return; S.soil[at(x, y)] = { wet: S.weather === 'rain' ? 1 : 0, crop: null }; S.stats.tilled++; Hook.fx('dirt', x, y);
 }
 function plant(slot, x, y) {
   const s = soilAt(x, y), st = P.inv[slot]; if (!s || s.crop || !st) return false;
@@ -51,7 +62,7 @@ function interactAt(x, y) {
   if (s && ripe(s.crop)) return { text: `Harvest ${CROPS[s.crop.id].name.toLowerCase()}`, act: () => harvest(x, y) };
   if (s && s.crop && s.crop.dead) return { text: 'Clear withered crop', act: () => { s.crop = null; Hook.fx('leaf', x, y); Hook.sfx('rustle'); } };
   if (o) {
-    if (o.t === 'egg') return { text: 'Pick up egg', act: () => { if (give('egg', 1, o.q)) { delete S.objs[at(x, y)]; S.stats.eggs++; Hook.sfx('harvest'); } } };
+    if (o.t === 'egg') return { text: 'Pick up egg', act: () => { if (give('egg', 1, o.q)) { delete S.objs[at(x, y)]; S.stats.eggs++; Hook.sfx('harvest'); Hook.fx('pop', x, y, { id: 'egg' }); } } };
     if (o.t === 'weed') return { text: 'Pull weeds', low: 1, act: () => pullWeed(x, y) };
     if (o.t === 'chest') return { text: 'Open chest', act: 'chest', k: at(x, y) };
     if (MACHINES[o.t] && MACHINES[o.t].minutes) {
@@ -64,7 +75,8 @@ function interactAt(x, y) {
   if (x === PLACE.door.x && y === PLACE.door.y) return { text: 'Go to bed', act: 'bed' };
   if (inRect(PLACE.bin, x, y)) return { text: 'Open shipping bin', act: 'bin' };
   if (inRect(PLACE.stall, x, y)) return shopOpen() ? { text: 'Talk to Elara', act: 'shop' } : { text: 'Closed. Elara is here from 8 AM to 6 PM' };
-  if (inRect(PLACE.coop, x, y)) return S.coop.built ? { text: `Fill trough (${S.coop.hay} of ${TROUGH} hay)`, act: 'trough' } : { text: 'Look at the ruined coop', act: 'coop' };
+  if (inRect(PLACE.coop, x, y)) return { text: S.coop.built ? 'Look in the coop' : 'Look at the ruined coop', act: 'coop' };
+  if (inRect(PLACE.barn, x, y)) return { text: S.barn.built ? 'Look in the barn' : 'Look at the old barn', act: 'barn' };
   if (inRect(PLACE.bridgeSign, x, y) || (!S.bridge && onBridge(x, y))) return S.bridge ? { text: 'Read sign', act: 'southsign' } : { text: 'Look at the broken bridge', act: 'bridge' };
   if (inRect(PLACE.roadSign, x, y)) return { text: 'Read sign', act: 'roadsign' };
   return null;

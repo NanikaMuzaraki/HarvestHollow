@@ -11,5 +11,9 @@ const GOALS = [
   { id: 'egg', text: 'Collect an egg', hint: 'Buy a hen from Elara and keep hay in the trough', max: 1, now: s => s.stats.eggs, reward: 100 },
   { id: 'jar', text: 'Make some preserves', hint: 'Build a preserves jar under Crafting (C)', max: 1, now: s => s.stats.made, reward: 150 },
   { id: 'link', text: 'Let a jar work from a chest', hint: 'Put a chest right beside a jar and fill it with crops', max: 1, now: s => s.stats.autoMade, reward: 200 },
-  { id: 'bridge', text: 'Repair the bridge', hint: 'The south field is waiting across the stream', max: 1, now: s => s.bridge ? 1 : 0, reward: 0 }
+  { id: 'bridge', text: 'Repair the bridge', hint: 'The south field is waiting across the stream', max: 1, now: s => s.bridge ? 1 : 0, reward: 0 },
+  { id: 'tool', text: 'Upgrade a tool', hint: 'Crafting (C) has tool upgrades. Stone comes from rocks', max: 1, now: s => Math.max(0, ...Object.values(s.farmers).map(f => Math.max(0, ...Object.values(f.tools || {})))), reward: 100 },
+  { id: 'barn', text: 'Rebuild the old barn', hint: 'It stands in the pasture west of the farmhouse', max: 1, now: s => s.barn.built ? 1 : 0, reward: 0 },
+  { id: 'milk', text: 'Milk a cow', hint: 'Buy a cow from Elara and keep hay in the barn trough', max: 1, now: s => s.stats.milk, reward: 150 },
+  { id: 'auto', text: 'Fit an auto feeder or collector', hint: 'Look in the coop or the barn, and put a chest outside its gate', max: 1, now: s => s.coop.feeder || s.coop.collector || s.barn.feeder || s.barn.collector ? 1 : 0, reward: 150 }
 ];

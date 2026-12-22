@@ -21,7 +21,10 @@ To play, open `index.html`. There is nothing to install. Inviting friends with a
 - Till, plant, water and harvest eight crops over four seasons, in four qualities
 - Sell overnight through the shipping bin, and buy seeds at Elara's stall (8 AM to 6 PM)
 - Rebuild the coop, keep hens and collect eggs
-- Set up sprinklers, chests and preserves jars. A jar beside a chest works by itself
+- Rebuild the barn west of the farmhouse, keep cows in its pasture and milk them every morning
+- Fit the coop and the barn with an auto feeder and an auto collector, which work with a chest outside the gate
+- Set up sprinklers, chests, preserves jars and cheese presses. A machine beside a chest works by itself
+- Upgrade the hoe, can, axe and pickaxe to copper and then steel: wider tilling and watering, and fewer swings
 - Repair the bridge to the south field
 - Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 
@@ -46,5 +49,5 @@ The scripts share one global scope and are listed in order in `index.html`.
 
 They need Node 22 or newer and Chrome or Edge. Add a folder name to also get screenshots.
 
-- `node tools/test.mjs` plays the whole first version alone
+- `node tools/test.mjs` plays the whole game so far alone
 - `node tools/coop-test.mjs` plays with two linked players, over the internet

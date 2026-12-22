@@ -1,9 +1,10 @@
 // Every change to the farm is a command. Alone, or as the leader of a co-op game, it runs here at once. A friend's browser sends it to the leader instead,
 // who runs it for that friend and sends back what changed. So: never change S from the UI, always add a command.
+const DIRS = ['up', 'down', 'left', 'right'];
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
 const tileOK = (x, y) => int(x, MW) && int(y, MH);
 const COMMANDS = {
-  swing: (id, x, y) => tileOK(x, y) && ITEMS[id] && ITEMS[id].kind === 'tool' && P.energy > 0 && countOf(id) > 0 && swing(id, x, y),
+  swing: (id, x, y, dir) => tileOK(x, y) && ITEMS[id] && ITEMS[id].kind === 'tool' && P.energy > 0 && countOf(id) > 0 && swing(id, x, y, DIRS.includes(dir) ? dir : P.dir),
   plant: (i, x, y) => tileOK(x, y) && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind === 'seed' && plant(i, x, y),
   place: (i, x, y) => { if (!tileOK(x, y) || !int(i, INV_SLOTS) || !P.inv[i] || ITEMS[P.inv[i].id].kind !== 'place' || someoneOn(x, y)) return; if (placeObj(P.inv[i].id, x, y)) takeSlot(P.inv, i); },
   touch: (x, y, sel) => { if (!tileOK(x, y) || !int(sel, HOTBAR)) return; P.sel = sel; const a = interactAt(x, y); if (a && typeof a.act === 'function') a.act(); },
@@ -21,10 +22,14 @@ const COMMANDS = {
     const sup = SHOP_SUPPLIES.find(s => s.id === id), crop = Object.keys(CROPS).find(c => c + '_seed' === id && CROPS[c].season === seasonOf());
     if (sup) buy(id, sup.price, n); else if (crop) buy(id, CROPS[crop].seed, n);
   },
-  hen: () => shopOpen() && buyHen(),
-  coop: () => buildCoop(), bridge: () => fixBridge(),
-  trough: () => { const n = fillTrough(); Hook.toast(n ? `${n} hay in the trough` : S.coop.hay >= TROUGH ? 'The trough is full' : 'You have no hay. Elara sells it'); },
-  pet: i => { const h = S.coop.hens[i]; if (h) Hook.toast(petHen(h) ? `${h.name} likes that` : `${h.name} has been petted today`, 'good'); },
+  hen: () => shopOpen() && buyAnimal('coop'), buycow: () => shopOpen() && buyAnimal('barn'),
+  coop: () => rebuild('coop'), barn: () => rebuild('barn'), bridge: () => fixBridge(),
+  trough: (b = 'coop') => { if (!HOUSES[b] || !S[b].built) return; const n = fillTrough(b); Hook.toast(n ? `${n} hay in the trough` : S[b].hay >= TROUGH ? 'The trough is full' : 'You have no hay. Elara sells it'); },
+  pet: (i, b = 'coop') => { const a = HOUSES[b] && HOUSES[b].list(S)[i]; if (a) Hook.toast(petAnimal(a, b) ? `${a.name} likes that` : `${a.name} has been petted today`, 'good'); },
+  milk: i => { const c = S.barn.cows[i]; if (c && !milkCow(c)) Hook.toast(c.milk ? 'Your bag is full' : `${c.name} has no milk yet. She gives some the morning after she eats`); },
+  tend: i => { const c = S.barn.cows[i]; if (!c || !cowsOut()) return; const p = cowPos(i); if (Math.hypot(p.x - P.x, p.y - P.y) > 40) return; if (c.milk) milkCow(c, Math.floor(p.x / TILE), Math.floor(p.y / TILE) - 1); else COMMANDS.pet(i, 'barn'); },
+  upgrade: (b, what) => HOUSES[b] && Object.hasOwn(UPGRADES, what) && buyUpgrade(b, what),
+  tool: id => TOOLS.includes(id) && upgradeTool(id),
   wear: (part, id) => dress(part, id),
   eat: i => int(i, INV_SLOTS) && eat(i),
   machine: (k, what) => { const m = S.objs[k]; if (m && MACHINES[m.t] && MACHINES[m.t].minutes && (what === 'on' || what === 'auto')) m[what] = m[what] ? 0 : 1; },

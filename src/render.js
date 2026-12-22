@@ -49,19 +49,23 @@ function skyAt(m) { let i = 1; while (i < SKY.length - 1 && SKY[i][0] < m) i++; 
 const FX = {
   list: [], shaken: {},
   make(kind, x, y, o) {
+    if (kind === 'pop') { if (o && Art.icon[o.id]) this.list.push({ pop: o.id, x: x * TILE + 8, y: y * TILE + 8, t: 0, life: .75 }); return; }
+    if (kind === 'puff') { this.list.push({ puff: 1, x, y, c: o, t: 0, life: .4 }); return; }
+    if (kind === 'drop') this.list.push({ ring: 1, x: x * TILE + 8, y: y * TILE + 9, t: 0, life: .5 });
+    if (kind === 'fell') View.shake(1.6, x * TILE, y * TILE); if (kind === 'stone' && o && o.big) View.shake(1, x * TILE, y * TILE);
     if (kind === 'fell') { this.list.push({ fell: 1, x: x * TILE + 8, y: y * TILE + 13, v: (o && o.v) % 3 || 0, t: 0, life: .9, dir: P.x > x * TILE + 8 ? -1 : 1 }); kind = 'chop'; }
     const c = { dirt: SOIL[0], leaf: GROUND[seasonOf()].g, drop: ['#84c0c6', '#c0e6da', '#4ba3ae'], wood: RAMP.wood, stone: RAMP.rock, chop: RAMP.wood }[kind]; if (!c) return;
     if (kind === 'chop') this.shaken[at(x, y)] = performance.now();
     for (let i = 0; i < 9; i++) this.list.push({ x: x * TILE + 4 + Math.random() * 8, y: y * TILE + 12, z: 2, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 24, vz: 40 + Math.random() * 50, c: pick(c), t: 0, life: .35 + Math.random() * .25, s: Math.random() < .4 ? 2 : 1 });
   },
   update(dt) {
-    for (const p of this.list) { p.t += dt; if (p.fell) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= 260 * dt; if (p.z < 0) { p.z = 0; p.vx = p.vy = 0; } }
+    for (const p of this.list) { p.t += dt; if (p.fell || p.pop || p.ring || p.puff) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= 260 * dt; if (p.z < 0) { p.z = 0; p.vx = p.vy = 0; } }
     this.list = this.list.filter(p => p.t < p.life);
   }
 };
 
 const View = {
-  zoom: 3, css: 3, w: 0, h: 0, cx: 0, cy: 0, fx: 0, fy: 0, ground: null, season: -1, soil: [],
+  zoom: 3, css: 3, w: 0, h: 0, cx: 0, cy: 0, fx: 0, fy: 0, lx: 0, ly: 0, kick: 0, ground: null, season: -1, soil: [], seen: {},
   init(canvas) {
     this.cv = canvas; this.g = canvas.getContext('2d'); this.dark = mkCanvas(1, 1); this.dg = this.dark.getContext('2d');
     for (let m = 0; m < 16; m++) this.soil[m] = [soilArt(m, 0), soilArt(m, 1)];
@@ -69,28 +73,41 @@ const View = {
   },
   size() {
     const r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; this.zoom = Math.max(2, Math.round(Math.min(W / 440, H / 250)), Math.ceil(W / (MW * TILE)), Math.ceil(H / (MH * TILE)));
+    // The canvas has every screen pixel, and art pixels are drawn zoom times as big. So the camera and anything that moves can stop between
+    // two art pixels (in steps of one screen pixel) and glide, while every art pixel stays a sharp square
     this.w = Math.ceil(W / this.zoom); this.h = Math.ceil(H / this.zoom); this.css = this.zoom / r;
-    this.cv.width = this.dark.width = this.w; this.cv.height = this.dark.height = this.h; this.cv.style.width = this.w * this.css + 'px'; this.cv.style.height = this.h * this.css + 'px';
+    this.cv.width = this.dark.width = this.w * this.zoom; this.cv.height = this.dark.height = this.h * this.zoom; this.cv.style.width = this.w * this.css + 'px'; this.cv.style.height = this.h * this.css + 'px';
   },
   toTile(mx, my) { return { x: Math.floor((mx / this.css + this.cx) / TILE), y: Math.floor((my / this.css + this.cy) / TILE) }; },
   screen(x, y) { return [(x - this.cx) * this.css, (y - this.cy) * this.css]; },
-  camera(x, y, dt) {
-    const tx = clamp(x - this.w / 2, 0, MW * TILE - this.w), ty = clamp(y - 10 - this.h / 2, 0, MH * TILE - this.h), t = dt ? 1 - Math.exp(-dt * 9) : 1;
-    this.fx = lerp(this.fx, tx, t); this.fy = lerp(this.fy, ty, t); this.cx = Math.round(this.fx); this.cy = Math.round(this.fy);
+  snap(v) { return Math.round(v * this.zoom) / this.zoom; },     // the nearest screen pixel, in art pixels
+  // Follows a point smoothly, looking a little ahead of where the farmer walks. A kick shakes it for a moment (a tree falling, a rock breaking)
+  camera(x, y, dt, ax = 0, ay = 0) {
+    const k = dt ? 1 - Math.exp(-dt * 3) : 1; this.lx = lerp(this.lx, ax * 18, k); this.ly = lerp(this.ly, ay * 12, k);
+    const tx = clamp(x + this.lx - this.w / 2, 0, MW * TILE - this.w), ty = clamp(y + this.ly - 10 - this.h / 2, 0, MH * TILE - this.h), t = dt ? 1 - Math.exp(-dt * 7) : 1;
+    this.fx = lerp(this.fx, tx, t); this.fy = lerp(this.fy, ty, t); this.kick = Math.max(0, this.kick - (dt || 1) * 9);
+    const sh = this.kick > .05 ? Math.sin(performance.now() / 22) * this.kick : 0;
+    this.cx = this.snap(this.fx + sh); this.cy = this.snap(this.fy + sh * .5);
   },
-  person(who, dir, step, walking, x, y, tool, swing) {
-    const g = this.g, X = Math.round(x), Y = Math.round(y), behind = dir === 'up';
+  shake(n, x, y) { if (!Game.on || Math.hypot(x - P.x, y - P.y) < 150) this.kick = Math.max(this.kick, n); },
+  // A farmer. step counts walk frames; standing still they breathe and blink, each on their own beat (k)
+  person(who, dir, step, walking, x, y, tool, swing, time, k = 0) {
+    const g = this.g, X = this.snap(x), Y = this.snap(y), behind = dir === 'up', t = swing ? 1 - swing / SWING : 0, art = Art.icon[toolArt(tool, who)] || Art.icon[tool];
+    const turn = u => tool === 'can' ? lerp(0, .75, ease(u)) : u < .32 ? lerp(-.2, -1.65, ease(u / .32)) : u < .55 ? lerp(-1.65, 1.3, ((u - .32) / .23) ** 2) : lerp(1.3, 1.05, ease((u - .55) / .45));
     const drawTool = () => {
-      if (!swing || !Art.icon[tool]) return; const t = Math.min(1, (1 - swing / SWING) * 1.7), a = tool === 'can' ? .5 : lerp(-1.3, 1.1, t * t);
-      g.save(); g.translate(X + { left: -6, right: 6, up: 5, down: 5 }[dir], Y - 9 - (behind ? 4 : 0)); if (dir === 'left') g.scale(-1, 1); g.rotate(a); g.drawImage(Art.icon[tool], -3, -14); g.restore();
+      if (!swing || !art) return; const a = turn(t), at = (b, alpha) => { g.save(); g.globalAlpha = alpha; g.translate(X + { left: -6, right: 6, up: 5, down: 5 }[dir], Y - 9 - (behind ? 4 : 0)); if (dir === 'left') g.scale(-1, 1); g.rotate(b); g.drawImage(art, -3, -14); g.restore(); };
+      if (tool !== 'can' && t > .34 && t < .62) for (const back of [.5, .25]) at(turn(Math.max(.32, t - .06 * (back > .3 ? 1 : 2))), back * .5);  // a smear behind the fast part
+      at(a, 1);
     };
+    const beat = time + k * 1.7, f = swing ? (t < .32 ? STAND + 3 : t < .7 ? STAND + 4 : STAND) : walking ? Math.floor(step) % 8 : beat % 4.3 < .13 ? STAND + 2 : beat % 1.8 < .9 ? STAND : STAND + 1;
     g.fillStyle = 'rgba(30,24,50,.28)'; g.fillRect(X - 6, Y - 1, 12, 3); g.fillRect(X - 4, Y - 2, 8, 5);
-    if (behind) drawTool(); g.drawImage(personArt(who.wear, who.look)[dir][walking ? Math.floor(step) % 4 : 0], X - 10, Y - 28); if (!behind) drawTool();
+    if (behind) drawTool(); g.drawImage(personArt(who.wear, who.look)[dir][f], X - 10, Y - 28); if (!behind) drawTool();
   },
   draw(time) {
     const g = this.g, s = seasonOf(), cx = this.cx, cy = this.cy, W = this.w, H = this.h; if (this.season !== s) { this.season = s; this.ground = groundArt(s); }
     const x0 = Math.max(0, Math.floor(cx / TILE) - 1), y0 = Math.max(0, Math.floor(cy / TILE) - 1), x1 = Math.min(MW - 1, x0 + Math.ceil(W / TILE) + 2), y1 = Math.min(MH - 1, y0 + Math.ceil(H / TILE) + 4), night = S.min >= 1110 || S.min < 370, lit = night ? 1 : 0;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.translate(-cx, -cy); g.drawImage(this.ground, cx, cy, W, H, cx, cy, W, H);
+    const z = this.zoom, gx = Math.floor(cx), gy = Math.floor(cy), gw = Math.min(W + 2, MW * TILE - gx), gh = Math.min(H + 2, MH * TILE - gy);
+    g.setTransform(z, 0, 0, z, -cx * z, -cy * z); g.imageSmoothingEnabled = false; g.drawImage(this.ground, gx, gy, gw, gh, gx, gy, gw, gh);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (TERRAIN[at(x, y)] === WATER && TERRAIN[at(x, y - 1)] === WATER) {      // glints that open and close
         const h = hash2(x, y, 60), t = (time * .35 + h * 7) % 3;
@@ -101,6 +118,10 @@ const View = {
     }
     g.drawImage(Art.bridge[S.bridge ? 1 : 0], PLACE.bridge.x * 16 - 2, PLACE.bridge.y * 16 - 4);
     if (Game.on) this.marks(g);
+    for (const k in S.soil) {                                     // a crop that was just planted or has grown springs up
+      const c = S.soil[k].crop, v = c ? c.id + (c.dead ? 5 : cropStage(c)) : '', was = this.seen[k];
+      if (!was || was.v !== v) this.seen[k] = { v, t: this.warm && v ? time : -9 };
+    }
 
     // ---- everything that stands up, back to front ----
     const L = [], put = (y, f) => L.push([y, f]), meX = Game.on ? P.x : -99, meY = Game.on ? P.y : -99;
@@ -118,37 +139,51 @@ const View = {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const k = at(x, y), o = S.objs[k], q = S.soil[k], X = x * 16, Y = y * 16;
       if (q && q.crop) {
-        const c = q.crop, st = c.dead ? 5 : cropStage(c); img(Art.crop[c.id][st], X + (st > 2 && st < 5 ? sway(x * 1.7 + y) : 0), Y - 12, Y + 12);
+        const c = q.crop, st = c.dead ? 5 : cropStage(c), u = (time - this.seen[k].t) / .45, a = Art.crop[c.id][st], dx = st > 2 && st < 5 ? sway(x * 1.7 + y) : 0;
+        if (u < 1) { if (X + 16 > cx && X < cx + W) put(Y + 12, () => { const sy = bounce(u), sx = 2 - sy; g.save(); g.translate(X + 8, Y + 12); g.scale(sx, sy); g.drawImage(a, -8, -24); g.restore(); }); }
+        else img(a, X + dx, Y - 12, Y + 12);
         if (ripe(c) && (time * .6 + hash2(x, y, 3) * 5) % 5 < .35) put(Y + 13, () => { g.fillStyle = '#fffbe6'; g.fillRect(X + 11, Y - 4, 1, 3); g.fillRect(X + 10, Y - 3, 3, 1); });
       }
       if (!o) continue;
       if (o.t === 'tree') { if (o.age < 9) img(Art.sapling[s], X, Y - 9 + (o.age < 4 ? 2 : 0), Y + 13); else treeAt(Art.tree[s][o.v], X + 8, Y + 14, 52, k); }
-      else if (o.t === 'rock') img(Art.rock[o.v], X, Y, Y + 13); else if (o.t === 'twig') img(Art.twig[o.v], X, Y, Y + 1); else if (o.t === 'weed') img(Art.weed[s][o.v], X, Y - 1, Y + 12);
+      else if (o.t === 'rock') img(Art.rock[o.v], X, Y, Y + 13); else if (o.t === 'twig') img(Art.twig[o.v], X, Y, Y + 1); else if (o.t === 'weed') { const near = Game.on && Me.walking && Math.abs(meX - X - 8) < 11 && Math.abs(meY - Y - 10) < 10; img(Art.weed[s][o.v], X + (near ? Math.round(Math.sin(time * 26)) : 0), Y - 1, Y + 12); }
       else if (o.t === 'egg') img(Art.egg, X + 3, Y + 4, Y + 8); else if (o.t === 'chest') img(Art.chest, X - 1, Y - 5, Y + 13);
       else if (o.t === 'sprinkler') {
         img(Art.sprinkler, X, Y - 3, Y + 13);
         if (S.min < 400 && Game.on) put(Y + 14, () => { g.fillStyle = '#c0e6da'; for (let i = 0; i < 14; i++) { const a = i * .45 + time * 5, r = (i * 5 + time * 40) % 20; g.fillRect(Math.round(X + 8 + Math.cos(a) * r), Math.round(Y + 2 + Math.sin(a) * r * .8), 1, 1); } });
-      } else if (o.t === 'jar') {
-        const st = machineState(k), busy = st === 'working'; img(Art.jar[busy ? 1 + Math.floor(time * 2) % 2 : 0], X - 1, Y - 8, Y + 13); put(Y + 40, () => this.bubble(g, o, st, X + 8, Y - 12 + (busy ? 0 : Math.round(Math.sin(time * 2 + x)))));
+      } else if (MACHINES[o.t] && MACHINES[o.t].minutes) {
+        const st = machineState(k), busy = st === 'working'; img(Art[o.t][busy ? 1 + Math.floor(time * 2) % 2 : 0], X - 1, Y - 8, Y + 13); put(Y + 40, () => this.bubble(g, o, st, X + 8, Y - 12 + (busy ? 0 : Math.round(Math.sin(time * 2 + x)))));
       }
     }
     for (const f of FENCES) img(Art.fence[f.k], f.x * 16, f.y * 16 - 10, f.y * 16 + 13);
-    const Q = PLACE.house, C = PLACE.coop, K = PLACE.stall, N = PLACE.bin;
+    const Q = PLACE.house, C = PLACE.coop, K = PLACE.stall, N = PLACE.bin, B = PLACE.barn;
+    img(S.barn.built ? Art.barn[s][lit] : Art.barnRuin, B.x * 16 - 2, B.y * 16 - 33, B.y * 16 + 46);
     img(Art.house[s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
-    img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elara, K.x * 16 + 14, K.y * 16 - 22 + (Math.sin(time * 2) > .6 ? 1 : 0), K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
+    img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elaras[time % 5.1 < .14 ? 2 : time % 2 < 1 ? 0 : 1], K.x * 16 + 14, K.y * 16 - 22, K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
     for (const q of [PLACE.bridgeSign, PLACE.roadSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
+    if (cowsOut()) S.barn.cows.forEach((c, i) => {                // walk, or graze and chew, now and then swish the tail
+      const p = cowPos(i), b = time * .7 + i * 2.3, f = p.walk ? 1 + Math.floor(time * 6) % 2 : b % 6 < 4.2 ? 3 + Math.floor(time * 2.5 + i) % 2 : b % 6 < 4.6 ? 5 : 0;
+      put(p.y, () => {
+        const X = this.snap(p.x), Y = this.snap(p.y - (p.walk ? Math.abs(Math.sin(time * 6 * Math.PI / 2)) * .8 : 0)); g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(p.x - 11, p.y - 1, 22, 3);
+        g.save(); g.translate(X, Y); if (p.left) g.scale(-1, 1); g.drawImage(Art.cow[c.v][f], -15, -22); g.restore();
+        if (c.milk) g.drawImage(Art.drop, this.snap(p.x + (p.left ? 3 : -10)), this.snap(p.y - 29 + Math.sin(time * 3 + i) * 1.2));
+      });
+    });
     if (hensOut()) S.coop.hens.forEach((h, i) => {
       const p = henPos(i), f = p.walk ? Math.floor(time * 9) % 2 : Math.sin(time * 2.2 + i * 2) > .4 ? 2 : 0, X = Math.round(p.x), Y = Math.round(p.y);
-      put(p.y, () => { g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(X - 5, Y - 1, 10, 2); g.save(); g.translate(X, Y); if (p.left) g.scale(-1, 1); g.drawImage(Art.hen[h.v][f], -9, -17); g.restore(); });
+      put(p.y, () => { const hop = p.walk ? Math.abs(Math.sin(time * 14 + i)) * 1.5 : 0; g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(X - 5, Y - 1, 10, 2); g.save(); g.translate(this.snap(p.x), this.snap(p.y - hop)); if (p.left) g.scale(-1, 1); g.drawImage(Art.hen[h.v][f], -9, -17); g.restore(); });
     });
     if (Game.on) {
-      if (!Me.inBed()) put(P.y, () => this.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing));
-      for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !(m.pid in S.beds)) put(m.y, () => this.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing)); }
+      if (!Me.inBed()) put(P.y, () => this.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing, time));
+      for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !(m.pid in S.beds)) put(m.y, () => this.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing, time, f.look + 1)); }
     }
     for (const p of FX.list) if (p.fell) put(p.y, () => { const t = p.t / p.life; g.save(); g.globalAlpha = t > .75 ? (1 - t) * 4 : 1; g.translate(p.x, p.y); g.rotate(p.dir * Math.min(1, t * 1.35) ** 2.6 * 1.5); g.drawImage(Art.tree[s][p.v], -20, -52); g.restore(); });
-      else put(p.y + 6, () => { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y - p.z), p.s, p.s); });
+      else if (p.pop) put(p.y + 20, () => { const u = p.t / p.life, a = Art.icon[p.pop]; if (!a) return; g.globalAlpha = u > .7 ? (1 - u) / .3 : 1; g.drawImage(a, this.snap(p.x - 8), this.snap(p.y - 10 - bounce(Math.min(1, u * 2.2)) * 16 - u * 6)); g.globalAlpha = 1; });
+      else if (p.ring) put(p.y - 8, () => { const u = p.t / p.life, r = 2 + ease(u) * 7; g.strokeStyle = `rgba(192,230,234,${(1 - u) * .8})`; g.lineWidth = 1; g.beginPath(); g.ellipse(p.x, p.y, r, r * .55, 0, 0, 7); g.stroke(); });
+      else if (p.puff) put(p.y - 1, () => { const u = p.t / p.life, r = .8 + u * 2.2; g.fillStyle = p.c; g.globalAlpha = (1 - u) * .7; g.fillRect(this.snap(p.x - r), this.snap(p.y - u * 3 - r * .6), r * 2, r * 1.2); g.globalAlpha = 1; });
+      else put(p.y + 6, () => { g.fillStyle = p.c; g.fillRect(this.snap(p.x), this.snap(p.y - p.z), p.s, p.s); });
     L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1]();
-    this.sky(g, time, s, night);
+    this.warm = true; this.sky(g, time, s, night);
   },
   // Small sign over a machine: how far along it is, what is ready, or that it is switched off
   bubble(g, o, st, x, y) {
@@ -164,10 +199,10 @@ const View = {
     if (s && s.id === 'sprinkler') for (const k in S.objs) if (S.objs[k].t === 'sprinkler') cover(k % MW, Math.floor(k / MW), true);
     if (o && o.t === 'sprinkler') cover(t.x, t.y, true);
     if (kind === 'place') { const ok = canPlace(t.x, t.y), a = Art.icon[s.id]; if (s.id === 'sprinkler') cover(t.x, t.y, ok); if (ok) { g.globalAlpha = .6; g.drawImage(a, t.x * 16 + 8 - (a.width >> 1), t.y * 16 + 15 - a.height); g.globalAlpha = 1; } box(t.x, t.y, ok ? '#fffbe6' : '#cc4a3a'); }
-    else if (kind === 'tool' ? toolWorks(s.id, t.x, t.y) : kind === 'seed' && soil && !soil.crop) box(t.x, t.y, '#fffbe6'); else if (near) box(t.x, t.y, 'rgba(255,251,230,.35)');
+    else if (kind === 'tool' ? toolWorks(s.id, t.x, t.y) : kind === 'seed' && soil && !soil.crop) { box(t.x, t.y, '#fffbe6'); if (kind === 'tool' && !isWater(t.x, t.y)) for (const q of toolArea(s.id, t.x, t.y, P.dir).slice(1)) box(q.x, q.y, 'rgba(255,251,230,.45)'); } else if (near) box(t.x, t.y, 'rgba(255,251,230,.35)');
   },
   sky(g, time, s, night) {
-    const W = this.w, H = this.h, d = this.dg, wrap = (v, m) => (v % m + m) % m; g.setTransform(1, 0, 0, 1, 0, 0);
+    const W = this.w, H = this.h, d = this.dg, z = this.zoom, wrap = (v, m) => (v % m + m) % m; g.setTransform(z, 0, 0, z, 0, 0); d.setTransform(z, 0, 0, z, 0, 0);
     if (S.weather === 'sun' && !night) {                         // petals, pollen, leaves or glitter in the air
       g.fillStyle = ['#f9c2c4', '#fff2b8', '#d06a2c', '#ffffff'][s];
       for (let i = 0; i < (s === 2 ? 14 : 7); i++) g.fillRect(Math.round(wrap(hash2(i, 1, 70) * 900 + time * (8 + i % 4 * 3) - this.cx, W + 20) - 10), Math.round(wrap(hash2(i, 2, 70) * 700 + time * (7 + i % 3 * 4) + Math.sin(time + i) * 6 - this.cy, H + 20) - 10), 2, Math.sin(time * 3 + i) > 0 ? 2 : 1);
@@ -182,10 +217,10 @@ const View = {
     if (night) {
       d.globalCompositeOperation = 'lighter';
       const glow = (x, y, r, a) => { x -= this.cx; y -= this.cy; if (x < -r || y < -r || x > W + r || y > H + r) return; const q = d.createRadialGradient(x, y, 2, x, y, r); q.addColorStop(0, `rgba(255,190,110,${a})`); q.addColorStop(1, 'rgba(255,150,80,0)'); d.fillStyle = q; d.fillRect(x - r, y - r, r * 2, r * 2); };
-      const h = PLACE.house, c = PLACE.coop; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7);
+      const h = PLACE.house, c = PLACE.coop; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
       if (Game.on) { if (!Me.inBed()) glow(P.x, P.y - 10, 58, .55); for (const q of Co.mates.values()) if (!(q.pid in S.beds)) glow(q.x, q.y - 10, 58, .55); }
       for (const o in S.objs) if (S.objs[o].in) glow(o % MW * 16 + 8, Math.floor(o / MW) * 16 + 6, 26, .6);
     }
-    g.globalCompositeOperation = 'multiply'; g.drawImage(this.dark, 0, 0); g.globalCompositeOperation = 'source-over';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(this.dark, 0, 0); g.globalCompositeOperation = 'source-over';
   }
 };

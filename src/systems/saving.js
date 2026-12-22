@@ -13,8 +13,14 @@ function readSave(text) {
   if (![d.coins, d.min, d.day].every(Number.isFinite) || !Object.keys(d.farmers).length) return null;
   const oldS = S, oldP = P, oldId = myPid; const base = newGame(1); S = oldS; P = oldP; myPid = oldId;
   const out = {}; for (const k in base) out[k] = k in d ? d[k] : base[k];
-  out.stats = { ...base.stats, ...d.stats }; out.coop = { ...base.coop, ...d.coop }; out.beds = {};
-  out.coop.hens = out.coop.hens.slice(0, MAX_HENS).map(h => ({ name: cleanText(h.name, 14) || 'Hen', v: h.v % 3 || 0, love: clamp(+h.love || 0, 0, 100), petted: h.petted ? 1 : 0 }));
+  out.stats = { ...base.stats, ...d.stats }; out.beds = {};
+  const flag = v => v ? 1 : 0, love = v => clamp(+v || 0, 0, 100);
+  for (const b of ['coop', 'barn']) {                            // same keys in the same order as a new farm
+    const h = isObj(d[b]) ? d[b] : {}, o = out[b] = { ...base[b] }; o.built = !!h.built; o.hay = clamp(Math.floor(+h.hay) || 0, 0, TROUGH); o.feeder = flag(h.feeder); o.collector = flag(h.collector);
+    const list = b === 'coop' ? 'hens' : 'cows'; o[list] = Array.isArray(h[list]) ? h[list] : [];
+  }
+  out.coop.hens = out.coop.hens.slice(0, MAX_HENS).map(h => ({ name: cleanText(h.name, 14) || 'Hen', v: h.v % 3 || 0, love: love(h.love), petted: flag(h.petted) }));
+  out.barn.cows = out.barn.cows.slice(0, MAX_COWS).map(c => ({ name: cleanText(c && c.name, 14) || 'Cow', v: (c && c.v) % 3 || 0, love: love(c && c.love), petted: flag(c && c.petted), milk: clamp((c && c.milk) | 0, 0, 3) }));
   const slot = s => s && Object.hasOwn(ITEMS, s.id) && s.n > 0 ? { id: s.id, n: Math.floor(+s.n), q: QUALITY[s.q] ? +s.q : 0 } : null;
   const clean = (box, size) => Array.from({ length: size }, (_, i) => slot(box && box[i]));
   out.bin = clean(out.bin, 30); out.farmers = {};
@@ -22,6 +28,7 @@ function readSave(text) {
     const g = newFarmer(cleanText(f.name, 14) || 'Farmer', f.look & 3, 0); g.inv = clean(f.inv, INV_SLOTS);
     g.owned = cleanOwned(f.owned); g.wear = cleanWear(f.wear, g.look, g.owned); g.dressed = f.dressed ? 1 : 0;
     for (const k of ['x', 'y', 'energy', 'water']) if (Number.isFinite(f[k])) g[k] = f[k];
+    for (const t of TOOLS) g.tools[t] = clamp((f.tools && f.tools[t]) | 0, 0, TOOL_LEVELS.length - 1); g.water = clamp(Math.floor(g.water), 0, canSize(g));
     if (['up', 'down', 'left', 'right'].includes(f.dir)) g.dir = f.dir;
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;
   }
@@ -29,9 +36,21 @@ function readSave(text) {
     const o = out.objs[k], m = Object.hasOwn(MACHINES, o.t) && MACHINES[o.t];
     if (!m && !['tree', 'rock', 'twig', 'weed', 'egg'].includes(o.t)) delete out.objs[k];
     else if (m && m.slots) o.items = clean(o.items, m.slots);
-    else if (m && m.minutes) { if (o.in && !Object.hasOwn(CROPS, o.in.id)) o.in = null; o.out = slot(o.out); }
+    else if (m && m.minutes) { if (o.in && !(Object.hasOwn(ITEMS, o.in.id) && m.make(o.in.id))) o.in = null; o.out = slot(o.out); }
   }
   for (const k in out.soil) { const c = out.soil[k].crop; if (c && !Object.hasOwn(CROPS, c.id)) out.soil[k].crop = null; }
+  clearField(out);
   return out;
+}
+// The pasture was open land before the barn came. On a farm from then, anything standing there is cleared, and anything built there is moved
+// to the nearest free tile, with what is inside it
+function clearField(s) {
+  const free = (x, y) => openGround(x, y) && !s.objs[at(x, y)] && !(s.soil[at(x, y)] && s.soil[at(x, y)].crop);
+  for (const k of Object.keys(s.soil)) if (inField(k % MW, Math.floor(k / MW))) delete s.soil[k];
+  for (const k of Object.keys(s.objs)) {
+    const x = k % MW, y = Math.floor(k / MW), o = s.objs[k]; if (!inField(x, y)) continue; delete s.objs[k];
+    if (!MACHINES[o.t]) continue;
+    search: for (let r = 1; r < 30; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && free(x + dx, y + dy)) { delete s.soil[at(x + dx, y + dy)]; s.objs[at(x + dx, y + dy)] = o; break search; }
+  }
 }
 function storedSave(slot = 'farm') { try { const t = localStorage.getItem(SAVE_KEY[slot]); return t ? readSave(t) : null; } catch (e) { return null; } }

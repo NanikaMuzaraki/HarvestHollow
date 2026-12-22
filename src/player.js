@@ -1,7 +1,12 @@
 // The local farmer: walking, aiming, swinging. Everything that changes the farm goes through run() in src/net/commands.js.
-const SWING = .32, SPEED = 82;
+const SWING = .32, SPEED = 82, STRIDE = 14;                  // STRIDE: walk frames a second (eight make one cycle)
+// A puff of dust (or snow) where a foot lands
+function footfall(x, y) {
+  const t = TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor((y - 2) / TILE), 0, MH - 1))], s = seasonOf();
+  FX.make('puff', x, y, s === 3 ? '#ffffff' : t === ROAD ? '#e2c391' : GROUND[s].g[3]);
+}
 const Me = {
-  walking: false, step: 0, swing: 0, tool: '', swingId: 0, aim: null, hit: true, wait: 0,
+  walking: false, step: 0, swing: 0, tool: '', swingId: 0, aim: null, hit: true, wait: 0, go: 0, dx: 0, dy: 0,
   tile: () => ({ x: Math.floor(P.x / TILE), y: Math.floor((P.y - 3) / TILE) }),
   facing() { const t = this.tile(), d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir]; return { x: t.x + d[0], y: t.y + d[1] }; },
   // The tile under the mouse if it is within reach, otherwise null
@@ -11,15 +16,17 @@ const Me = {
   inBed: () => myPid in S.beds,
   update(dt) {
     this.swing = Math.max(0, this.swing - dt); this.wait = Math.max(0, this.wait - dt);
-    if (!this.hit && this.swing < SWING * .45) { this.hit = true; run('swing', this.tool, this.aim.x, this.aim.y); }
+    if (!this.hit && this.swing < SWING * .45) { this.hit = true; run('swing', this.tool, this.aim.x, this.aim.y, P.dir); }
     let dx = 0, dy = 0; const free = !UI.panel && !this.inBed() && !this.swing;
     if (free) for (const k of In.keys) if (MOVE_KEYS[k]) { dx += MOVE_KEYS[k][0]; dy += MOVE_KEYS[k][1]; }
-    dx = Math.sign(dx); dy = Math.sign(dy); this.walking = !!(dx || dy);
+    dx = Math.sign(dx); dy = Math.sign(dy); this.walking = !!(dx || dy); this.dx = dx; this.dy = dy;
+    this.go = this.walking ? Math.min(1, this.go + dt * 9) : 0;     // gets up to speed in a few steps instead of at once
     if (this.walking) {
-      const v = SPEED * dt * (dx && dy ? .74 : 1) * (P.energy <= 0 ? .6 : 1), stuck = this.blocked(P.x, P.y);
+      const v = SPEED * dt * (dx && dy ? .74 : 1) * (P.energy <= 0 ? .6 : 1) * (.45 + .55 * this.go), stuck = this.blocked(P.x, P.y);
       if (dx && (stuck || !this.blocked(P.x + dx * v, P.y))) P.x += dx * v; if (dy && (stuck || !this.blocked(P.x, P.y + dy * v))) P.y += dy * v;
       P.x = clamp(P.x, 6, MW * TILE - 6); P.y = clamp(P.y, 8, MH * TILE - 4);
-      if (dx && !(dy && (P.dir === 'up' || P.dir === 'down'))) P.dir = dx > 0 ? 'right' : 'left'; else if (dy) P.dir = dy > 0 ? 'down' : 'up'; this.step += dt * 7;
+      if (dx && !(dy && (P.dir === 'up' || P.dir === 'down'))) P.dir = dx > 0 ? 'right' : 'left'; else if (dy) P.dir = dy > 0 ? 'down' : 'up';
+      const was = Math.floor(this.step) % 4; this.step += dt * STRIDE * (P.energy <= 0 ? .7 : 1); if (was !== 2 && Math.floor(this.step) % 4 === 2) footfall(P.x + (Math.floor(this.step) % 8 < 4 ? 3 : -3), P.y);
     } else this.step = 0;
     if (free && !this.wait) { if (In.down) this.use(true); else if (In.keys.has('Space')) this.use(false); }
   },
@@ -35,7 +42,7 @@ const Me = {
     if (kind === 'tool' && toolWorks(s.id, t.x, t.y)) {
       if (P.energy <= 0) { if (fresh) { UI.toast('You are too tired. Eat something or go to bed', 'bad'); Snd.play('no'); } return; }
       Object.assign(this, { tool: s.id, swing: SWING, hit: false, aim: t }); this.swingId++;
-      if (Co.guest()) { this.hit = true; run('swing', s.id, t.x, t.y); }                    // sent early, so the answer is back when the tool lands
+      if (Co.guest()) { this.hit = true; run('swing', s.id, t.x, t.y, P.dir); }                    // sent early, so the answer is back when the tool lands
       return;
     }
     if (kind === 'seed' && soil && !soil.crop) { this.wait = .14; return run('plant', P.sel, t.x, t.y); }
@@ -46,11 +53,12 @@ const Me = {
   target(mouse) {
     const f = (mouse && this.pointed()) || this.facing(), a = interactAt(f.x, f.y); if (a) return { ...a, x: f.x, y: f.y };
     if (hensOut()) for (let i = 0; i < S.coop.hens.length; i++) { const h = henPos(i); if (Math.hypot(h.x - P.x, h.y - P.y) < 22) return { text: `Pet ${S.coop.hens[i].name}`, act: 'pet', k: i }; }
+    if (cowsOut()) for (let i = 0; i < S.barn.cows.length; i++) { const c = cowPos(i), w = S.barn.cows[i]; if (Math.hypot(c.x - P.x, c.y - P.y) < 26) return { text: `${w.milk ? 'Milk' : 'Pet'} ${w.name}`, act: 'tend', k: i }; }
     const t = this.tile(); for (const [dx, dy] of [[0, 0], [0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1]]) { const b = interactAt(t.x + dx, t.y + dy); if (b && !b.low && b.act) return { ...b, x: t.x + dx, y: t.y + dy }; }
     return null;
   },
-  interact(mouse) { if (this.inBed() || this.swing) return; const a = this.target(mouse); if (a) { if (a.act !== 'pet') this.turnTo(a.x * TILE + 8, a.y * TILE + 8); this.act(a, a); } },
+  interact(mouse) { if (this.inBed() || this.swing) return; const a = this.target(mouse); if (a) { if (a.act === 'tend') { const c = cowPos(a.k); this.turnTo(c.x, c.y); } else if (a.act !== 'pet') this.turnTo(a.x * TILE + 8, a.y * TILE + 8); this.act(a, a); } },
   act(t, a) {
-    if (typeof a.act === 'function') run('touch', t.x, t.y, P.sel); else if (a.act === 'pet') run('pet', a.k); else if (a.act === 'trough') run('trough'); else if (a.act) UI.open(a.act, a.k);
+    if (typeof a.act === 'function') run('touch', t.x, t.y, P.sel); else if (a.act === 'pet') run('pet', a.k); else if (a.act === 'tend') run('tend', a.k); else if (a.act) UI.open(a.act, a.k);
   }
 };

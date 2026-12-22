@@ -2,8 +2,8 @@
 const $ = s => document.querySelector(s);
 const icon = (id, cls = '') => `<img class="px ${cls}" src="${Art.url[id]}" alt="" draggable="false">`;
 const slotHTML = (s, box, i, extra = '') => {
-  const tip = s ? `${itemName(s)}|${ITEMS[s.id].desc}${ITEMS[s.id].sell ? ` Sells for ${itemPrice(s)}.` : ''}${ITEMS[s.id].eat ? ' Can be eaten.' : ''}` : '';
-  return `<button class="slot ${extra}" data-do="slot" data-box="${box}" data-i="${i}" ${s ? `data-tip="${esc(tip)}" aria-label="${esc(itemName(s))}${s.n > 1 ? ', ' + s.n : ''}"` : 'aria-label="Empty"'}>${s ? icon(s.id) + (s.n > 1 ? `<b>${s.n}</b>` : '') + (s.q ? `<i class="q q${s.q}"></i>` : '') : ''}</button>`;
+  const tip = s ? `${itemName(s)}|${ITEMS[s.id].desc}${TOOLS.includes(s.id) ? ' ' + TOOL_GAIN[s.id][toolLevel(s.id)] : ''}${ITEMS[s.id].sell ? ` Sells for ${itemPrice(s)}.` : ''}${ITEMS[s.id].eat ? ' Can be eaten.' : ''}` : '';
+  return `<button class="slot ${extra}" data-do="slot" data-box="${box}" data-i="${i}" ${s ? `data-tip="${esc(tip)}" aria-label="${esc(itemName(s))}${s.n > 1 ? ', ' + s.n : ''}"` : 'aria-label="Empty"'}>${s ? icon(TOOLS.includes(s.id) ? toolArt(s.id, P) : s.id) + (s.n > 1 ? `<b>${s.n}</b>` : '') + (s.q ? `<i class="q q${s.q}"></i>` : '') : ''}</button>`;
 };
 const costHTML = c => Object.entries(c).map(([k, n]) => { const have = k === 'coins' ? S.coins : countOf(k); return `<span class="cost ${have >= n ? '' : 'short'}">${icon(k)}${k === 'coins' ? fmt(n) : `${Math.min(have, n)}/${n}`}</span>`; }).join('');
 
@@ -25,7 +25,7 @@ const UI = {
     const c = e.code;
     if (this.panel) {
       if (c === 'Escape' || (Game.on && this.panel === 'book' && { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear' }[c] === this.tab)) { this.close(); return true; }
-      if (c === 'KeyE' && ['chest', 'bin', 'shop', 'machine'].includes(this.panel)) { this.close(); return true; }
+      if (c === 'KeyE' && ['chest', 'bin', 'shop', 'machine', 'coop', 'barn'].includes(this.panel)) { this.close(); return true; }
       const t = { KeyI: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear' }[c]; if (t && this.panel === 'book' && Game.on) { this.book(t); return true; }
       return false;
     }
@@ -33,13 +33,13 @@ const UI = {
     const t = { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear', Escape: 'settings' }[c]; if (t && !e.repeat) { this.book(t); return true; } return !!t;
   },
   book(tab) { this.tab = tab; this.open('book'); },
-  open(name, arg = null) { if (this.panel !== name) Snd.play('click'); this.panel = name; this.arg = arg; this.from = -1; this.trying = null; this.html = ''; In.keys.clear(); In.down = false; this.draw(); const f = $('#panel [data-first]') || $('#panel .close'); if (f) f.focus({ preventScroll: true }); },
+  open(name, arg = null) { if (this.panel !== name) Snd.play('click'); this.panel = name; this.arg = arg; this.from = -1; this.trying = null; this.html = ''; this.enter = true; In.keys.clear(); In.down = false; this.draw(); const f = $('#panel [data-first]') || $('#panel .close'); if (f) f.focus({ preventScroll: true }); },
   close() { const was = this.panel; if (was === 'book') keepOutfit(); this.panel = null; this.from = -1; this.html = ''; const p = $('#panel'); p.hidden = true; p.innerHTML = ''; this.dirty = true; if (was === 'morning') Game.awake(); },
   draw() {
     const p = $('#panel'); if (!this.panel) return; if (p.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && this.html) return;
     const body = PANELS[this.panel] && PANELS[this.panel](this.arg); if (!body) return this.close(); if (body === this.html) return;
     const old = p.querySelector('.scroll'), y = old ? old.scrollTop : 0, a = document.activeElement, all = () => [...p.querySelectorAll('button,input')], n = p.contains(a) ? all().indexOf(a) : -1, tip = $('#tip') ? $('#tip').innerHTML : '';
-    this.html = body; p.innerHTML = `<div class="sheet ${this.panel} ${this.panel === 'book' ? 't-' + this.tab : ''}" role="dialog" aria-modal="true">${body}</div>`; p.hidden = false;
+    this.html = body; p.innerHTML = `<div class="sheet ${this.panel} ${this.panel === 'book' ? 't-' + this.tab : ''} ${this.enter ? 'enter' : ''}" role="dialog" aria-modal="true">${body}</div>`; this.enter = false; p.hidden = false;
     const s = p.querySelector('.scroll'); if (s) s.scrollTop = y; if (n >= 0 && all()[n]) all()[n].focus({ preventScroll: true }); if (tip && $('#tip')) $('#tip').innerHTML = tip;
   },
   click(e, right) {
@@ -78,7 +78,7 @@ const UI = {
     const w = S.weather === 'sun' && (S.min >= 1140 || S.min < 360) ? 'moon' : S.weather;
     this.put('#clock', `<div class="date"><span>${SEASONS[seasonOf()]} ${dayOfSeason()}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag <kbd>I</kbd></button><button data-do="book" data-tab="journal">Journal <kbd>J</kbd></button><button data-do="book" data-tab="settings">Menu <kbd>Esc</kbd></button></div>`);
     this.put('#energy', `<div class="tube"><i style="height:${P.energy}%" class="${P.energy < 20 ? 'low' : ''}"></i></div><span>${P.energy}</span>`); $('#energy').title = 'Energy';
-    const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${CAN_SIZE}</em>` : ITEMS[s.id].eat ? ' <em><kbd>F</kbd> eat</em>' : ''}` : '');
+    const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${canSize()}</em>` : ITEMS[s.id].eat ? ' <em><kbd>F</kbd> eat</em>' : ''}` : '');
     this.put('#hotbar', P.inv.slice(0, HOTBAR).map((q, i) => slotHTML(q, 'hot', i, i === P.sel ? 'on' : '').replace('</button>', `<u>${(i + 1) % 10}</u></button>`)).join(''));
     const g = currentGoal(), n = g && Math.min(g.now(S), g.max); this.put('#goal', g ? `<b>${esc(g.text)}</b>${g.max > 1 ? `<em>${n}/${g.max}</em>` : ''}<p>${esc(g.hint)}</p>` : ''); $('#goal').hidden = !g;
     const inn = Me.inBed(); $('#bedbar').hidden = !inn; if (inn) this.put('#bedbar', `<b>Tucked in</b><span>${Object.keys(S.beds).length} of ${Co.present().length} farmers are in bed. The night starts when everyone is.</span><button data-do="getup">Get up again</button>`);

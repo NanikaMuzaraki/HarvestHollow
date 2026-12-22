@@ -15,7 +15,7 @@ function harvest(x, y) {
   if (d.again) c.age = d.days - d.again; else soil.crop = null;
   const before = farmLevel(); S.xp += d.days; S.stats.harvested += n;
   if (farmLevel() > before) Hook.toast(`Farming level ${farmLevel()}: good crops come up more often`, 'good');
-  Hook.sfx('harvest'); Hook.fx('leaf', x, y); return true;
+  Hook.sfx('harvest'); Hook.fx('leaf', x, y); Hook.fx('pop', x, y, { id: c.id }); return true;
 }
 function waterTile(x, y) { const s = soilAt(x, y); if (!s || s.wet) return false; s.wet = 1; return true; }
 function runSprinklers() {
