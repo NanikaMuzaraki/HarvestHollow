@@ -2,7 +2,7 @@ const Game = {
   on: false, last: 0, time: 0, stored: null, friendFarm: null, invite: '', sky: 0,
   boot() {
     buildArt(); const v = parseFloat(keep('harvest-hollow-volume')); if (v >= 0 && v <= 1) Snd.vol = v;
-    View.init($('#game')); UI.init(); listen($('#game')); this.invite = cleanCode(new URLSearchParams(location.search).get('room')); this.title();
+    View.init($('#game')); UI.init(); listen($('#game')); Pad.init(); this.invite = cleanCode(new URLSearchParams(location.search).get('room')); this.title();
     if (this.invite) { UI.open('friends'); this.fromRoom(new URLSearchParams(location.search)); }
     this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
   },
@@ -34,7 +34,8 @@ const Game = {
   background(dt) { if (!this.on) return; this.last = performance.now(); for (let left = Math.min(dt, 5); left > 0; left -= .25) this.world(Math.min(left, .25)); },
   frame(t) {
     requestAnimationFrame(q => this.frame(q)); const dt = clamp((t - this.last) / 1000, 0, .1); this.last = Math.max(t, this.last); this.time += dt;
-    if (this.on) { Me.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
+    Pad.poll(dt);
+    if (this.on) { Me.update(dt); Fish.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
     else { View.camera(430 + Math.sin(this.time * .06) * 90, 190 + Math.sin(this.time * .045) * 30, dt); }
     FX.update(dt); View.draw(this.time); UI.frame();
   }

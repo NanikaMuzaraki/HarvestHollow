@@ -3,7 +3,7 @@ const SWING = .32, SPEED = 82, STRIDE = 14;                  // STRIDE: walk fra
 // A puff of dust (or snow) where a foot lands
 function footfall(x, y) {
   const t = TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor((y - 2) / TILE), 0, MH - 1))], s = seasonOf();
-  FX.make('puff', x, y, s === 3 ? '#ffffff' : t === ROAD ? '#e2c391' : GROUND[s].g[3]);
+  FX.make('puff', x, y, s === 3 ? '#ffffff' : t === ROAD ? '#e2c391' : t === PAVE ? '#c6c3cb' : GROUND[s].g[3]);
 }
 const Me = {
   walking: false, step: 0, swing: 0, tool: '', swingId: 0, aim: null, hit: true, wait: 0, go: 0, dx: 0, dy: 0,
@@ -17,7 +17,7 @@ const Me = {
   update(dt) {
     this.swing = Math.max(0, this.swing - dt); this.wait = Math.max(0, this.wait - dt);
     if (!this.hit && this.swing < SWING * .45) { this.hit = true; run('swing', this.tool, this.aim.x, this.aim.y, P.dir); }
-    let dx = 0, dy = 0; const free = !UI.panel && !this.inBed() && !this.swing;
+    let dx = 0, dy = 0; const free = !UI.panel && !this.inBed() && !this.swing && !Fish.busy();
     if (free) for (const k of In.keys) if (MOVE_KEYS[k]) { dx += MOVE_KEYS[k][0]; dy += MOVE_KEYS[k][1]; }
     dx = Math.sign(dx); dy = Math.sign(dy); this.walking = !!(dx || dy); this.dx = dx; this.dy = dy;
     this.go = this.walking ? Math.min(1, this.go + dt * 9) : 0;     // gets up to speed in a few steps instead of at once
@@ -32,10 +32,12 @@ const Me = {
   },
   key(code) {
     if (/^Digit\d$/.test(code)) return this.select((+code[5] + 9) % 10);
+    if (Fish.busy()) { if (code === 'Space' || code === 'KeyE' || code === 'Enter') Fish.press(); return; }
     if (code === 'Space') this.use(false, true); else if (code === 'KeyE') this.interact(false); else if (code === 'KeyF') { if (held() && ITEMS[held().id].eat) run('eat', P.sel); else UI.toast('Hold something to eat first'); }
   },
   select(i) { if (P.sel !== i) { P.sel = i; UI.dirty = true; Snd.play('click'); } },
   use(mouse, fresh) {
+    if (Fish.busy()) { if (fresh) Fish.press(); return; }
     if (this.swing || this.inBed()) return; if (mouse) this.turnTo(In.mx / View.css + View.cx, In.my / View.css + View.cy);
     const t = (mouse && this.pointed()) || this.facing(), s = held(), kind = s && ITEMS[s.id].kind, a = interactAt(t.x, t.y), soil = soilAt(t.x, t.y);
     if (a && soil) return this.act(t, a);                                                 // ripe and withered crops, whatever is in hand
@@ -45,6 +47,7 @@ const Me = {
       if (Co.guest()) { this.hit = true; run('swing', s.id, t.x, t.y, P.dir); }                    // sent early, so the answer is back when the tool lands
       return;
     }
+    if (kind === 'rod') { if (fresh) Fish.cast(); return; }
     if (kind === 'seed' && soil && !soil.crop) { this.wait = .14; return run('plant', P.sel, t.x, t.y); }
     if (kind === 'place' && fresh && canPlace(t.x, t.y, s.id)) return run('place', P.sel, t.x, t.y, P.dir);
     if (fresh && a && (mouse || a.low)) this.act(t, a);
@@ -52,13 +55,14 @@ const Me = {
   // What E would do now
   target(mouse) {
     const f = (mouse && this.pointed()) || this.facing(), a = interactAt(f.x, f.y); if (a) return { ...a, x: f.x, y: f.y };
+    for (const id in VILLAGERS) { const v = villagerAt(id); if (!v.inside && Math.hypot(v.x - P.x, v.y - P.y) < 24) return { text: `Talk to ${VILLAGERS[id].name}`, act: 'villager', k: id, x: Math.floor(v.x / TILE), y: Math.floor(v.y / TILE) }; }
     if (hensOut()) for (let i = 0; i < S.coop.hens.length; i++) { const h = henPos(i); if (Math.hypot(h.x - P.x, h.y - P.y) < 22) return { text: `Pet ${S.coop.hens[i].name}`, act: 'pet', k: i }; }
     if (cowsOut()) for (let i = 0; i < S.barn.cows.length; i++) { const c = cowPos(i), w = S.barn.cows[i]; if (Math.hypot(c.x - P.x, c.y - P.y) < 26) return { text: `${w.milk ? 'Milk' : 'Pet'} ${w.name}`, act: 'tend', k: i }; }
     const t = this.tile(); for (const [dx, dy] of [[0, 0], [0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1]]) { const b = interactAt(t.x + dx, t.y + dy); if (b && !b.low && b.act) return { ...b, x: t.x + dx, y: t.y + dy }; }
     return null;
   },
-  interact(mouse) { if (this.inBed() || this.swing) return; const a = this.target(mouse); if (a) { if (a.act === 'tend') { const c = cowPos(a.k); this.turnTo(c.x, c.y); } else if (a.act !== 'pet') this.turnTo(a.x * TILE + 8, a.y * TILE + 8); this.act(a, a); } },
+  interact(mouse) { if (this.inBed() || this.swing) return; const a = this.target(mouse); if (a) { if (a.act === 'tend') { const c = cowPos(a.k); this.turnTo(c.x, c.y); } else if (a.act === 'villager') { const v = villagerAt(a.k); this.turnTo(v.x, v.y); } else if (a.act !== 'pet') this.turnTo(a.x * TILE + 8, a.y * TILE + 8); this.act(a, a); } },
   act(t, a) {
-    if (typeof a.act === 'function') run('touch', t.x, t.y, P.sel); else if (a.act === 'pet') run('pet', a.k); else if (a.act === 'tend') run('tend', a.k); else if (a.act) UI.open(a.act, a.k);
+    if (typeof a.act === 'function') run('touch', t.x, t.y, P.sel); else if (a.act === 'pet') run('pet', a.k); else if (a.act === 'tend') run('tend', a.k); else if (a.act === 'villager') { run('talk', a.k); UI.open('villager', a.k); } else if (a.act) UI.open(a.act, a.k);
   }
 };

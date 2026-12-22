@@ -21,3 +21,13 @@
 #gains { position: absolute; left: 1rem; bottom: .9rem; display: grid; gap: .3rem; justify-items: start; } .gain { display: flex; align-items: center; gap: .45rem; background: var(--paper); padding: .15rem .7rem .2rem .35rem; } .gain img { width: 1.7rem; height: 1.7rem; object-fit: contain; } .gain b { color: var(--leaf); font-weight: 600; }
 #bedbar { position: absolute; left: 50%; top: 38%; transform: translateX(-50%); background: var(--sign-2); color: var(--cream); padding: 1rem 1.6rem; clip-path: var(--notch); display: grid; gap: .5rem; text-align: center; max-width: 26rem; } #bedbar b { font-size: 1.4rem; } #bedbar button { background: var(--red); padding: .35rem 1rem; justify-self: center; }
 @media (max-width: 900px) { .slot { width: 2.5rem; height: 2.5rem; } .slot img { width: 2rem; height: 2rem; } #goal { width: 34vw; } #clock .keys { display: none; } .tube { height: 6rem; } }
+
+/* Controller mode: controller buttons instead of keys, a bold highlight, no number keys on the hotbar */
+kbd.pb { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; padding: 0 .3em; border-radius: 1em; background: #3a3646; color: #fffbe6; box-shadow: 0 2px 0 #1b1622; font-size: .78em; }
+body[data-pad=xbox] .pb-a { background: #4c8f45; } body[data-pad=xbox] .pb-b { background: #b63c35; } body[data-pad=xbox] .pb-x { background: #3f6fa8; } body[data-pad=xbox] .pb-y { background: #c08a38; }
+body[data-pad=ps] .pb-a { color: #8fb4e0; } body[data-pad=ps] .pb-b { color: #f08a8a; } body[data-pad=ps] .pb-x { color: #ecc0dc; } body[data-pad=ps] .pb-y { color: #9adbbf; }
+body.pad :focus { outline: 3px solid var(--gold); outline-offset: 2px; } body.pad .slot:focus { outline-offset: -1px; transform: scale(1.08); z-index: 1; }
+body.pad #hotbar u { display: none; } body.pad #game { cursor: none; }
+body.pad #hotbar::before, body.pad #hotbar::after { content: attr(data-lb); align-self: center; padding: .15em .45em; border-radius: 1em; background: #3a3646; color: #fffbe6; font-size: .8rem; }
+body.pad #hotbar::after { content: attr(data-rb); }
+.padhint { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; margin-top: .6rem; padding-top: .5rem; border-top: 2px dashed var(--line); font-size: .88em; }

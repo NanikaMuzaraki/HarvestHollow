@@ -9,6 +9,8 @@ const ITEMS = {
   hay:   { name: 'Hay', kind: 'stuff', sell: 3, desc: 'Hens and cows eat one bundle a day. Pulling weeds sometimes gives some.' },
   egg:   { name: 'Egg', kind: 'food', sell: 45, eat: 12, desc: 'Still warm. Happy hens lay better ones.' },
   milk:  { name: 'Milk', kind: 'food', sell: 80, eat: 20, desc: 'Fresh from the barn. Happy cows give better milk.' },
+  rod: { name: 'Fishing Rod', kind: 'rod', sell: 0, energy: 3, desc: 'Face water and use it to cast. When a fish bites, stop the moving marker in the bright part of the line, three times.' },
+  tonic: { name: 'Clara\'s Tonic', kind: 'food', sell: 30, eat: 60, desc: 'A bitter drink that gives you a second wind.' },
   cheese: { name: 'Cheese', kind: 'food', sell: 200, eat: 40, desc: 'Made in a cheese press.' },
   sprinkler: { name: 'Basic Sprinkler', kind: 'place', sell: 60, desc: 'Every morning it waters the four tiles touching it.' },
   chest: { name: 'Storage Chest', kind: 'place', sell: 0, desc: 'Holds 24 stacks. Machines next to it take from it and fill it.' },
@@ -29,6 +31,7 @@ for (const [id, c] of Object.entries(CROPS)) {
   ITEMS[id + '_seed'] = { name: c.name + ' Seeds', kind: 'seed', sell: Math.floor(c.seed / 4), crop: id, desc: `${SEASONS[c.season]}. Ripe after ${c.days} watered days${c.again ? `, then again every ${c.again}` : ''}.` };
   ITEMS[id + '_jar'] = { name: c.jar, kind: 'food', sell: Math.round(c.sell * 2.1 + 20), eat: Math.round(c.energy * 1.6), crop: id, desc: 'Made in a preserves jar.' };
 }
+for (const [id, f] of Object.entries(FISH)) ITEMS[id] = { name: f.name, kind: 'fish', sell: f.sell, eat: Math.round(f.sell / 8) + 4, desc: `Caught in the ${f.where.join(' or ')}${f.rain ? ', in the rain' : ''}${f.when === 'night' ? ', at night' : ''}. ${f.seasons.length === 4 ? 'All year.' : f.seasons.map(q => SEASONS[q]).join(', ') + '.'}` };
 const itemPrice = s => Math.floor(ITEMS[s.id].sell * QUALITY[s.q || 0].mult);
 const itemName = s => (s.q ? QUALITY[s.q].name + ' ' : '') + (TOOLS.includes(s.id) && P && toolLevel(s.id) ? TOOL_LEVELS[toolLevel(s.id)].name + ' ' : '') + ITEMS[s.id].name;
 

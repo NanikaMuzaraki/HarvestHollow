@@ -127,7 +127,7 @@ try {
   check('a farm from before the barn is cleared where the pasture is', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.barn = undefined; t.soil[at(10, 10)] = { wet: 0, crop: null }; t.objs[at(9, 9)] = { t: 'rock', hp: 2, v: 0 }; t.objs[at(13, 9)] = { t: 'jar', in: null, left: 0, out: { id: 'turnip_jar', n: 1, q: 0 }, on: 1, auto: 1 }; const c = readSave(JSON.stringify(t)), moved = Object.keys(c.objs).filter(k => c.objs[k].t === 'jar' && c.objs[k].out); return !c.barn.built && !c.soil[at(10, 10)] && !c.objs[at(9, 9)] && !c.objs[at(13, 9)] && moved.length === Object.keys(S.objs).filter(k => S.objs[k].t === 'jar' && S.objs[k].out).length + 1 && moved.every(k => !inField(k % MW, Math.floor(k / MW))); })()`));
 
   // ---- tool upgrades ----
-  await p.key('KeyC'); check('upgrades are in the crafting page', await ev(`!!document.querySelector('[data-do=tool][data-id=hoe]')`)); await shot('19f-tools');
+  await ev(`S.min = 700; S.weather = 'sun'`); await stand(61, 27, 'up'); await p.key('KeyE'); check('Rowan upgrades tools at the forge', await panel() === 'villager' && await ev(`!!document.querySelector('[data-do=tool][data-id=hoe]')`)); await shot('19f-tools');
   await tap('[data-do=tool][data-id=hoe]'); check('a copper hoe', await ev('P.tools.hoe') === 1 && await ev('S.goals.tool') === 1 && await ev(`itemName(P.inv[0])`) === 'Copper Hoe', await ev(`itemName(P.inv[0])`)); await p.key('Escape');
   await ev(`for (let y = 22; y < 28; y++) { delete S.objs[at(31, y)]; delete S.soil[at(31, y)]; } P.energy = 100`); let tilled = await ev('S.stats.tilled');
   await choose('hoe'); await stand(31, 22, 'down'); await p.key('Space'); await settle(); check('the copper hoe tills three in a row', await ev('S.stats.tilled') === tilled + 3 && await ev('!!soilAt(31, 25) && !soilAt(31, 26)'), await ev('S.stats.tilled') - tilled);
@@ -157,8 +157,34 @@ try {
   check('an irrigation tower needs power at dawn', await ev(`(() => { S.objs[at(20, 26)] = newObj('tower'); S.soil[at(23, 29)] = { wet: 0, crop: null }; runSprinklers(); const dry = !soilAt(23, 29).wet; S.objs[at(20, 23)] = newObj('windmill'); runSprinklers(); return dry && soilAt(23, 29).wet === 1; })()`));
   check('an old farm gets engineering for its machines', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); delete t.eng; return readSave(JSON.stringify(t)).eng > 0; })()`));
 
+  // ---- Hollow Village ----
+  await ev(`S.min = 600; S.weather = 'sun'; S.coins += 2000; UI.close()`); await stand(60, 19, 'right'); await sleep(300); await shot('30-village-road');
+  check('villagers keep their hours', await ev(`!villagerAt('hazel').inside && villagerAt('theo', 300).inside && Object.keys(VILLAGERS).every(id => villagerAt(id, 1400).inside)`));
+  check('they walk the streets', await ev(`[...Array(200)].map((_, i) => villagerAt('theo', 960 + i / 4)).every(p => { return !isWater(Math.floor(p.x / TILE), Math.floor((p.y - 4) / TILE)) && !BLOCKED[at(Math.floor(p.x / TILE), Math.floor((p.y - 4) / TILE))]; })`));
+  await stand(77, 12, 'right'); await p.key('KeyE'); check('E talks to Hazel', await panel() === 'villager' && await ev(`S.met.hazel === 1 && P.friends.hazel.p === ${15} && S.goals.village === 1`), await ev('P.friends.hazel'));
+  await p.key('Escape'); await p.key('KeyE'); check('talking twice a day counts once', await ev('P.friends.hazel.p') === 15);
+  await ev(`addTo(P.inv, 'cauliflower', 1); run('swap', P.inv.findIndex(s => s && s.id === 'cauliflower'), 9); P.sel = 9; UI.dirty = true`); await sleep(150); await shot('31-hazel');
+  await tap('[data-do=gift]'); check('she loves cauliflower', await ev(`P.friends.hazel.p === 95 && P.friends.hazel.said === 'love' && !countOf('cauliflower')`), await ev('P.friends.hazel'));
+  check('one gift a day', await ev(`document.querySelector('[data-do=gift]').disabled`)); await p.key('Escape');
+  await stand(94, 13, 'up'); await p.key('KeyE'); let c0 = await ev('S.coins'), w0 = await have('wood'); await tap('[data-do=vbuy][data-id=wood][data-n="10"]'); check('Finn sells wood', await have('wood') === w0 + 10 && await ev('S.coins') === c0 - 100); await p.key('Escape');
+  await ev(`S.min = 990`); await stand(88, 27, 'up'); await p.key('KeyE'); await tap('[data-do=vbuy][data-id=rod]'); check('Theo sells a rod, only one', await have('rod') === 1 && await ev(`document.querySelector('[data-do=vbuy][data-id=rod]').disabled`)); await p.key('Escape');
+  await ev(`run('swap', P.inv.findIndex(s => s && s.id === 'rod'), 8); P.sel = 8`); await stand(89, 33, 'down'); await p.key('Space'); check('casting from the dock', await ev('Fish.on && Fish.phase') === 'cast');
+  await ev('Fish.t = 1'); await sleep(100); await ev('Fish.wait = 0'); await sleep(150); check('a bite', await ev('Fish.phase') === 'bite'); await p.key('Space'); await sleep(50); await shot('32-reeling');
+  await ev(`(() => { const tick = () => { if (Fish.phase !== 'reel') return; const [a, b] = Fish.zone; if (Fish.pos > a + 1 && Fish.pos < b - 1) Fish.press(); requestAnimationFrame(tick); }; tick(); })()`);
+  for (let i = 0; i < 100 && await ev('Fish.phase') === 'reel'; i++) await sleep(100);
+  check('a fish is caught', await ev(`S.stats.fish === 1 && P.fish > 0 && Object.keys(FISH).some(id => countOf(id)) && S.goals.fish === 1 && P.energy < 100`), await ev('[S.stats.fish, Fish.flash]')); await sleep(500);
+  check('nothing bites out of season', await ev(`!fishCanBite('pike', 89, 34) && !fishCanBite('eel', 89, 34, 600) && fishCanBite('eel', 89, 34, 1260) && !fishCanBite('catfish', 89, 34, 600, 'sun') && !fishCanBite('trout', 9, 21)`));
+  await ev(`S.min = 700; S.requests = [{ v: 'finn', id: 'wood', n: 5, pay: 120, until: S.day + 2 }]`); await stand(79, 12, 'up'); await p.key('KeyE'); check('the request board', await panel() === 'board'); await shot('33-board');
+  c0 = await ev('S.coins'); await tap('[data-do=deliver][data-i="0"]'); check('a request is finished', await ev(`S.coins === ${c0} + 120 + 150 && !S.requests.length && S.goals.request === 1 && P.friends.finn.p === 75`)); await p.key('Escape');
+  await ev(`S.day++; P.friends.hazel.p = 390; addTo(P.inv, 'cheese', 1); run('swap', P.inv.findIndex(s => s && s.id === 'cheese'), 9); P.sel = 9; S.min = 600`); let ch = await have('chest');
+  await stand(77, 12, 'right'); await p.key('KeyE'); await tap('[data-do=gift]'); check('at four hearts Hazel gives a present', await ev('hearts("hazel")') === 4 && await have('chest') === ch + 2 && await ev('S.goals.friend') === 1); await shot('34-present'); await p.key('Escape');
+  await ev(`for (let i = 0; i < 30; i++) newRequests(mulberry(i)); S.requests.forEach(q => { if (!ITEMS[q.id]) throw 1; })`); check('new requests come and go', await ev('S.requests.length') > 0 && await ev('S.requests.length') <= 3);
+  await ev(`UI.book('journal')`); await sleep(100); check('the journal lists the villagers', await ev(`document.querySelector('.folk').textContent.includes('Hazel') && document.querySelector('.folk').textContent.includes('Birthday')`)); await p.key('Escape');
+  check('an old farm moves onto the wider map', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.v = 1; t.objs = { [10 * OLD_MW + 20]: { t: 'chest', items: [] } }; t.soil = { [12 * OLD_MW + 30]: { wet: 1, crop: null } }; const c = readSave(JSON.stringify(t)); return c.v === SAVE_V && c.objs[at(20, 10)].t === 'chest' && !!c.soil[at(30, 12)]; })()`));
+  await ev(`S.min = 1140; S.weather = 'sun'`); await stand(76, 20, 'up'); await sleep(400); await shot('35-evening-square');
+
   // ---- saving ----
-  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, S.eng, P.inv, P.energy, P.wear, P.owned, P.tools])`;
+  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, S.eng, S.met, S.requests, P.friends, P.fish, P.inv, P.energy, P.wear, P.owned, P.tools])`;
   const before = await ev(same); check('a farm file reads back the same', await ev(`(() => { const a = JSON.parse(JSON.stringify(S)), c = readSave(JSON.stringify(S)); a.beds = {}; return Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(c[k])); })()`).then(d => (d.length && console.log('     differs:', d), !d.length)));
   check('rubbish is not loaded', await ev(`['', '{}', '[1]', '{"v":1}', 'x'].every(t => readSave(t) === null)`));
   await ev('location.reload()'); await sleep(1500); await shot('20-title-again'); await tap('#menu [data-do=continue]'); const after = await ev(same); check('the farm is the same after a reload', after === before, [before.slice(0, 200), after.slice(0, 200)]);
@@ -168,9 +194,17 @@ try {
   await ev(`S.soil[at(19, 12)] = { wet: 1, crop: { id: 'turnip', age: 2 } }; S.day = 28; UI.dirty = true`); await night(); await shot('23-summer'); check('summer starts and spring crops wither', await ev('seasonOf() === 1 && soilAt(19, 12).crop.dead === 1')); await wake(); await stand(19, 13, 'up'); await p.key('KeyE'); check('cleared a withered crop', await ev('!soilAt(19, 12).crop'));
   await ev(`S.soil[at(19, 12)] = { wet: 0, crop: { id: 'tomato', age: 8 } }`); await p.key('KeyE'); check('tomatoes keep giving', await have('tomato') === 1 && await ev('soilAt(19, 12).crop.age') === 4);
   for (const [d, n] of [[57, 'autumn'], [85, 'winter']]) { await ev(`S.day = ${d}; S.min = 600; UI.dirty = true`); await sleep(500); await shot('24-' + n); }
+  // ---- a game controller (a pretend one: the test browser has none) ----
+  await ev(`window.fake = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD)', connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }; navigator.getGamepads = () => [window.fake]; UI.close()`);
+  const padPress = async i => { await ev(`fake.buttons[${i}].pressed = true`); await sleep(120); await ev(`fake.buttons[${i}].pressed = false`); await sleep(120); };
+  await stand(19, 15, 'down'); await padPress(5); check('a controller switches the screen to controller buttons', await ev(`document.body.classList.contains('pad') && !!document.querySelector('#clock .pb')`));
+  let px = await ev('P.x'); await ev('fake.axes[0] = 1'); await sleep(400); await ev('fake.axes[0] = 0'); check('the stick walks', await ev('P.x') > px + 10);
+  await padPress(9); check('Start opens the menu', await panel() === 'book' && await ev('UI.tab') === 'settings' && await ev(`!!document.querySelector('.padhint')`)); await shot('36-controller-menu');
+  await padPress(4); check('LB turns the page', await ev('UI.tab') === 'friends'); await padPress(13); check('the highlight moves', await ev(`document.body.classList.contains('pad') && document.querySelector('#panel').contains(document.activeElement)`));
+  await padPress(1); check('B closes', !await panel()); await p.key('KeyW'); check('a key switches back', await ev(`!document.body.classList.contains('pad')`)); await ev(`fake.connected = false`);
   await p.key('Escape'); await tap('[data-do=quit]'); check('back to the title', await ev('!Game.on') && !await panel());
   await tap('#menu [data-do=new]'); check('asks before replacing a farm', await panel() === 'confirmNew'); await shot('25-confirm');
-  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 19, goals);
+  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 23, goals);
   await tap('[data-do=reallyNew]'); check('a new farm keeps your clothes', await ev(`P.wear.hat === 'frog' && P.wear.hair === 'pink' && P.owned.includes('hat.frog')`));
   check('no errors in the console', !p.errors.length, p.errors);
 } catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }

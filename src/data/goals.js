@@ -18,5 +18,9 @@ const GOALS = [
   { id: 'auto', text: 'Fit an auto feeder or collector', hint: 'Look in the coop or the barn, and put a chest outside its gate', max: 1, now: s => s.coop.feeder || s.coop.collector || s.barn.feeder || s.barn.collector ? 1 : 0, reward: 150 },
   { id: 'belt', text: 'Move something on a conveyor belt', hint: 'Engineering level 1. Machines teach it: build them and let them work', max: 1, now: s => s.stats.belted, reward: 100 },
   { id: 'robot', text: 'Let an auto harvester pick a crop', hint: 'It needs power: put a windmill near it', max: 1, now: s => s.stats.robotPicked, reward: 250 },
-  { id: 'sow', text: 'Let an auto planter sow a seed', hint: 'Put seeds in a chest beside it, or bring them on a belt', max: 1, now: s => s.stats.robotSown, reward: 250 }
+  { id: 'sow', text: 'Let an auto planter sow a seed', hint: 'Put seeds in a chest beside it, or bring them on a belt', max: 1, now: s => s.stats.robotSown, reward: 250 },
+  { id: 'village', text: 'Visit Hollow Village and say hello', hint: 'Follow the road east past Elara\'s stall. Walk up to someone and press E', max: 1, now: s => Object.keys(s.met).length, reward: 100 },
+  { id: 'fish', text: 'Catch a fish', hint: 'Theo sells rods at his porch in the village, in the afternoon', max: 1, now: s => s.stats.fish, reward: 100 },
+  { id: 'request', text: 'Finish a request from the board', hint: 'The board by the fountain in the village square', max: 1, now: s => s.stats.requests, reward: 150 },
+  { id: 'friend', text: 'Become friends with a villager: 3 hearts', hint: 'Talk every day, and give them things they like', max: 3, now: s => Math.max(0, ...Object.values(s.farmers).flatMap(f => Object.values(f.friends || {}).map(r => Math.floor(r.p / HEART)))), reward: 300 }
 ];

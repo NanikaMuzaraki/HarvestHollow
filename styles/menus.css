@@ -40,3 +40,9 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.2rem; } dt { c
 .sheet.enter { animation: rise .2s cubic-bezier(.2, .9, .3, 1.2); } @keyframes rise { from { transform: translateY(12px) scale(.97); opacity: 0; } }
 .toast, .gain { animation: slide .25s cubic-bezier(.2, .9, .3, 1.15); } @keyframes slide { from { transform: translateY(-10px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sheet.enter, .toast, .gain { animation: none; } }
+
+/* Hollow Village: hearts, the villager page */
+.hearts { display: flex; gap: .25rem; margin: .2rem 0 .4rem; } .hearts i { width: 1rem; height: .9rem; background: #3a3646; clip-path: polygon(50% 100%, 0 40%, 0 15%, 15% 0, 35% 0, 50% 18%, 65% 0, 85% 0, 100% 15%, 100% 40%); }
+.hearts i.on { background: #e8754a; } .hearts i.part { background: linear-gradient(to top, #e8754a var(--f), #3a3646 var(--f)); } .hearts.small i { width: .75rem; height: .68rem; }
+p.small { font-size: .85em; opacity: .8; }
+.sheet.villager, .sheet.board { width: min(40rem, 100%); }

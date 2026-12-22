@@ -80,7 +80,9 @@ function interactAt(x, y) {
   if (inRect(PLACE.coop, x, y)) return { text: S.coop.built ? 'Look in the coop' : 'Look at the ruined coop', act: 'coop' };
   if (inRect(PLACE.barn, x, y)) return { text: S.barn.built ? 'Look in the barn' : 'Look at the old barn', act: 'barn' };
   if (inRect(PLACE.bridgeSign, x, y) || (!S.bridge && onBridge(x, y))) return S.bridge ? { text: 'Read sign', act: 'southsign' } : { text: 'Look at the broken bridge', act: 'bridge' };
-  if (inRect(PLACE.roadSign, x, y)) return { text: 'Read sign', act: 'roadsign' };
+  if (inRect(PLACE.roadSign, x, y) || inRect(PLACE.villageSign, x, y)) return { text: 'Read sign', act: 'roadsign' };
+  if (inRect(PLACE.board, x, y)) return { text: 'Read the request board', act: 'board' };
+  for (const h of VILLAGE_HOUSES) if (inRect(PLACE[h], x, y)) return { text: `Look at ${HOUSE_NAMES[h].toLowerCase()}`, act: 'vhouse', k: h };
   return null;
 }
 function fixBridge() { if (S.bridge || !pay(BRIDGE_COST)) return false; S.bridge = true; Hook.sfx('build'); checkGoals(); return true; }

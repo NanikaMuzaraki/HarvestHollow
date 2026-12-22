@@ -34,12 +34,20 @@ try {
 
   // ---- tools, cows ----
   const birch = await g.eval('myPid'); await h.eval(`addTo(S.farmers['${birch}'].inv, 'stone', 30); for (let x = 15; x < 19; x++) { delete S.objs[at(x, 15)]; delete S.soil[at(x, 15)]; } Co.dirty = true`); await until(g, `countOf('stone') >= 30`);
-  await g.key('KeyC'); await tap(g, '[data-do=tool][data-id=hoe]'); check('a visitor upgrades their own hoe only', await until(h, `S.farmers['${birch}'].tools.hoe === 1`) && await h.eval('P.tools.hoe') === 0 && await until(g, 'P.tools.hoe === 1')); await g.key('Escape');
+  await h.eval(`S.min = 700; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.min >= 700'); await stand(g, 61, 27, 'up'); await g.key('KeyE'); await tap(g, '[data-do=tool][data-id=hoe]'); check('a visitor upgrades their own hoe only', await until(h, `S.farmers['${birch}'].tools.hoe === 1`) && await h.eval('P.tools.hoe') === 0 && await until(g, 'P.tools.hoe === 1')); await g.key('Escape');
   await stand(g, 19, 15, 'left'); await g.key('Digit1'); await g.key('Space'); check('the wide hoe works the way the visitor faces', await until(h, '[18, 17, 16].every(x => soilAt(x, 15)) && !soilAt(15, 15)'), await h.eval('[15, 16, 17, 18].map(x => !!soilAt(x, 15))'));
   await h.eval(`S.barn.built = true; S.barn.cows = [{ name: 'Daisy', v: 1, love: 50, petted: 0, milk: 2 }]; S.min = 600; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.barn.cows.length === 1');
   await g.eval(`(() => { const c = cowPos(0); P.x = c.x + 14; P.y = c.y + 4; P.dir = 'left'; View.camera(P.x, P.y, 0); })()`); await sleep(300); await g.key('KeyE');
   check('a visitor milks a cow into their own bag', await until(h, `countOf('milk', S.farmers['${birch}'].inv) === 1 && S.barn.cows[0].milk === 0 && countOf('milk') === 0`) && await until(g, `countOf('milk') === 1`)); if (shots) await g.shot(join(shots, 'coop-milk.png'));
   check('the farms match after that', await agree(h, g));
+
+  // ---- the village ----
+  await h.eval(`S.min = 600; Co.dirty = true; addTo(S.farmers['${birch}'].inv, 'egg', 1)`); await until(g, `countOf('egg') === 1 && S.min < 700`);
+  if (await g.eval(`P.inv.findIndex(s => s && s.id === 'egg')`) > 9) { await g.eval(`run('swap', P.inv.findIndex(s => s && s.id === 'egg'), 9)`); await until(g, `P.inv[9]?.id === 'egg'`); }
+  const egg = await g.eval(`P.inv.findIndex(s => s && s.id === 'egg')`); await g.key('Digit' + (egg + 1) % 10); await sleep(200);
+  await stand(g, 77, 12, 'right'); await g.key('KeyE'); await sleep(300); await tap(g, '[data-do=gift]');
+  check('a visitor befriends Hazel for themself', await until(h, `S.farmers['${birch}'].friends.hazel?.p === 60 && !P.friends.hazel && S.met.hazel === 1`), await h.eval(`S.farmers['${birch}'].friends`)); if (shots) await g.shot(join(shots, 'coop-hazel.png')); await g.key('Escape');
+  check('both see Hazel in the same place', Math.abs(await h.eval(`villagerAt('hazel', 1000).x`) - await g.eval(`villagerAt('hazel', 1000).x`)) < 1);
 
   // ---- belts and an auto planter ----
   await h.eval(`for (let y = 16; y < 19; y++) for (let x = 14; x < 21; x++) { delete S.objs[at(x, y)]; delete S.soil[at(x, y)]; } const f = S.farmers['${birch}']; addTo(f.inv, 'belt', 2); addTo(f.inv, 'turnip_seed', 3); S.objs[at(15, 17)] = newObj('chest'); addTo(objAt(15, 17).items, 'turnip', 1); S.objs[at(17, 17)] = newObj('chest'); S.objs[at(19, 18)] = newObj('planter'); S.objs[at(18, 16)] = newObj('windmill'); S.soil[at(20, 17)] = { wet: 0, crop: null }; Co.dirty = true`);

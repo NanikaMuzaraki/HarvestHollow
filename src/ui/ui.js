@@ -39,7 +39,8 @@ const UI = {
     const p = $('#panel'); if (!this.panel) return; if (p.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && this.html) return;
     const body = PANELS[this.panel] && PANELS[this.panel](this.arg); if (!body) return this.close(); if (body === this.html) return;
     const old = p.querySelector('.scroll'), y = old ? old.scrollTop : 0, a = document.activeElement, all = () => [...p.querySelectorAll('button,input')], n = p.contains(a) ? all().indexOf(a) : -1, tip = $('#tip') ? $('#tip').innerHTML : '';
-    this.html = body; p.innerHTML = `<div class="sheet ${this.panel} ${this.panel === 'book' ? 't-' + this.tab : ''} ${this.enter ? 'enter' : ''}" role="dialog" aria-modal="true">${body}</div>`; this.enter = false; p.hidden = false;
+    this.html = body; const hint = Pad.active ? `<p class="padhint">${Pad.key('a')} choose ${/slot/.test(body) ? `${Pad.key('x')} move one ` : ''}${Pad.key('b')} close${this.panel === 'book' ? ` ${Pad.key('lb')}${Pad.key('rb')} pages` : ''}</p>` : '';
+    p.innerHTML = `<div class="sheet ${this.panel} ${this.panel === 'book' ? 't-' + this.tab : ''} ${this.enter ? 'enter' : ''}" role="dialog" aria-modal="true">${body}${hint}</div>`; this.enter = false; p.hidden = false;
     const s = p.querySelector('.scroll'); if (s) s.scrollTop = y; if (n >= 0 && all()[n]) all()[n].focus({ preventScroll: true }); if (tip && $('#tip')) $('#tip').innerHTML = tip;
   },
   click(e, right) {
@@ -71,14 +72,15 @@ const UI = {
   frame() {
     document.body.classList.toggle('playing', Game.on); if (this.dirty) { this.dirty = false; if (Game.on) this.hud(); this.draw(); if (!Game.on) this.titleMenu(); }
     if (!Game.on) return;
-    const a = !this.panel && !Me.inBed() && Me.target(false); this.put('#prompt', a ? (a.act ? '<kbd>E</kbd>' : '') + `<span>${esc(a.text)}</span>` : ''); $('#prompt').hidden = !a;
+    const a = !this.panel && !Me.inBed() && Me.target(false); this.put('#prompt', a ? (a.act ? Pad.key('x', 'E') : '') + `<span>${esc(a.text)}</span>` : ''); $('#prompt').hidden = !a;
     this.names();
   },
   hud() {
     const w = S.weather === 'sun' && (S.min >= 1140 || S.min < 360) ? 'moon' : S.weather;
-    this.put('#clock', `<div class="date"><span>${SEASONS[seasonOf()]} ${dayOfSeason()}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag <kbd>I</kbd></button><button data-do="book" data-tab="journal">Journal <kbd>J</kbd></button><button data-do="book" data-tab="settings">Menu <kbd>Esc</kbd></button></div>`);
+    this.put('#clock', `<div class="date"><span>${SEASONS[seasonOf()]} ${dayOfSeason()}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag ${Pad.key('back', 'I')}</button><button data-do="book" data-tab="journal">Journal ${Pad.active ? '' : '<kbd>J</kbd>'}</button><button data-do="book" data-tab="settings">Menu ${Pad.key('start', 'Esc')}</button></div>`);
     this.put('#energy', `<div class="tube"><i style="height:${P.energy}%" class="${P.energy < 20 ? 'low' : ''}"></i></div><span>${P.energy}</span>`); $('#energy').title = 'Energy';
-    const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${canSize()}</em>` : ITEMS[s.id].eat ? ' <em><kbd>F</kbd> eat</em>' : ''}` : '');
+    const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${canSize()}</em>` : ITEMS[s.id].eat ? ` <em>${Pad.key('y', 'F')} eat</em>` : ''}` : '');
+    $('#hotbar').dataset.lb = Pad.active ? Pad.name('lb') : ''; $('#hotbar').dataset.rb = Pad.active ? Pad.name('rb') : '';
     this.put('#hotbar', P.inv.slice(0, HOTBAR).map((q, i) => slotHTML(q, 'hot', i, i === P.sel ? 'on' : '').replace('</button>', `<u>${(i + 1) % 10}</u></button>`)).join(''));
     const g = currentGoal(), n = g && Math.min(g.now(S), g.max); this.put('#goal', g ? `<b>${esc(g.text)}</b>${g.max > 1 ? `<em>${n}/${g.max}</em>` : ''}<p>${esc(g.hint)}</p>` : ''); $('#goal').hidden = !g;
     const inn = Me.inBed(); $('#bedbar').hidden = !inn; if (inn) this.put('#bedbar', `<b>Tucked in</b><span>${Object.keys(S.beds).length} of ${Co.present().length} farmers are in bed. The night starts when everyone is.</span><button data-do="getup">Get up again</button>`);

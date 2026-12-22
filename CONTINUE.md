@@ -18,37 +18,36 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**The first playable version (plan section 26), co-op, phase 4 (livestock, building, equipment, tool upgrades) and phase 5 (advanced automation) are written, and they pass an automatic playthrough.** Phase 5 is pushed. Nobody has played it for a longer time by hand yet.
+**The first playable version (plan section 26), co-op, phases 4 and 5, the first half of phase 6 (the village, villagers, friendship, shops, requests, fishing) and controller support are written, and they pass an automatic playthrough.** Phase 6a and controllers are **not committed or pushed yet**. Nobody has played it for a longer time by hand yet.
+
+The goal the user set: a big game in the spirit of Stardew Valley, in size and depth, with its own world, characters, art and minigames (nothing copied). Before building, the design was checked against how such games usually do friendship, fishing, pacing and co-op.
 
 In the game:
 
-- One farm map: farmhouse, pond, stream, the hens' fenced yard, the cows' pasture with a barn, Elara's stall, and a broken bridge to a south field
-- Hoe, watering can, axe and pickaxe, each upgradable to copper and then steel
+- The farm, and east along the road Hollow Village: a cobbled square with a fountain and the request board, six houses and shops, lamps, a dock on the river
+- Hoe, watering can, axe and pickaxe (upgraded by Rowan at the forge), and a fishing rod
 - Eight crops over four seasons, four quality levels, farming level, rain and snow, day and night, energy
-- Shipping bin, seed stall, hens and coop, cows and barn, chest, three sprinklers and an irrigation tower, preserves jar, cheese press
-- Automation: machines beside chests feed themselves, conveyor belts, an auto harvester and an auto planter, three power sources, engineering levels. The coop and the barn can get an auto feeder and an auto collector
-- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and a "first steps" goal guide with 19 goals
-- Saving every night and on demand, plus saving a farm to a file and loading it on another computer
-- Co-op for 2 to 4 players, with a farm code, an invite link, or a Game Holder room
-- A wardrobe (O): 10 hats, 4 hairstyles, 6 extras and colours. Some cost coins once
+- Shipping bin, Elara's seed stall, hens and coop, cows and barn, chests, sprinklers, preserves jar, cheese press, belts, robots, power
+- Six villagers with daily routines, friendship (5 hearts), gifts, birthdays and a present at 4 hearts; shops; a request board; eleven fish
+- Bag, crafting, journal (now with the villagers and fishing), machines, wardrobe, friends and settings pages, and 23 goals
+- Saving every night and on demand, a farm file, co-op for 2 to 4 players, keyboard and mouse or a controller
 
 ### Last worked on
 
-- **Phase 5, advanced automation (2026-12-22), pushed.** Data in `src/data/machines.js`, rules in `src/systems/machines.js`.
-  - **Engineering** (`S.eng`, shared by the farm). Building a machine gives 3 experience (a chest or belts 1), each product a machine makes 2, each crop picked or seed sown by a robot 1, a machine upgrade 4. Level = square root of (experience / 10), up to 10. Each level makes machines 3% faster; at 8 every power source runs one more machine. Recipes wait for a level: belts 1, quality sprinkler 2, windmill 3, harvester 4, advanced sprinkler and planter 5, waterwheel and solar 6, tower 7. The level and what comes next are in the journal. Old saves get experience for the machines they already have.
-  - **Conveyor belts** (5 per craft). A belt points the way you face when you put it down; E turns it. Every ten minutes each belt moves its item one tile (a full line moves together). It gives to a chest, a machine that takes the item, a planter (seeds), or the shipping bin; when empty, it takes from what is behind it: a chest, a finished machine, or a harvester's store. Items slide smoothly between tiles. You can walk over belts.
-  - **Connected storage:** chests that touch work as one store for machines and robots.
-  - **Sprinklers:** quality (8 tiles), advanced (5 by 5), irrigation tower (7 by 7, needs power at dawn).
-  - **Power:** windmill (3 machines within 4 tiles), waterwheel (6, must stand beside water), solar panel (2 within 3, only clear days 6 AM to 6 PM). The nearest power source with room runs a machine. Without power a robot shows a lightning sign.
-  - **Auto harvester:** picks one ripe crop every ten minutes, 5 by 5 around it, into chests beside it or its own store of 6. Upgrade: 7 by 7.
-  - **Auto planter:** sows one seed every ten minutes into empty soil 5 by 5 around it, from its store, the chests beside it, or a belt. You choose "any seeds in season" or one kind. Upgrade: it tills grass first.
-  - **Upgrades** for the jar and press too (40% faster). A machine page shows its state, store, power and upgrade. The Machines page lists the robots, power sources and belts. Aiming at a machine, or holding one, marks the tiles it reaches (teal water, gold work, lilac power).
-  - New goals: move something on a belt, let a harvester pick, let a planter sow. `NET_V` is now 4.
-- **Phase 4 and smoother animation**, pushed earlier the same day: barn and cows, coop and barn pages, auto feeder and collector, tool upgrades, cheese press, a camera and animation overhaul.
+- **Phase 6a: Hollow Village and fishing (2026-12-23), not committed.**
+  - **Map.** The map is now 104 tiles wide; the farm is x < 53 (`FARM_W`) and only the farm can be worked. The village is in `PLACE` in `src/world/map.js`; the square is a new ground type, `PAVE`. Saves from before (version 1, 56 tiles wide) have their tile keys moved in `readSave` (`OLD_MW`). `SAVE_V` is 2, `NET_V` 5.
+  - **Villagers** (`src/data/village.js`, rules in `src/systems/village.js`): Hazel (elder, by the board), Rowan (blacksmith, tool upgrades), Mira (florist, next season's seeds), Theo (fisherman, rods; fishes at the dock in the morning), Finn (carpenter, wood and stone), Clara (doctor, energy tonic). Where they are is worked out from the clock alone, along the streets (`villagerAt`), so co-op needs no syncing. In rain they skip the evening in the square.
+  - **Friendship** is per farmer (`f.friends`): talking once a day +15, a gift a day and two a week (loved +80, liked +45, other +20, disliked −30, ×3 on a birthday), a finished request +60. At 4 hearts each gives a present once.
+  - **Request board:** up to three requests, a new one most mornings, each for 3 days (`S.requests`). Anyone on the farm can finish one.
+  - **Fishing** (`src/fishing.js`, data `FISH`): face water with the rod, wait for the "!", then stop the marker in the bright part of the line three times; two misses and it gets away. Fish depend on pond or river, season, weather and time. Fishing level (per farmer) widens the bright part. The minigame runs on the player's own screen; the leader checks the catch is possible.
+  - **Tool upgrades moved** from the crafting page to Rowan at the forge (8 AM to 6 PM). The crafting page says so.
+  - New goals: visit the village, catch a fish, finish a request, 3 hearts with someone.
+- **Controller support (2026-12-23), not committed.** `src/core/pad.js`. Touching a controller switches to controller mode (`body.pad`): button pictures instead of keys (Xbox letters; PlayStation shapes and Switch names are picked from the controller's name), a hint bar in every page, LB and RB beside the hotbar, a highlight that moves to the nearest button in the direction pushed. A key or a mouse move switches back.
+- **Phase 5, advanced automation**, pushed the day before.
 
-**Tested:** the whole solo playthrough, now also with phase 5: recipes waiting for engineering, crafting five belts, laying a belt facing right and turning it with E, a chest → belt → jar → belt → chest line, two touching chests feeding a jar, a harvester saying "No power", then picking once a windmill stands near, the planter page (filling it from the bag, choosing turnips, the upgrade), the upgraded planter tilling and sowing, the waterwheel only beside water, the tower watering only with power, engineering for an old save, a farm file and a reload reading back the same. By hand in the browser: a line to the shipping bin, a solar panel powering a planter. In co-op: a visitor lays a belt the way they face, the belt moves a turnip between chests on both screens, a visitor fills a planter from their own bag, and it sows for both.
+**Tested:** the whole solo playthrough, now also: villagers' hours and that they walk only where people can walk, talking (once a day counts), a loved gift and the one-a-day rule, Finn's wood, Theo's rod (only one), casting from the dock, a bite, reeling in a fish, which fish can bite when, the request board, Hazel's present at 4 hearts, new requests, the journal's villager list, an old save moving onto the wider map, and a pretend controller (switching modes, the stick walking, Start, LB, the highlight, B, and a key switching back). In co-op: a visitor upgrades their own hoe at the forge, a visitor's gift counts only for their friendship, and both screens put Hazel in the same place. By hand in the browser: the village by day and in the evening, the panels, fishing.
 
-All new machines were looked at once on the map. **Not tested:** whether the dawn spray of the bigger sprinklers looks right, the harvester upgrade, belts carrying into a cheese press, a harvester feeding a belt behind it, how it runs with very many belts, sound, three or four players, other browsers than Chrome, slow computers, long play. Prices, engineering pace and power numbers are first guesses.
+**Not tested:** a real controller (only a pretend one in the test; the button layout of real pads may differ), the stick in menus on a real pad, villagers walking into each other, a full week of villager days, sound (cast, bite), three or four players, small windows, long play. Gift tastes, prices, fish odds and friendship pace are first guesses.
 
 ### Known problems
 
@@ -56,8 +55,9 @@ All new machines were looked at once on the map. **Not tested:** whether the daw
 
 ## Next step
 
-1. Play it by hand for a few seasons, and judge pace, prices, engineering speed, sound and how smooth it feels.
-2. Continue with the roadmap in plan section 25: phase 6, the village and the mine.
+1. Commit and push phase 6a and controller support (ask first).
+2. Phase 6b: the forest (forage), the mine (floors, ore, gems), combat (a sword, slimes, bats), ore for Rowan's upgrades, and a third tool tier.
+3. Then phase 7 (full content: more crops, cooking, festivals, house upgrades) and phase 8 (polish). Play by hand along the way.
 
 Run both tests after every change: `node tools/test.mjs` and `node tools/coop-test.mjs`.
 
@@ -78,7 +78,8 @@ Left out on purpose for now: a house interior, fertilizer, music, the village (a
 ## Open questions for you
 
 - Should Elara sell the clothes instead of the wardrobe page? Now anyone can buy them from the menu at any time.
-- Tool upgrades are instant and need only coins, stone and wood. Once there is a village and a mine (phase 6), should a smith do them, with ore, over a day or two?
 
 - On the planter page, the chosen seed shows as a greyed button and the others as red ones. Clear enough, or should the choice be highlighted instead?
+- In co-op the coins are shared. Similar games found that some groups prefer separate money. Should there be a setting for it?
+- Tool upgrades now need Rowan, coins, stone and wood. Once the mine is in, should they need ore and take a day or two?
 - Is a day of 14 real minutes about right?

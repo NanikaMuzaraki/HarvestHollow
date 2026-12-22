@@ -201,4 +201,5 @@ function buildArt() {
   Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], press: Art.press[0], belt: Art.belt[0], sprinkler2: Art.sprinkler2, sprinkler3: Art.sprinkler3, tower: Art.tower, harvester: Art.harvester[2], planter: Art.planter[2], windmill: Art.windmill, waterwheel: Art.wheel, solar: Art.solar, hen: Art.hen[0][0], cow: Art.cow[0][0], coop: Art.coop[0][0], barn: Art.barn[0][0], elara: Art.elara });
   for (const id in ICON) Art.icon[id] = paint(16, 16, ICON[id]);
   for (const id in Art.icon) Art.url[id] = Art.icon[id].toDataURL();
+  buildVillageArt();
 }

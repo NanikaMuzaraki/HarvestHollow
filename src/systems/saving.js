@@ -11,9 +11,14 @@ function readSave(text) {
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
   if (!isObj(d) || !(d.v >= 1 && d.v <= SAVE_V) || ![d.farmers, d.soil, d.objs, d.coop].every(isObj) || !Array.isArray(d.bin) || !Array.isArray(d.coop.hens) || !(d.day >= 1)) return null;
   if (![d.coins, d.min, d.day].every(Number.isFinite) || !Object.keys(d.farmers).length) return null;
+  // Before the village, the map was narrower: tile keys counted OLD_MW tiles to a row
+  if (d.v < 2) { const wide = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [Math.floor(k / OLD_MW) * MW + k % OLD_MW, v])); d.soil = wide(d.soil); d.objs = wide(d.objs); }
   const oldS = S, oldP = P, oldId = myPid; const base = newGame(1); S = oldS; P = oldP; myPid = oldId;
   const out = {}; for (const k in base) out[k] = k in d ? d[k] : base[k];
-  out.stats = { ...base.stats, ...d.stats }; out.beds = {};
+  out.stats = { ...base.stats, ...d.stats }; out.beds = {}; out.v = SAVE_V;
+  out.met = Object.fromEntries(Object.keys(isObj(d.met) ? d.met : {}).filter(id => Object.hasOwn(VILLAGERS, id) && d.met[id]).map(id => [id, 1]));
+  out.requests = (Array.isArray(d.requests) ? d.requests : []).filter(q => isObj(q) && VILLAGERS[q.v] && Object.hasOwn(ITEMS, q.id) && q.n > 0 && q.n < 100 && q.pay > 0).slice(0, 3)
+    .map(q => ({ v: q.v, id: q.id, n: Math.floor(q.n), pay: Math.floor(Math.min(q.pay, 1e5)), until: Math.floor(+q.until) || 0 }));
   const flag = v => v ? 1 : 0, love = v => clamp(+v || 0, 0, 100);
   for (const b of ['coop', 'barn']) {                            // same keys in the same order as a new farm
     const h = isObj(d[b]) ? d[b] : {}, o = out[b] = { ...base[b] }; o.built = !!h.built; o.hay = clamp(Math.floor(+h.hay) || 0, 0, TROUGH); o.feeder = flag(h.feeder); o.collector = flag(h.collector);
@@ -30,6 +35,8 @@ function readSave(text) {
     for (const k of ['x', 'y', 'energy', 'water']) if (Number.isFinite(f[k])) g[k] = f[k];
     for (const t of TOOLS) g.tools[t] = clamp((f.tools && f.tools[t]) | 0, 0, TOOL_LEVELS.length - 1); g.water = clamp(Math.floor(g.water), 0, canSize(g));
     if (['up', 'down', 'left', 'right'].includes(f.dir)) g.dir = f.dir;
+    g.fish = Math.max(0, Math.floor(+f.fish) || 0);
+    for (const v of Object.keys(isObj(f.friends) ? f.friends : {})) { const r = f.friends[v]; if (!Object.hasOwn(VILLAGERS, v) || !isObj(r)) continue; const n = k => Math.max(0, Math.floor(+r[k]) || 0); g.friends[v] = { p: clamp(n('p'), 0, HEART * HEARTS), talk: n('talk'), gift: n('gift'), wk: n('wk'), gifts: clamp(n('gifts'), 0, 2), got: r.got ? 1 : 0, said: ['love', 'like', 'meh', 'hate', 'present'].includes(r.said) ? r.said : '' }; }
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;
   }
   for (const k in out.objs) {

@@ -8,17 +8,18 @@ const SOIL = [['#6a4334', '#87573e', '#9d6a49', '#b58158'], ['#3c2a31', '#51363a
 // The whole ground as one picture, drawn once per season. Tile edges are wobbled with noise, so nothing looks square
 function groundArt(season) {
   const W = MW * TILE, H = MH * TILE, c = mkCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, q = GROUND[season], rgb = l => l.map(hexRGB), snow = season === 3;
-  const grass = rgb(q.g), woods = rgb(q.w), bank = rgb(['#5c4038', '#7d5a45']);
+  const grass = rgb(q.g), woods = rgb(q.w), bank = rgb(['#5c4038', '#7d5a45']), stone = rgb(snow ? ['#8f8a9a', '#a9a5b3', '#c6c3cb', '#d8d5dc', '#eceaee'] : ['#6d6a7c', '#857f8c', '#a39c9e', '#b8b0ac', '#cdc4bc']);
   const road = rgb(snow ? ['#a99a94', '#bfb2ab', '#d2c8c1', '#e4ddd8'] : ['#b08a5c', '#c49d6b', '#d3af7b', '#e2c391']), wet = rgb(snow ? ['#5c93ad', '#6fa6bb', '#86b9c8'] : ['#2f7d97', '#3b90a4', '#4ba3ae']);
   const T = (x, y) => TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor(y / TILE), 0, MH - 1))];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const wx = x + (noise2(x / 6, y / 6, 1) - .5) * 8, wy = y + (noise2(x / 6, y / 6, 2) - .5) * 8, t = T(wx, wy), n = noise2(x / 44, y / 44, 3) * .55 + noise2(x / 9, y / 9, 4) * .45 + ((x + y) & 1 ? .04 : -.04); let k;
     if (t === WATER) k = T(wx, wy - 3) !== WATER ? bank[1] : T(wx, wy - 6) !== WATER ? bank[0] : wet[n > .62 ? 2 : n > .36 ? 1 : 0];
+    else if (t === PAVE) { const bx = Math.floor(x / 4), by = Math.floor(y / 3), ox = (x + (by & 1) * 2) % 4, oy = y % 3, h = hash2(Math.floor((x + (by & 1) * 2) / 4), by, 31); k = T(wx, wy - 1.6) !== PAVE ? stone[0] : ox === 0 || oy === 0 ? stone[1] : stone[h > .8 ? 4 : h > .45 ? 3 : 2]; }
     else if (t === ROAD) k = T(wx, wy - 1.6) !== ROAD ? road[0] : road[n > .66 ? 3 : n > .4 ? 2 : 1];
     else if (t === WOODS) k = woods[clamp(Math.floor(n * 5 - .6), 0, 3)];
     else {
       const under = T(wx, wy + 2), ty = Math.floor(y / TILE);
-      k = under === ROAD || under === WATER ? grass[0] : grass[clamp(Math.floor(n * 5 - .5), 0, 3)];
+      k = under === ROAD || under === PAVE || under === WATER ? grass[0] : grass[clamp(Math.floor(n * 5 - .5), 0, 3)];
       if (ty > 7 && inYard(Math.floor(x / TILE), ty) && noise2(x / 13, y / 13, 12) > .64) k = road[n > .5 ? 2 : 1];
     }
     const i = (y * W + x) * 4; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255;
@@ -65,7 +66,7 @@ const FX = {
 };
 
 const View = {
-  zoom: 3, css: 3, w: 0, h: 0, cx: 0, cy: 0, fx: 0, fy: 0, lx: 0, ly: 0, kick: 0, ground: null, season: -1, soil: [], seen: {},
+  zoom: 3, css: 3, w: 0, h: 0, folk: {}, cx: 0, cy: 0, fx: 0, fy: 0, lx: 0, ly: 0, kick: 0, ground: null, season: -1, soil: [], seen: {},
   init(canvas) {
     this.cv = canvas; this.g = canvas.getContext('2d'); this.dark = mkCanvas(1, 1); this.dg = this.dark.getContext('2d');
     for (let m = 0; m < 16; m++) this.soil[m] = [soilArt(m, 0), soilArt(m, 1)];
@@ -117,7 +118,7 @@ const View = {
       if (q) g.drawImage(this.soil[(soilAt(x, y - 1) ? 1 : 0) | (soilAt(x + 1, y) ? 2 : 0) | (soilAt(x, y + 1) ? 4 : 0) | (soilAt(x - 1, y) ? 8 : 0)][q.wet ? 1 : 0], x * 16, y * 16);
       const b = S.objs[at(x, y)]; if (b && b.t === 'belt') { g.save(); g.translate(x * 16 + 8, y * 16 + 8); g.rotate((b.d - 1) * Math.PI / 2); g.drawImage(Art.belt[Math.floor(time * 8) % 4], -8, -8); g.restore(); }
     }
-    g.drawImage(Art.bridge[S.bridge ? 1 : 0], PLACE.bridge.x * 16 - 2, PLACE.bridge.y * 16 - 4);
+    g.drawImage(Art.bridge[S.bridge ? 1 : 0], PLACE.bridge.x * 16 - 2, PLACE.bridge.y * 16 - 4); g.drawImage(Art.dock, PLACE.dock.x * 16 - 1, PLACE.dock.y * 16 - 4);
     if (Game.on) this.marks(g);
     for (const k in S.soil) {                                     // a crop that was just planted or has grown springs up
       const c = S.soil[k].crop, v = c ? c.id + (c.dead ? 5 : cropStage(c)) : '', was = this.seen[k];
@@ -170,7 +171,17 @@ const View = {
     img(S.barn.built ? Art.barn[s][lit] : Art.barnRuin, B.x * 16 - 2, B.y * 16 - 33, B.y * 16 + 46);
     img(Art.house[s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
     img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elaras[time % 5.1 < .14 ? 2 : time % 2 < 1 ? 0 : 1], K.x * 16 + 14, K.y * 16 - 22, K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
-    for (const q of [PLACE.bridgeSign, PLACE.roadSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
+    for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
+    // ---- Hollow Village ----
+    for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; img(Art.vhouse[h][s][lit], r.x * 16 - 2, r.y * 16 - 30, (r.y + r.h) * 16); }
+    const F = PLACE.fountain, Bd = PLACE.board; img(Art.fountain[Math.floor(time * 6) % 3], F.x * 16 - 2, F.y * 16 - 8, F.y * 16 + 30); img(Art.board, Bd.x * 16 - 1, Bd.y * 16 - 18, Bd.y * 16 + 14);
+    if (S.requests.length) put(Bd.y * 16 + 15, () => { g.fillStyle = '#cc4a3a'; g.fillRect(Bd.x * 16 + 26, Bd.y * 16 - 22 + Math.round(Math.sin(time * 3)), 3, 3); });
+    for (const q of PLACE.lamps) img(Art.lamp[lit], q.x * 16 + 3, q.y * 16 - 17, q.y * 16 + 14);
+    for (const id in VILLAGERS) {
+      const p = villagerAt(id); if (p.inside || p.x < cx - 20 || p.x > cx + W + 20 || p.y < cy - 10 || p.y > cy + H + 40) continue;
+      const who = this.folk[id] || (this.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 });
+      put(p.y, () => this.person(who, p.dir, time * 5.5, !!p.walk, p.x, p.y, '', 0, time, id.length * 1.3));
+    }
     if (cowsOut()) S.barn.cows.forEach((c, i) => {                // walk, or graze and chew, now and then swish the tail
       const p = cowPos(i), b = time * .7 + i * 2.3, f = p.walk ? 1 + Math.floor(time * 6) % 2 : b % 6 < 4.2 ? 3 + Math.floor(time * 2.5 + i) % 2 : b % 6 < 4.6 ? 5 : 0;
       put(p.y, () => {
@@ -194,6 +205,7 @@ const View = {
       else put(p.y + 6, () => { g.fillStyle = p.c; g.fillRect(this.snap(p.x), this.snap(p.y - p.z), p.s, p.s); });
     L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1]();
     this.warm = true; this.sky(g, time, s, night);
+    if (Game.on && Fish.on) { g.setTransform(z, 0, 0, z, -cx * z, -cy * z); Fish.draw(g, time); g.setTransform(1, 0, 0, 1, 0, 0); }
   },
   // Small sign over a machine: how far along it is, what is ready, or that it is switched off
   bubble(g, o, st, x, y) {
@@ -238,6 +250,8 @@ const View = {
       d.globalCompositeOperation = 'lighter';
       const glow = (x, y, r, a) => { x -= this.cx; y -= this.cy; if (x < -r || y < -r || x > W + r || y > H + r) return; const q = d.createRadialGradient(x, y, 2, x, y, r); q.addColorStop(0, `rgba(255,190,110,${a})`); q.addColorStop(1, 'rgba(255,150,80,0)'); d.fillStyle = q; d.fillRect(x - r, y - r, r * 2, r * 2); };
       const h = PLACE.house, c = PLACE.coop; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
+      for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; glow(r.x * 16 + 16, (r.y + r.h) * 16 - 16, 30, .6); glow((r.x + r.w) * 16 - 18, (r.y + r.h) * 16 - 16, 30, .6); }
+      for (const q of PLACE.lamps) glow(q.x * 16 + 8, q.y * 16 - 10, 46, .75);
       if (Game.on) { if (!Me.inBed()) glow(P.x, P.y - 10, 58, .55); for (const q of Co.mates.values()) if (!(q.pid in S.beds)) glow(q.x, q.y - 10, 58, .55); }
       for (const o in S.objs) if (S.objs[o].in) glow(o % MW * 16 + 8, Math.floor(o / MW) * 16 + 6, 26, .6);
     }
