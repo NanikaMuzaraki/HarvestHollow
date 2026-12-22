@@ -12,7 +12,7 @@ const RAMP = {
   teal: ['#173f4c', '#22606a', '#338789', '#5cb3a4', '#9adbbf'], purple: ['#432752', '#6b3c79', '#985a9f', '#c588bd', '#ecc0dc'],
   green: ['#22502f', '#3a7a37', '#63a43f', '#98cb52', '#cfe97f'], orange: ['#7c3323', '#b85425', '#e27e2c', '#f7a83f', '#ffd36d'],
   white: ['#8d8fa8', '#b8bccb', '#dcdfe2', '#f5f4ec', '#ffffff'], glass: ['#2d5a72', '#4c8ba0', '#84c0c6', '#c0e6da', '#f0fff2'],
-  iron: ['#33384c', '#535c74', '#7f8ba0', '#b1bcc6', '#e3eaec'], copper: ['#5a2a1e', '#8f4a2a', '#c46e3a', '#e89a5a', '#ffc890'], steel: ['#2b3550', '#4c6a8f', '#86a8c8', '#c6def0', '#f4fbff'], brownegg: ['#8f5b46', '#bd8462', '#dfae86', '#f3d2ae', '#fff0d8']
+  iron: ['#33384c', '#535c74', '#7f8ba0', '#b1bcc6', '#e3eaec'], copper: ['#5a2a1e', '#8f4a2a', '#c46e3a', '#e89a5a', '#ffc890'], steel: ['#2b3550', '#4c6a8f', '#86a8c8', '#c6def0', '#f4fbff'], gold: ['#6b4318', '#a8701f', '#dfa635', '#f7d36a', '#fff4c0'], brownegg: ['#8f5b46', '#bd8462', '#dfae86', '#f3d2ae', '#fff0d8']
 };
 class Paint {
   constructor(w, h) { this.w = w; this.h = h; this.d = new Array(w * h).fill(null); }

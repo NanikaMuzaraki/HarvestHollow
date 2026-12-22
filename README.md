@@ -27,10 +27,13 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Fit the coop and the barn with an auto feeder and an auto collector, which work with a chest outside the gate
 - Learn engineering by building machines and letting them work. It unlocks conveyor belts, better sprinklers, an irrigation tower, an auto harvester and an auto planter, and windmills, waterwheels and solar panels to power them. Chests that touch work as one store
 - Set up sprinklers, chests, preserves jars and cheese presses. A machine beside a chest works by itself
-- Upgrade the hoe, can, axe and pickaxe to copper and then steel at the forge: wider tilling and watering, and fewer swings
+- Upgrade the hoe, can, axe and pickaxe at Rowan's forge, from copper to steel to gold, with bars melted from ore: wider tilling and watering, fewer swings, and gold tools tire you half as much
 - Repair the bridge to the south field
 - Walk east to Hollow Village: six villagers with their own days, homes and birthdays. Talk to them and give gifts to make friends, buy from their shops, finish requests from the board by the fountain
-- Have Rowan the blacksmith upgrade your tools at the forge
+- Cross the bridge to the south field and follow the path into the forest, where wild things grow each day, different every season
+- Go down the old mine at the end of the forest: forty floors in three kinds of cave, copper, iron and gold ore, gems, a chest on every tenth floor, and a lift to every fifth floor you have reached
+- Fight slimes, bats, rock crabs and ember wisps with a sword or a hammer. Eat to heal. If you are knocked out, you wake by the entrance
+- Craft a furnace to melt ore into bars
 - Buy a rod from Theo and fish the pond and the river: eleven kinds, by season, weather and time of day
 - Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 
@@ -40,11 +43,11 @@ The farm is saved in the browser every night. Under Settings you can save it to 
 
 | Folder | What is in it |
 | --- | --- |
-| `src/data` | Crops, items, machines, goals, clothes |
+| `src/data` | Crops, items, machines, goals, clothes, villagers and fish, the mine and forage |
 | `src/systems` | The rules. They never touch the page |
-| `src/world` | The farm layout |
+| `src/world` | The map: farm, village, forest |
 | `src/art`, `src/render.js` | Drawing |
-| `src/player.js`, `src/core` | Your farmer, input, sound |
+| `src/player.js`, `src/fishing.js`, `src/mine.js`, `src/core` | Your farmer, fishing, the mine on your screen, input, controllers, sound |
 | `src/ui`, `styles` | Display, menus and their looks |
 | `src/net` | Commands and co-op |
 | `tools` | Tests |

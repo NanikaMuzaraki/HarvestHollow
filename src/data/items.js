@@ -35,25 +35,29 @@ for (const [id, f] of Object.entries(FISH)) ITEMS[id] = { name: f.name, kind: 'f
 const itemPrice = s => Math.floor(ITEMS[s.id].sell * QUALITY[s.q || 0].mult);
 const itemName = s => (s.q ? QUALITY[s.q].name + ' ' : '') + (TOOLS.includes(s.id) && P && toolLevel(s.id) ? TOOL_LEVELS[toolLevel(s.id)].name + ' ' : '') + ITEMS[s.id].name;
 
-// Tool upgrades. Every farmer has their own tools, so the level is kept per farmer (f.tools). Level 1 is copper, level 2 steel
+// Tool upgrades, done by Rowan at the forge. Every farmer has their own tools, so the level is kept per farmer (f.tools). Level 1 is copper, 2 steel, 3 gold.
+// The bars come from ore from the mine, melted in a furnace
 const TOOLS = ['hoe', 'can', 'axe', 'pickaxe'];
 const TOOL_LEVELS = [
   { name: '', cost: null },
-  { name: 'Copper', cost: { coins: 600, stone: 25 } },
-  { name: 'Steel', cost: { coins: 2500, stone: 60, wood: 30 } }
+  { name: 'Copper', cost: { coins: 600, copper_bar: 5 } },
+  { name: 'Steel', cost: { coins: 2500, iron_bar: 5 } },
+  { name: 'Gold', cost: { coins: 8000, gold_bar: 5 } }
 ];
 const TOOL_GAIN = {
-  hoe: ['Tills one tile.', 'Tills three tiles in a row.', 'Tills a block of three by three.'],
-  can: ['Holds 20 water, waters one tile.', 'Holds 40 water, waters three tiles in a row.', 'Holds 70 water, waters three by three.'],
-  axe: ['Fells a tree in three swings.', 'Fells a tree in two swings.', 'Fells a tree in one swing.'],
-  pickaxe: ['Breaks a rock in two swings.', 'Breaks a rock in one swing.', 'Breaks a rock in one swing and clears three tiles of soil.']
+  hoe: ['Tills one tile.', 'Tills three tiles in a row.', 'Tills a block of three by three.', 'Tills three by five, and tires you half as much.'],
+  can: ['Holds 20 water, waters one tile.', 'Holds 40 water, waters three tiles in a row.', 'Holds 70 water, waters three by three.', 'Holds 100 water, waters three by five, and tires you half as much.'],
+  axe: ['Fells a tree in three swings.', 'Fells a tree in two swings.', 'Fells a tree in one swing.', 'Fells a tree in one swing, and tires you half as much.'],
+  pickaxe: ['Breaks a rock in two swings.', 'Breaks a rock in one swing.', 'Breaks a rock in one swing and clears three tiles of soil.', 'Breaks mine rock fastest, clears three by three tiles of soil, and tires you half as much.']
 };
 const toolLevel = (id, f = P) => (f && f.tools && f.tools[id]) || 0;
 const toolArt = (id, f) => toolLevel(id, f) ? id + toolLevel(id, f) : id;
-const canSize = (f = P) => [20, 40, 70][toolLevel('can', f)];
+const canSize = (f = P) => [20, 40, 70, 100][toolLevel('can', f)];
+const toolEnergy = (id, f = P) => toolLevel(id, f) >= 3 ? Math.ceil(ITEMS[id].energy / 2) : ITEMS[id].energy;
 // The tiles one swing works on: the aimed one, then further on in the direction the farmer faces
 function toolArea(id, x, y, dir, f = P) {
-  const l = id === 'hoe' || id === 'can' ? toolLevel(id, f) : id === 'pickaxe' && toolLevel(id, f) === 2 ? 1 : 0, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir] || [0, 1], out = [];
-  for (let a = 0; a < (l ? 3 : 1); a++) for (let b = l === 2 ? -1 : 0; b <= (l === 2 ? 1 : 0); b++) out.push({ x: x + d[0] * a + d[1] * b, y: y + d[1] * a + d[0] * b });
+  const t = toolLevel(id, f), l = id === 'hoe' || id === 'can' ? t : id === 'pickaxe' ? [0, 0, 1, 2][t] : 0, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir] || [0, 1], out = [];
+  const long = [1, 3, 3, 5][l], wide = l >= 2;          // the pickaxe: steel clears three in a row, gold three by three
+  for (let a = 0; a < (id === 'pickaxe' && l === 2 ? 3 : long); a++) for (let b = wide ? -1 : 0; b <= (wide ? 1 : 0); b++) out.push({ x: x + d[0] * a + d[1] * b, y: y + d[1] * a + d[0] * b });
   return out.filter(t => inMap(t.x, t.y));
 }

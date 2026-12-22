@@ -77,7 +77,8 @@ const UI = {
   },
   hud() {
     const w = S.weather === 'sun' && (S.min >= 1140 || S.min < 360) ? 'moon' : S.weather;
-    this.put('#clock', `<div class="date"><span>${SEASONS[seasonOf()]} ${dayOfSeason()}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag ${Pad.key('back', 'I')}</button><button data-do="book" data-tab="journal">Journal ${Pad.active ? '' : '<kbd>J</kbd>'}</button><button data-do="book" data-tab="settings">Menu ${Pad.key('start', 'Esc')}</button></div>`);
+    this.put('#clock', `<div class="date"><span>${Mine.floor ? `Mine, floor ${Mine.floor}` : `${SEASONS[seasonOf()]} ${dayOfSeason()}`}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag ${Pad.key('back', 'I')}</button><button data-do="book" data-tab="journal">Journal ${Pad.active ? '' : '<kbd>J</kbd>'}</button><button data-do="book" data-tab="settings">Menu ${Pad.key('start', 'Esc')}</button></div>`);
+    const hp = Math.round(Mine.hp); $('#health').hidden = !Mine.floor && hp >= MAX_HP; this.put('#health', `<div class="tube"><i style="height:${hp}%" class="${hp < 30 ? 'low' : ''}"></i></div><span>${hp}</span>`); $('#health').title = 'Health';
     this.put('#energy', `<div class="tube"><i style="height:${P.energy}%" class="${P.energy < 20 ? 'low' : ''}"></i></div><span>${P.energy}</span>`); $('#energy').title = 'Energy';
     const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${canSize()}</em>` : ITEMS[s.id].eat ? ` <em>${Pad.key('y', 'F')} eat</em>` : ''}` : '');
     $('#hotbar').dataset.lb = Pad.active ? Pad.name('lb') : ''; $('#hotbar').dataset.rb = Pad.active ? Pad.name('rb') : '';
@@ -90,7 +91,7 @@ const UI = {
     for (const [id, el] of this.labels) if (!Co.mates.has(id)) { el.remove(); this.labels.delete(id); }
     for (const m of Co.mates.values()) {
       const f = S.farmers[m.pid]; let el = this.labels.get(m.id); if (!el) { el = document.createElement('div'); el.className = 'name'; $('#names').append(el); this.labels.set(m.id, el); }
-      const [x, y] = View.screen(m.x, m.y - 31), show = f && m.seen && !(m.pid in S.beds) && x > 0 && y > 0 && x < innerWidth && y < innerHeight; el.hidden = !show; if (show) { if (el.textContent !== f.name) el.textContent = f.name; el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; }
+      const [x, y] = View.screen(m.x, m.y - 31), show = f && m.seen && (m.z || 0) === Mine.floor && !(m.pid in S.beds) && x > 0 && y > 0 && x < innerWidth && y < innerHeight; el.hidden = !show; if (show) { if (el.textContent !== f.name) el.textContent = f.name; el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; }
     }
   },
   titleMenu() {

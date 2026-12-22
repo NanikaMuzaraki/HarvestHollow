@@ -32,7 +32,7 @@ function endDay(here, r = Math.random) {
   });
   S.beds = {}; S.day++; S.min = DAY_START; minuteCarry = 0; S.stats.nights++;
   S.weather = S.next; S.next = rollWeather(S.day + 1, r);
-  rep.withered = growCrops(r); rep.hungry = henNight(r); rep.hungryCows = cowNight(r); regrow(r); newRequests(r);
+  rep.withered = growCrops(r); rep.hungry = henNight(r); rep.hungryCows = cowNight(r); regrow(r); newRequests(r); S.dug = {}; spawnForage(r);
   rep.newSeason = seasonOf() !== rep.oldSeason; checkGoals();
   return rep;
 }

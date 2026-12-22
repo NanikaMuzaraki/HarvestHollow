@@ -1,5 +1,5 @@
 // A container is an array of slots; a slot is null or { id, n, q }.
-const maxStack = id => ITEMS[id].kind === 'tool' ? 1 : 99;
+const maxStack = id => ITEMS[id].kind === 'tool' || ITEMS[id].kind === 'weapon' ? 1 : 99;
 // Adds as many as fit and returns how many were left over
 function addTo(box, id, n = 1, q = 0) {
   for (const s of box) if (n && s && s.id === id && (s.q || 0) === q && s.n < maxStack(id)) { const k = Math.min(n, maxStack(id) - s.n); s.n += k; n -= k; }
@@ -45,8 +45,8 @@ function dress(part, id) {
   if (!ownsWear(P, part, id)) { if (S.coins < it.price) { Hook.toast('Not enough coins'); return false; } S.coins -= it.price; P.owned.push(part + '.' + id); Hook.sfx('coin'); }
   P.wear[part] = id; P.dressed = 1; return true;
 }
-function eat(i) {
+function eat(i, any) {                                       // any: also when not hungry (it heals you in the mine)
   const s = P.inv[i], e = s && ITEMS[s.id].eat; if (!e) return false;
-  if (P.energy >= MAX_ENERGY) { Hook.toast('You are not hungry'); return false; }
+  if (P.energy >= MAX_ENERGY && !any) { Hook.toast('You are not hungry'); return false; }
   P.energy = Math.min(MAX_ENERGY, P.energy + Math.round(e * (1 + (s.q || 0) * .25))); takeSlot(P.inv, i); Hook.sfx('eat'); return true;
 }

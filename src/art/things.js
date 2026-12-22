@@ -145,7 +145,7 @@ const solarArt = () => paint(20, 18, p => { const K = ['#1c2a4a', '#2c4470', '#4
 // ---- 16 x 16 icons ----
 const ICON = (() => {
   const { wood: W, iron: I, teal: K, straw: Y, red: R, green: G, white: N, cream: C, purple: V, orange: O, rock } = RAMP;
-  // Tools come in three metals: plain iron, copper and steel. The can is the same shape in teal, copper or steel
+  // Tools come in four metals: plain iron, copper, steel and gold. The can is the same shape in teal, copper or steel
   const TOOL = {
     hoe: (p, I) => p.line(3, 13, 11, 4, W[1], 2).line(3, 12, 11, 3, W[3]).rect(8, 2, 6, 2, I[3]).rect(12, 3, 2, 4, I[2]),
     can: (p, K) => p.box(4, 6, 7, 7, K).rect(5, 4, 5, 1, K[3]).rect(10, 5, 1, 2, K[1]).line(11, 10, 14, 6, K[2]).rect(13, 5, 2, 2, K[4]).rect(2, 7, 1, 4, K[1]).rect(2, 6, 2, 1, K[1]).rect(2, 11, 2, 1, K[1]),
@@ -176,7 +176,7 @@ const ICON = (() => {
     cranberry: p => p.blob(5, 10, 3, 3, R).blob(11, 10, 3, 3, R).blob(8, 6, 3, 3, R).frond(8, 4, 12, 2, G),
     winterroot: p => p.blob(8, 8, 4.4, 4, N).blob(8, 11, 2, 3, N).frond(8, 5, 5, 2, K).frond(8, 5, 11, 2, K)
   };
-  for (const id in TOOL) [id === 'can' ? K : I, RAMP.copper, RAMP.steel].forEach((r, l) => { o[l ? id + l : id] = p => { TOOL[id](p, r); if (l === 2) p.px(id === 'can' ? 7 : 12, id === 'can' ? 9 : 2, Y[4]); }; });
+  for (const id in TOOL) [id === 'can' ? K : I, RAMP.copper, RAMP.steel, RAMP.gold].forEach((r, l) => { o[l ? id + l : id] = p => { TOOL[id](p, r); if (l >= 2) p.px(id === 'can' ? 7 : 12, id === 'can' ? 9 : 2, Y[4]); }; });
   const tint = { turnip: V, potato: W, cauliflower: K, tomato: R, corn: Y, pumpkin: O, cranberry: R, winterroot: RAMP.glass };
   for (const id in CROPS) {
     const r = tint[id];
@@ -201,5 +201,5 @@ function buildArt() {
   Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], press: Art.press[0], belt: Art.belt[0], sprinkler2: Art.sprinkler2, sprinkler3: Art.sprinkler3, tower: Art.tower, harvester: Art.harvester[2], planter: Art.planter[2], windmill: Art.windmill, waterwheel: Art.wheel, solar: Art.solar, hen: Art.hen[0][0], cow: Art.cow[0][0], coop: Art.coop[0][0], barn: Art.barn[0][0], elara: Art.elara });
   for (const id in ICON) Art.icon[id] = paint(16, 16, ICON[id]);
   for (const id in Art.icon) Art.url[id] = Art.icon[id].toDataURL();
-  buildVillageArt();
+  buildVillageArt(); buildMineArt();
 }

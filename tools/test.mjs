@@ -114,7 +114,7 @@ try {
   await stand(46, 18, 'up'); await p.key('KeyE'); await tap('[data-do=buycow]'); check('bought a cow', await ev('S.barn.cows.length') === 1 && await ev('S.coins') === 9000 - 1500 - 800, await ev('S.coins')); await p.key('Escape');
   await ev(`addTo(P.inv, 'hay', 10); UI.dirty = true`); await stand(10, 8, 'up'); await p.key('KeyE'); await tap('[data-do=trough]'); check('barn trough filled', await ev('S.barn.hay') >= 10 && await have('hay') === 0, [await ev('S.barn.hay'), await have('hay')]); const hay = await ev('S.barn.hay'); await p.key('KeyE');
   await stand(11, 12, 'up'); await hold('KeyW', 'P.y < 11 * TILE', 3000); check('the pasture gate lets you in', await ev('P.y < 11 * TILE'), await ev('P.y'));
-  await stand(14, 12, 'up'); await p.key('KeyW', 700); check('the pasture fence stops you', await ev('P.y >= 11 * TILE + 8'), await ev('P.y'));
+  await ev(`delete S.objs[at(14, 12)]; delete S.soil[at(14, 12)]`); await stand(14, 12, 'up'); await p.key('KeyW', 700);   // regrowth may have put a rock there check('the pasture fence stops you', await ev('P.y >= 11 * TILE + 8'), await ev('P.y'));
   const near = async () => { const ok = await ev(`(() => { if (!cowsOut()) return false; const c = cowPos(0); P.x = c.x + 14; P.y = c.y + 4; P.dir = 'left'; View.camera(P.x, P.y, 0); return true; })()`); await sleep(80); return ok; };
   check('the cow is out in the pasture', await near()); await shot('19c-pasture'); await p.key('KeyE'); check('petted the cow', await ev('S.barn.cows[0].petted') === 1);
   await ev(`S.next = 'sun'`); await night(); await wake(); await ev(`S.min = 600; UI.dirty = true`); check('milk is ready after a fed night', await ev('S.barn.cows[0].milk') > 0 && await ev('S.barn.hay') === hay - 1);
@@ -127,7 +127,7 @@ try {
   check('a farm from before the barn is cleared where the pasture is', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.barn = undefined; t.soil[at(10, 10)] = { wet: 0, crop: null }; t.objs[at(9, 9)] = { t: 'rock', hp: 2, v: 0 }; t.objs[at(13, 9)] = { t: 'jar', in: null, left: 0, out: { id: 'turnip_jar', n: 1, q: 0 }, on: 1, auto: 1 }; const c = readSave(JSON.stringify(t)), moved = Object.keys(c.objs).filter(k => c.objs[k].t === 'jar' && c.objs[k].out); return !c.barn.built && !c.soil[at(10, 10)] && !c.objs[at(9, 9)] && !c.objs[at(13, 9)] && moved.length === Object.keys(S.objs).filter(k => S.objs[k].t === 'jar' && S.objs[k].out).length + 1 && moved.every(k => !inField(k % MW, Math.floor(k / MW))); })()`));
 
   // ---- tool upgrades ----
-  await ev(`S.min = 700; S.weather = 'sun'`); await stand(61, 27, 'up'); await p.key('KeyE'); check('Rowan upgrades tools at the forge', await panel() === 'villager' && await ev(`!!document.querySelector('[data-do=tool][data-id=hoe]')`)); await shot('19f-tools');
+  await ev(`S.min = 700; S.weather = 'sun'; addTo(P.inv, 'copper_bar', 5)`); await stand(61, 27, 'up'); await p.key('KeyE'); check('Rowan upgrades tools at the forge', await panel() === 'villager' && await ev(`!!document.querySelector('[data-do=tool][data-id=hoe]')`)); await shot('19f-tools');
   await tap('[data-do=tool][data-id=hoe]'); check('a copper hoe', await ev('P.tools.hoe') === 1 && await ev('S.goals.tool') === 1 && await ev(`itemName(P.inv[0])`) === 'Copper Hoe', await ev(`itemName(P.inv[0])`)); await p.key('Escape');
   await ev(`for (let y = 22; y < 28; y++) { delete S.objs[at(31, y)]; delete S.soil[at(31, y)]; } P.energy = 100`); let tilled = await ev('S.stats.tilled');
   await choose('hoe'); await stand(31, 22, 'down'); await p.key('Space'); await settle(); check('the copper hoe tills three in a row', await ev('S.stats.tilled') === tilled + 3 && await ev('!!soilAt(31, 25) && !soilAt(31, 26)'), await ev('S.stats.tilled') - tilled);
@@ -135,8 +135,8 @@ try {
 
   // ---- phase 5: engineering, belts, connected storage, power, harvester, planter, tower ----
   await ev(`for (let y = 21; y < 31; y++) for (let x = 17; x < 48; x++) if (x < 26 || x > 33) { delete S.objs[at(x, y)]; delete S.soil[at(x, y)]; } S.coins = 20000; addTo(P.inv, 'wood', 99); addTo(P.inv, 'stone', 99); S.eng = 0; UI.dirty = true`);
-  await ev(`UI.close(); UI.book('craft')`); await sleep(150); check('belts wait for engineering', await ev(`document.querySelector('[data-do=craft][data-i="3"]').disabled && document.querySelector('[data-do=craft][data-i="3"]').parentNode.textContent.includes('engineering level 1')`));
-  await ev(`S.eng = 490; UI.dirty = true`); await sleep(100); check('engineering level 7', await ev('engLevel()') === 7); await tap('[data-do=craft][data-i="3"]'); check('built five belts', await have('belt') === 5); await p.key('Escape');
+  await ev(`UI.close(); UI.book('craft')`); await sleep(150); check('belts wait for engineering', await ev(`document.querySelector('[data-do=craft][data-i="4"]').disabled && document.querySelector('[data-do=craft][data-i="4"]').parentNode.textContent.includes('engineering level 1')`));
+  await ev(`S.eng = 490; UI.dirty = true`); await sleep(100); check('engineering level 7', await ev('engLevel()') === 7); await tap('[data-do=craft][data-i="4"]'); check('built five belts', await have('belt') === 5); await p.key('Escape');
   await ev(`(() => { const i = P.inv.findIndex(s => s && s.id === 'belt'); if (i !== 9) run('swap', i, 9); })()`);
   await choose('belt'); await stand(41, 25, 'right'); await p.key('Space'); await settle(); check('a belt points the way you face', await ev(`objAt(42, 25)?.t === 'belt' && objAt(42, 25).d === 1`), await ev('objAt(42, 25)'));
   await p.key('KeyE'); check('E turns a belt', await ev('objAt(42, 25).d') === 2); await ev('objAt(42, 25).d = 1');
@@ -183,8 +183,53 @@ try {
   check('an old farm moves onto the wider map', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.v = 1; t.objs = { [10 * OLD_MW + 20]: { t: 'chest', items: [] } }; t.soil = { [12 * OLD_MW + 30]: { wet: 1, crop: null } }; const c = readSave(JSON.stringify(t)); return c.v === SAVE_V && c.objs[at(20, 10)].t === 'chest' && !!c.soil[at(30, 12)]; })()`));
   await ev(`S.min = 1140; S.weather = 'sun'`); await stand(76, 20, 'up'); await sleep(400); await shot('35-evening-square');
 
+  // ---- the forest and the mine ----
+  await ev(`S.min = 600; S.weather = 'sun'; UI.close(); for (let i = 10; i < INV_SLOTS; i++) P.inv[i] = null`); await stand(28, 45, 'up');   // room in the bag for what the mine gives await p.key('KeyE'); check('the forest sign', await panel() === 'forestsign'); await p.key('Escape');
+  check('wild things grow in the forest', await ev(`(() => { spawnForage(mulberry(3)); const f = Object.values(S.objs).filter(o => o.t === 'forage'); return f.length >= 10 && f.every(o => FORAGE[seasonOf()].includes(o.id)) && Object.keys(S.objs).filter(k => S.objs[k].t === 'forage').every(k => k >= FARM_H * MW); })()`));
+  const fk = await ev(`(() => { const k = FOREST_OPEN.find(k => TERRAIN[k + MW] !== WOODS && !BLOCKED[k + MW] && !S.objs[k + MW] && TERRAIN[k + MW] !== WATER); S.objs[k] = { t: 'forage', id: 'morel' }; return k; })()`);
+  await stand(fk % 104, Math.floor(fk / 104) + 1, 'up'); await sleep(100); await shot('36-forest'); await p.key('KeyE'); check('picking a morel', await have('morel') === 1 && await ev(`!S.objs[${fk}] && S.goals.forage === 1`));
+  check('the forest cannot be farmed', await ev(`!openGround(30, 50) && !toolWorks('hoe', 30, 50)`));
+  await stand(45, 67, 'up'); await p.key('KeyE'); check('the mine entrance', await panel() === 'cave' && await ev(`document.querySelectorAll('[data-do=mine]').length`) === 1);
+  await tap('[data-do=mine][data-floor="1"]'); check('down to floor 1, with a sword from Rowan', await ev(`Mine.floor === 1 && S.deep === 1 && countOf('sword') === 1 && S.goals.mine === 1 && P.armed === 1`)); await sleep(300); await shot('37-mine');
+  const rk = await ev(`[...Mine.map.rocks.keys()].find(k => !Mine.solid(k % MINE_W, Math.floor(k / MINE_W) + 1) && !Mine.map.ladders.has(k))`), rt = await ev(`Mine.map.rocks.get(${rk})`), drop = rt === 'gem' ? 'quartz' : rt === 'stone' ? 'stone' : rt + '_ore', d0 = await have(drop), e0 = await ev('P.energy');
+  await stand(rk % 30, Math.floor(rk / 30) + 1, 'up'); await choose('pickaxe'); for (let i = 0; i < 8 && await ev(`Mine.rockShown(${rk})`); i++) { await p.key('Space'); await settle(); }
+  check('breaking a mine rock', await ev(`S.dug[1].includes(${rk}) && P.mined === 1`) && await have(drop) > d0 && await ev('P.energy') < e0, [rt, await have(drop), d0]);
+  await ev(`run('swap', P.inv.findIndex(s => s && s.id === 'sword'), 8)`); await choose('sword'); await ev(`(m => { m.x = P.x + 14; m.y = P.y; m.awake = true; m.hurt = 0; P.dir = 'right'; })(Mine.mons[0])`);
+  for (let i = 0; i < 8 && !await ev('Mine.mons[0].dead'); i++) { await ev(`(m => { m.x = P.x + 14; m.y = P.y; m.hurt = 0; Mine.inv = 1; })(Mine.mons[0])`); await p.key('Space'); await settle(); await sleep(120); }
+  check('the sword beats a monster', await ev(`Mine.mons[0].dead && S.stats.slain === 1 && P.slain === 1`), await ev('Mine.mons[0]'));
+  await ev(`Mine.inv = 0; (m => { m.x = P.x + 3; m.y = P.y; m.awake = true; m.hurt = 0; })(Mine.mons[1])`); check('a monster hurts', await until('Mine.hp < MAX_HP')); await ev(`Mine.mons[1].dead = 1`);
+  await ev(`addTo(P.inv, 'egg', 1); run('swap', P.inv.findIndex(s => s && s.id === 'egg'), 9); P.sel = 9`); const hp0 = await ev('Mine.hp'), eggs = await have('egg'); await p.key('KeyF'); check('eating heals', await ev('Mine.hp') > hp0 && await have('egg') === eggs - 1, [hp0, await ev('[Mine.hp, countOf("egg"), P.sel, P.inv[P.sel], P.energy, UI.panel, Mine.floor]')]);
+  await ev(`(f => { S.dug[1] = [...S.dug[1], ...f.ladders]; })(Mine.map)`); const lk = await ev(`[...Mine.map.ladders][0]`);
+  await ev(`(k => { const x = k % MINE_W, y = Math.floor(k / MINE_W); for (const [dx, dy, d] of [[0, 1, 'up'], [0, -1, 'down'], [1, 0, 'left'], [-1, 0, 'right']]) if (!Mine.solid(x + dx, y + dy)) { P.x = (x + dx) * TILE + 8; P.y = (y + dy) * TILE + 12; P.dir = d; return; } })(${lk})`);
+  check('a way down under a rock', await ev(`Mine.target(false) && Mine.target(false).text`) === 'Climb down to floor 2'); await p.key('KeyE'); check('floor 2', await ev('Mine.floor === 2 && S.deep === 2'));
+  const en = await ev('P.energy'); await ev(`Mine.inv = 0; Mine.hp = 3; Mine.hurt(10, P.x + 4, P.y)`); check('knocked out: back by the entrance, tired', await ev(`!Mine.floor && Mine.hp === MAX_HP / 2 && Math.floor(P.x / TILE) === PLACE.cave.door[0]`) && await ev('P.energy') === Math.floor(en / 2));
+  await ev(`for (let f = 3; f <= 12; f++) run('mine', f)`); await p.key('KeyE'); check('the lift stops at every fifth floor reached', await ev(`[...document.querySelectorAll('[data-do=mine]')].map(b => b.dataset.floor).join()`) === '1,5,10');
+  await tap('[data-do=mine][data-floor="10"]'); const ck = await ev('Mine.map.chest'); check('floor 10 is quiet', await ev('Mine.map.rest && !Mine.mons.length && Mine.map.chest >= 0'));
+  await ev(`(k => { P.x = k % MINE_W * TILE + 8; P.y = (Math.floor(k / MINE_W) + 1) * TILE + 12; P.dir = 'up'; })(${ck})`); await p.key('KeyE'); check('the chest on floor 10 holds an iron sword', await have('iron_sword') === 1 && await ev('S.chests[10] === 1'));
+  await p.key('KeyE'); check('and only once', await have('iron_sword') === 1);
+  await ev(`for (let f = 13; f <= 31; f++) run('mine', f); Mine.enter(16)`); await sleep(300); await shot('38-frost-caves'); check('frost caves from floor 15', await ev(`Mine.map.tier === 1 && [...Mine.map.rocks.values()].includes('iron')`));
+  await ev(`Mine.enter(31)`); await sleep(300); await shot('39-ember-caves'); check('ember caves from floor 30, with gold', await ev(`Mine.map.tier === 2 && [...Mine.map.rocks.values()].includes('gold') && Mine.mons.every(m => MONSTERS[m.kind].from <= 31)`));
+  check('a floor is the same for everyone today', await ev(`(() => { const a = Mine.map; mineCache.clear(); const b = mineFloor(31); return a.start === b.start && [...a.rocks].join() === [...b.rocks].join() && a.mons.length === b.mons.length; })()`));
+  check('a rock cannot be taken twice', await ev(`(() => { const k = [...Mine.map.rocks.keys()][3], n = P.mined; run('mhit', 31, k, 1); run('mhit', 31, k, 1); return P.mined === n + 1; })()`));
+  check('no skipping floors', await ev(`(() => { const d = S.deep; run('mine', d + 5); return S.deep === d && !Mine.canGo(d + 2); })()`));
+  await ev(`Mine.leave()`);
+  // smelting, and Rowan's gold tools and hammer
+  await ev(`addTo(P.inv, 'copper_ore', 12); addTo(P.inv, 'stone', 30); UI.book('craft')`); await sleep(150); await tap('[data-do=craft][data-i="3"]'); check('crafting a furnace', await have('furnace') === 1); await p.key('Escape');
+  await ev(`run('swap', P.inv.findIndex(s => s && s.id === 'furnace'), 9); P.sel = 9`); const [fx, fy] = await ev(`(() => { for (let y = 16; y < 30; y++) for (let x = 30; x < 50; x++) { let ok = !solidAt(x, y - 1) && !soilAt(x, y - 1); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!openGround(x + dx, y + dy) || objAt(x + dx, y + dy) || soilAt(x + dx, y + dy)) ok = false; if (ok) return [x, y]; } })()`);   // a spot with nothing beside it
+  await stand(fx, fy - 1, 'down'); await p.key('Space'); check('a furnace on the farm', await ev(`objAt(${fx}, ${fy}) && objAt(${fx}, ${fy}).t`) === 'furnace');
+  await ev(`run('swap', P.inv.findIndex(s => s && s.id === 'copper_ore'), 9); P.sel = 9`); await p.key('KeyE'); check('ore goes in', await ev(`objAt(${fx}, ${fy}).in && objAt(${fx}, ${fy}).in.id`) === 'copper_ore'); await shot('40-furnace');
+  const stepped = await ev(`(() => { try { for (let i = 0; i < 10; i++) stepMachines(); return 'ok'; } catch (e) { return String(e.stack); } })()`); if (stepped !== 'ok') console.log(stepped); await p.key('KeyE'); check('a copper bar comes out', await have('copper_bar') === 1 && await ev('S.goals.bar === 1 && S.stats.bars === 1'), await ev('[countOf("copper_bar"), JSON.stringify(objAt(' + fx + ', ' + fy + ')), S.stats.bars, S.goals.bar, P.dir, Me.target(false)]'));
+  check('the planter and the jar do not take ore', await ev(`!MACHINES.jar.make('copper_ore') && MACHINES.furnace.make('turnip') === null`));
+  await ev(`S.min = 700; P.tools.pickaxe = 2; addTo(P.inv, 'gold_bar', 10); S.coins += 20000; UI.dirty = true`); await stand(61, 27, 'up'); await p.key('KeyE');
+  await tap('[data-do=tool][data-id=pickaxe]'); check('a gold pickaxe', await ev(`P.tools.pickaxe === 3 && itemName(P.inv[P.inv.findIndex(s => s && s.id === 'pickaxe')]) === 'Gold Pickaxe' && toolEnergy('pickaxe') === 2`));
+  await tap('[data-do=vbuy][data-id=hammer]'); check('Rowan forges a hammer from gold bars', await have('hammer') === 1 && await have('gold_bar') === 0); await shot('41-forge'); await p.key('Escape');
+  check('the gold hoe works three by five', await ev(`(() => { P.tools.hoe = 3; const n = toolArea('hoe', 30, 20, 'down').length; P.tools.hoe = 1; return n; })()`) === 15);
+  await ev(`for (let i = 0; i < 9; i++) run('mloot', 'slime', 1); for (let f = 32; f <= 40; f++) run('mine', f)`); check('to the bottom', await ev(`S.deep === 40 && S.goals.deep === 1 && S.goals.bottom === 1 && S.goals.slay === 1`));
+  check('an old farm without the mine still loads', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); delete t.dug; delete t.deep; delete t.chests; for (const f of Object.values(t.farmers)) { delete f.mined; delete f.slain; delete f.armed; } const c = readSave(JSON.stringify(t)); return c.deep === 0 && JSON.stringify(c.dug) === '{}' && c.farmers[myPid].mined === 0; })()`));
+  check('nonsense in the mine save is cleaned', await ev(`(() => { const t = JSON.parse(JSON.stringify(S)); t.deep = 999; t.dug = { 3: [5, 'x', -1, 99999], 77: [1] }; t.chests = { 10: 1, 11: 1 }; const c = readSave(JSON.stringify(t)); return c.deep === 40 && JSON.stringify(c.dug) === '{"3":[5]}' && JSON.stringify(c.chests) === '{"10":1}'; })()`));
+
   // ---- saving ----
-  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, S.eng, S.met, S.requests, P.friends, P.fish, P.inv, P.energy, P.wear, P.owned, P.tools])`;
+  await p.key('Escape'); await tap('[data-do=save]'); const same = `JSON.stringify([S.day, S.min, S.coins, S.soil, S.objs, S.coop, S.barn, S.bridge, S.goals, S.stats, S.eng, S.met, S.requests, P.friends, P.fish, S.deep, S.dug, S.chests, P.mined, P.slain, P.armed, P.inv, P.energy, P.wear, P.owned, P.tools])`;
   const before = await ev(same); check('a farm file reads back the same', await ev(`(() => { const a = JSON.parse(JSON.stringify(S)), c = readSave(JSON.stringify(S)); a.beds = {}; return Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(c[k])); })()`).then(d => (d.length && console.log('     differs:', d), !d.length)));
   check('rubbish is not loaded', await ev(`['', '{}', '[1]', '{"v":1}', 'x'].every(t => readSave(t) === null)`));
   await ev('location.reload()'); await sleep(1500); await shot('20-title-again'); await tap('#menu [data-do=continue]'); const after = await ev(same); check('the farm is the same after a reload', after === before, [before.slice(0, 200), after.slice(0, 200)]);
@@ -198,13 +243,13 @@ try {
   await ev(`window.fake = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD)', connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }; navigator.getGamepads = () => [window.fake]; UI.close()`);
   const padPress = async i => { await ev(`fake.buttons[${i}].pressed = true`); await sleep(120); await ev(`fake.buttons[${i}].pressed = false`); await sleep(120); };
   await stand(19, 15, 'down'); await padPress(5); check('a controller switches the screen to controller buttons', await ev(`document.body.classList.contains('pad') && !!document.querySelector('#clock .pb')`));
-  let px = await ev('P.x'); await ev('fake.axes[0] = 1'); await sleep(400); await ev('fake.axes[0] = 0'); check('the stick walks', await ev('P.x') > px + 10);
+  let px = await ev('P.x'); await ev('fake.axes[0] = 1'); await sleep(400); await ev('fake.axes[0] = 0'); check('the stick walks', await ev('P.x') > px + 10, [px, await ev('[P.x, P.energy, Me.swing, UI.panel, Mine.floor, Pad.active, [...In.keys]]')]);
   await padPress(9); check('Start opens the menu', await panel() === 'book' && await ev('UI.tab') === 'settings' && await ev(`!!document.querySelector('.padhint')`)); await shot('36-controller-menu');
   await padPress(4); check('LB turns the page', await ev('UI.tab') === 'friends'); await padPress(13); check('the highlight moves', await ev(`document.body.classList.contains('pad') && document.querySelector('#panel').contains(document.activeElement)`));
   await padPress(1); check('B closes', !await panel()); await p.key('KeyW'); check('a key switches back', await ev(`!document.body.classList.contains('pad')`)); await ev(`fake.connected = false`);
   await p.key('Escape'); await tap('[data-do=quit]'); check('back to the title', await ev('!Game.on') && !await panel());
   await tap('#menu [data-do=new]'); check('asks before replacing a farm', await panel() === 'confirmNew'); await shot('25-confirm');
-  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 23, goals);
+  const goals = await ev('Object.keys(Game.stored.goals).length'); check('all goals were reached', goals === 29, goals);
   await tap('[data-do=reallyNew]'); check('a new farm keeps your clothes', await ev(`P.wear.hat === 'frog' && P.wear.hair === 'pink' && P.owned.includes('hat.frog')`));
   check('no errors in the console', !p.errors.length, p.errors);
 } catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }

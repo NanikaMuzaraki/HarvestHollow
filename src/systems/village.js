@@ -60,7 +60,7 @@ function giveGift(id, i) {
 
 // ---- shops ----
 function shopList(shop) {
-  const d = VSHOPS[shop]; if (d.items) return d.items;
+  const d = VSHOPS[shop]; if (d.items) return d.items.filter(it => Object.hasOwn(ITEMS, it.id));
   if (d.next) { const n = (seasonOf() + 1) % 4; return Object.entries(CROPS).filter(([, c]) => c.season === n).map(([id, c]) => ({ id: id + '_seed', price: Math.round(c.seed * 1.25) })); }
   return [];
 }
@@ -68,6 +68,7 @@ function shopBuy(shop, id, n) {
   const k = shopKeeper(shop); if (!k || !atWork(k) || !nearVillager(k)) { Hook.toast('The shop is closed'); return false; }
   const it = shopList(shop).find(q => q.id === id); if (!it) return false;
   if (it.one && countOf(id)) { Hook.toast('You already have one'); return false; }
+  if (it.cost) { if (!canPay(it.cost)) { Hook.toast('Not enough'); return false; } if (!roomFor(P.inv, id)) { Hook.toast('Your bag is full'); return false; } pay(it.cost); give(id); Hook.sfx('build'); return true; }
   return buy(id, it.price, it.one ? 1 : n);
 }
 

@@ -22,5 +22,11 @@ const GOALS = [
   { id: 'village', text: 'Visit Hollow Village and say hello', hint: 'Follow the road east past Elara\'s stall. Walk up to someone and press E', max: 1, now: s => Object.keys(s.met).length, reward: 100 },
   { id: 'fish', text: 'Catch a fish', hint: 'Theo sells rods at his porch in the village, in the afternoon', max: 1, now: s => s.stats.fish, reward: 100 },
   { id: 'request', text: 'Finish a request from the board', hint: 'The board by the fountain in the village square', max: 1, now: s => s.stats.requests, reward: 150 },
-  { id: 'friend', text: 'Become friends with a villager: 3 hearts', hint: 'Talk every day, and give them things they like', max: 3, now: s => Math.max(0, ...Object.values(s.farmers).flatMap(f => Object.values(f.friends || {}).map(r => Math.floor(r.p / HEART)))), reward: 300 }
+  { id: 'friend', text: 'Become friends with a villager: 3 hearts', hint: 'Talk every day, and give them things they like', max: 3, now: s => Math.max(0, ...Object.values(s.farmers).flatMap(f => Object.values(f.friends || {}).map(r => Math.floor(r.p / HEART)))), reward: 300 },
+  { id: 'forage', text: 'Pick something wild in the forest', hint: 'Mend the bridge to the south field, then take the path south through the trees', max: 1, now: s => s.stats.forage || 0, reward: 100 },
+  { id: 'mine', text: 'Go down into the old mine', hint: 'At the south end of the forest. Rowan sells swords at the forge', max: 1, now: s => Math.min(1, s.deep || 0), reward: 100 },
+  { id: 'bar', text: 'Melt ore into a bar', hint: 'Craft a furnace from stone and copper ore, put it down on the farm and give it ore', max: 1, now: s => s.stats.bars || 0, reward: 200 },
+  { id: 'slay', text: 'Beat 10 monsters in the mine', hint: 'Hold a sword and swing at them. Eat when your health runs low', max: 10, now: s => s.stats.slain || 0, reward: 200 },
+  { id: 'deep', text: 'Reach floor 10 of the mine', hint: 'A way down hides under some rocks on every floor', max: 10, now: s => s.deep || 0, reward: 300 },
+  { id: 'bottom', text: 'Reach the bottom of the mine: floor 40', hint: 'Better tools and a better sword help. Rowan forges them from bars', max: 40, now: s => s.deep || 0, reward: 1000 }
 ];

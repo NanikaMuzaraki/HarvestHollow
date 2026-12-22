@@ -50,7 +50,7 @@ function stepMachine(k, on) {
   if (m.t === 'harvester') return on.has(k) && stepHarvester(k, m);
   if (m.t === 'planter') return on.has(k) && stepPlanter(k, m);
   if (!def.minutes) return;
-  if (m.in) { m.left -= 10; if (m.left <= 0) { m.out = { id: def.make(m.in.id), n: 1, q: 0 }; m.in = null; m.left = 0; S.stats.made++; if (m.linked) S.stats.autoMade++; m.linked = 0; addEng(2); Hook.sfx('ding'); } }
+  if (m.in) { m.left -= 10; if (m.left <= 0) { m.out = { id: def.make(m.in.id), n: 1, q: 0 }; if (/_bar$/.test(m.out.id)) S.stats.bars = (S.stats.bars || 0) + 1; m.in = null; m.left = 0; S.stats.made++; if (m.linked) S.stats.autoMade++; m.linked = 0; addEng(2); Hook.sfx('ding'); } }
   if (!m.auto) return;
   const chests = chestsBeside(k);
   if (m.out) for (const c of chests) if (!addTo(c.items, m.out.id, m.out.n, m.out.q)) { m.out = null; break; }

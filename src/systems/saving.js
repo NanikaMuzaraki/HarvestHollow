@@ -1,8 +1,10 @@
 // "farm" is your own farm. "friend" is a copy of the last farm you visited, so a shared farm survives even if its owner is gone.
 const SAVE_KEY = { farm: 'harvest-hollow-farm', friend: 'harvest-hollow-friend' };
 let saveSlot = 'farm';
+// The farm as text. Saved underground, you are put back where you went into the mine
+function farmJSON() { const here = { x: P.x, y: P.y, dir: P.dir }; if (Mine.floor && Mine.back) Object.assign(P, Mine.back); try { return JSON.stringify(S); } finally { Object.assign(P, here); } }
 function saveGame() {
-  keepOutfit(); try { localStorage.setItem(SAVE_KEY[saveSlot], JSON.stringify(S)); return true; } catch (e) { Hook.toast('Saving failed: the browser would not store it', 'bad'); return false; }
+  keepOutfit(); try { localStorage.setItem(SAVE_KEY[saveSlot], farmJSON()); return true; } catch (e) { Hook.toast('Saving failed: the browser would not store it', 'bad'); return false; }
 }
 const cleanText = (s, n) => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, n);
 // Accepts only something that really is one of our farms, and fills in anything a newer version has added. Also used on farms sent by a friend.
@@ -20,6 +22,8 @@ function readSave(text) {
   out.requests = (Array.isArray(d.requests) ? d.requests : []).filter(q => isObj(q) && VILLAGERS[q.v] && Object.hasOwn(ITEMS, q.id) && q.n > 0 && q.n < 100 && q.pay > 0).slice(0, 3)
     .map(q => ({ v: q.v, id: q.id, n: Math.floor(q.n), pay: Math.floor(Math.min(q.pay, 1e5)), until: Math.floor(+q.until) || 0 }));
   const flag = v => v ? 1 : 0, love = v => clamp(+v || 0, 0, 100);
+  out.deep = clamp(Math.floor(+d.deep) || 0, 0, MINE_BOTTOM); out.chests = Object.fromEntries(Object.keys(MINE_CHESTS).filter(f => isObj(d.chests) && d.chests[f]).map(f => [f, 1]));
+  out.dug = {}; if (isObj(d.dug)) for (const f in d.dug) { const n = +f; if (Number.isInteger(n) && n >= 1 && n <= MINE_BOTTOM && Array.isArray(d.dug[f])) out.dug[n] = d.dug[f].filter(k => Number.isInteger(k) && k >= 0 && k < MINE_W * MINE_H).slice(0, MINE_W * MINE_H); }
   for (const b of ['coop', 'barn']) {                            // same keys in the same order as a new farm
     const h = isObj(d[b]) ? d[b] : {}, o = out[b] = { ...base[b] }; o.built = !!h.built; o.hay = clamp(Math.floor(+h.hay) || 0, 0, TROUGH); o.feeder = flag(h.feeder); o.collector = flag(h.collector);
     const list = b === 'coop' ? 'hens' : 'cows'; o[list] = Array.isArray(h[list]) ? h[list] : [];
@@ -35,13 +39,13 @@ function readSave(text) {
     for (const k of ['x', 'y', 'energy', 'water']) if (Number.isFinite(f[k])) g[k] = f[k];
     for (const t of TOOLS) g.tools[t] = clamp((f.tools && f.tools[t]) | 0, 0, TOOL_LEVELS.length - 1); g.water = clamp(Math.floor(g.water), 0, canSize(g));
     if (['up', 'down', 'left', 'right'].includes(f.dir)) g.dir = f.dir;
-    g.fish = Math.max(0, Math.floor(+f.fish) || 0);
+    for (const k of ['fish', 'mined', 'slain']) g[k] = Math.max(0, Math.floor(+f[k]) || 0); g.armed = flag(f.armed);
     for (const v of Object.keys(isObj(f.friends) ? f.friends : {})) { const r = f.friends[v]; if (!Object.hasOwn(VILLAGERS, v) || !isObj(r)) continue; const n = k => Math.max(0, Math.floor(+r[k]) || 0); g.friends[v] = { p: clamp(n('p'), 0, HEART * HEARTS), talk: n('talk'), gift: n('gift'), wk: n('wk'), gifts: clamp(n('gifts'), 0, 2), got: r.got ? 1 : 0, said: ['love', 'like', 'meh', 'hate', 'present'].includes(r.said) ? r.said : '' }; }
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;
   }
   for (const k in out.objs) {
     const o = out.objs[k], m = Object.hasOwn(MACHINES, o.t) && MACHINES[o.t];
-    if (!m && !['tree', 'rock', 'twig', 'weed', 'egg'].includes(o.t)) delete out.objs[k];
+    if (!m && !['tree', 'rock', 'twig', 'weed', 'egg', 'forage'].includes(o.t) || (o.t === 'forage' && !(Object.hasOwn(ITEMS, o.id) && FORAGE.flat().includes(o.id)))) delete out.objs[k];
     else if (o.t === 'belt') { o.d = clamp(o.d | 0, 0, 3); const it = o.item && slot({ ...o.item, n: 1 }); const f = o.item && o.item.from; o.item = it ? { id: it.id, q: it.q, from: Array.isArray(f) && f.length === 2 && f.every(v => [-1, 0, 1].includes(v)) ? [f[0], f[1]] : null } : null; }
     else if (m && m.slots) { o.items = clean(o.items, m.slots); if (o.t === 'planter') o.seed = ITEMS[o.seed] && ITEMS[o.seed].kind === 'seed' ? o.seed : ''; }
     else if (m && m.minutes) { if (o.in && !(Object.hasOwn(ITEMS, o.in.id) && m.make(o.in.id))) o.in = null; o.out = slot(o.out); }

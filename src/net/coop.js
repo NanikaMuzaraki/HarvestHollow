@@ -75,7 +75,7 @@ const Co = {
   },
 
   // ---- both ----
-  mate(id) { let m = this.mates.get(id); if (!m) { m = { id, pid: '', x: 0, y: 0, tx: 0, ty: 0, dir: 'down', walk: 0, step: 0, tool: '', swing: 0, seen: 0 }; this.mates.set(id, m); } return m; },
+  mate(id) { let m = this.mates.get(id); if (!m) { m = { id, pid: '', x: 0, y: 0, tx: 0, ty: 0, z: 0, dir: 'down', walk: 0, step: 0, tool: '', swing: 0, seen: 0 }; this.mates.set(id, m); } return m; },
   message(k, d, from) {
     const boss = from === Net.lead.host;
     if (k === 'go' && boss) return this.enter(d);
@@ -87,25 +87,25 @@ const Co = {
     }
     if (k === 'ev' && boss) { for (const e of d.e || []) this.event(e); return; }
     if (k === 'u' && Number.isFinite(d.x) && Number.isFinite(d.y)) {
-      const m = this.mate(from); if (!Net.isHost) m.pid = String(d.p || '');
-      if (!m.seen || Math.hypot(d.x - m.x, d.y - m.y) > 60) { m.x = d.x; m.y = d.y; }
+      const m = this.mate(from), z = Number.isInteger(d.z) && d.z > 0 && d.z <= MINE_BOTTOM ? d.z : 0; if (!Net.isHost) m.pid = String(d.p || '');
+      if (!m.seen || z !== m.z || Math.hypot(d.x - m.x, d.y - m.y) > 60) { m.x = d.x; m.y = d.y; } m.z = z;          // z: the mine floor they are on, 0 above ground
       m.tx = d.x; m.ty = d.y; if (['up', 'down', 'left', 'right'].includes(d.d)) m.dir = d.d; m.walk = d.w ? 1 : 0; m.seen = performance.now();
       if (d.s && d.s !== m.sid && ITEMS[d.t]) { m.sid = d.s; m.tool = d.t; m.swing = SWING; }
-      if (Net.isHost && S.farmers[m.pid]) Object.assign(S.farmers[m.pid], { x: d.x, y: d.y, dir: m.dir });
+      if (Net.isHost && S.farmers[m.pid] && !z) Object.assign(S.farmers[m.pid], { x: d.x, y: d.y, dir: m.dir });
     }
   },
   event([what, ...a]) {
-    if (what === 'sfx') { const [name, x, y] = a; if (x == null || Math.hypot(P.x - x, P.y - y) < 190) Snd.play(String(name)); }
-    else if (what === 'fx') FX.make(...a); else if (what === 'toast') UI.toast(String(a[0]), a[1]); else if (what === 'gain') { if (ITEMS[a[0].id]) UI.gain(a[0]); }
+    if (what === 'sfx') { const [name, x, y] = a; if (x == null || (!Mine.floor && Math.hypot(P.x - x, P.y - y) < 190)) Snd.play(String(name)); }
+    else if (what === 'fx') { if (!Mine.floor) FX.make(...a); } else if (what === 'toast') UI.toast(String(a[0]), a[1]); else if (what === 'gain') { if (ITEMS[a[0].id]) UI.gain(a[0]); }
     else if (what === 'goal') UI.goal(a[0]); else if (what === 'day') { Object.assign(P, morningSpot(Object.keys(S.farmers).indexOf(myPid))); Game.morning(a[0]); }
   },
   move(dt) {                                                  // glide the others towards where they last said they were
-    for (const m of this.mates.values()) { const t = 1 - Math.exp(-dt * 14); m.x = lerp(m.x, m.tx, t); m.y = lerp(m.y, m.ty, t); const was = Math.floor(m.step) % 4; m.step += m.walk ? dt * STRIDE : 0; if (!m.walk) m.step = 0; else if (was !== 2 && Math.floor(m.step) % 4 === 2 && Math.hypot(m.x - P.x, m.y - P.y) < 200) footfall(m.x, m.y); m.swing = Math.max(0, m.swing - dt); }
+    for (const m of this.mates.values()) { const t = 1 - Math.exp(-dt * 14); m.x = lerp(m.x, m.tx, t); m.y = lerp(m.y, m.ty, t); const was = Math.floor(m.step) % 4; m.step += m.walk ? dt * STRIDE : 0; if (!m.walk) m.step = 0; else if (was !== 2 && Math.floor(m.step) % 4 === 2 && (m.z || 0) === Mine.floor && Math.hypot(m.x - P.x, m.y - P.y) < 200) footfall(m.x, m.y); m.swing = Math.max(0, m.swing - dt); }
   },
   beat() {                                                    // twenty times a second, also when the tab is hidden
     if (!this.live()) return; const t = performance.now();
     if (Net.isHost) { if (t - Game.last > 250) Game.background((t - Game.last) / 1000); if (this.present().every(id => id in S.beds)) finishDay(); this.flush(); this.sendEvents(); }   // finishDay here: the old leader left and everyone who stayed was already in bed
-    if (t - this.posAt > 80 && Net.people.size) { this.posAt = t; Net.send('u', { x: Math.round(P.x * 10) / 10, y: Math.round(P.y * 10) / 10, d: P.dir, w: Me.walking ? 1 : 0, s: Me.swingId, t: Me.tool, p: myPid }); }
+    if (t - this.posAt > 80 && Net.people.size) { this.posAt = t; Net.send('u', { x: Math.round(P.x * 10) / 10, y: Math.round(P.y * 10) / 10, d: P.dir, w: Me.walking ? 1 : 0, s: Me.swingId, t: Me.tool, p: myPid, z: Mine.floor }); }
   },
 
   open(code = randomId(5)) { if (Net.status === 'off') Net.enter(code, true, () => this.hello()); },
@@ -124,6 +124,6 @@ Object.assign(Net.on, {
 const say = (kind, show) => (...a) => { if (Co.actor) Net.send('ev', { e: [[kind, ...a]] }, Co.actor.id); else { if (Co.world) Co.tell(kind, ...a); show(...a); } };
 Hook.toast = say('toast', (...a) => UI.toast(...a));
 Hook.gain = say('gain', s => UI.gain(s));
-Hook.sfx = name => { if (Snd.hush) return; const w = Co.actor || P; Co.tell('sfx', name, name === 'ding' ? null : Math.round(w.x), Math.round(w.y)); if (!Co.actor || Math.hypot(P.x - w.x, P.y - w.y) < 190) Snd.play(name); };
-Hook.fx = (...a) => { Co.tell('fx', ...a); FX.make(...a); };
+Hook.sfx = name => { if (Snd.hush) return; const w = Co.actor || P; Co.tell('sfx', name, name === 'ding' ? null : Math.round(w.x), Math.round(w.y)); if (!Co.actor || (!Mine.floor && Math.hypot(P.x - w.x, P.y - w.y) < 190)) Snd.play(name); };
+Hook.fx = (...a) => { Co.tell('fx', ...a); if (!Mine.floor) FX.make(...a); };            // the farm's dust and leaves, not in the mine
 Hook.goal = id => { Co.tell('goal', id); UI.goal(id); };

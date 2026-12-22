@@ -14,15 +14,15 @@ const Game = {
   },
   title() { this.on = false; this.stored = storedSave('farm'); this.friendFarm = storedSave('friend'); if (this.stored) { S = this.stored; takeSeat(homePid); } else newGame(7, homePid, farmerName); S = JSON.parse(JSON.stringify(S)); S.min = 1000; S.weather = 'sun'; S.beds = {}; be(myPid); UI.dirty = true; },
   // ---- starting and stopping ----
-  start() { this.on = true; UI.close(); Object.assign(Me, { swing: 0, hit: true, step: 0 }); FX.list = []; View.seen = {}; View.warm = false; View.camera(P.x, P.y, 0); UI.dirty = true; document.activeElement.blur(); },
+  start() { this.on = true; Mine.reset(); Mine.hp = MAX_HP; UI.close(); Object.assign(Me, { swing: 0, hit: true, step: 0 }); FX.list = []; View.seen = {}; View.warm = false; View.camera(P.x, P.y, 0); UI.dirty = true; document.activeElement.blur(); },
   load(slot) { const s = storedSave(slot); if (!s) return UI.toast('That farm could not be read', 'bad'); saveSlot = slot; S = s; takeSeat(homePid); minuteCarry = 0; this.start(); },
   fresh() { saveSlot = 'farm'; newGame(undefined, homePid, farmerName); putOn(P, myOutfit()); minuteCarry = 0; saveGame(); this.start(); },
-  quit() { if (this.on) saveGame(); this.on = false; UI.close(); this.title(); },
+  quit() { if (this.on) saveGame(); Mine.reset(); this.on = false; UI.close(); this.title(); },
   lineLost() { if (this.on && Net.bad) UI.toast(Net.note, 'bad'); if (S && S.beds) S.beds = {}; UI.dirty = true; },
-  exportFile(s) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' })); a.href = u; a.download = `harvest-hollow-${SEASONS[seasonOf(s.day)].toLowerCase()}-${dayOfSeason(s.day)}-year-${yearOf(s.day)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); },
+  exportFile(s) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([s === S ? farmJSON() : JSON.stringify(s)], { type: 'application/json' })); a.href = u; a.download = `harvest-hollow-${SEASONS[seasonOf(s.day)].toLowerCase()}-${dayOfSeason(s.day)}-year-${yearOf(s.day)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); },
   importFile(text) { const s = readSave(text); if (!s) return UI.toast('That is not a Harvest Hollow farm', 'bad'); if (Net.status !== 'off') return; saveSlot = 'farm'; S = s; takeSeat(homePid); minuteCarry = 0; saveGame(); this.start(); UI.toast('Farm loaded', 'good'); },
   // ---- night and morning ----
-  morning(rep) { FX.list = []; In.keys.clear(); In.down = false; saveGame(); UI.dirty = true; $('#fade').classList.add('on'); Snd.play('night'); UI.open('morning', rep); },
+  morning(rep) { Mine.reset(); Mine.hp = MAX_HP; FX.list = []; In.keys.clear(); In.down = false; saveGame(); UI.dirty = true; $('#fade').classList.add('on'); Snd.play('night'); UI.open('morning', rep); },
   awake() { $('#fade').classList.remove('on'); View.camera(P.x, P.y, 0); Snd.play('morning'); },
   // ---- the loop ----
   world(dt) {                                                 // the farm itself. Only alone or as the leader
@@ -35,7 +35,7 @@ const Game = {
   frame(t) {
     requestAnimationFrame(q => this.frame(q)); const dt = clamp((t - this.last) / 1000, 0, .1); this.last = Math.max(t, this.last); this.time += dt;
     Pad.poll(dt);
-    if (this.on) { Me.update(dt); Fish.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
+    if (this.on) { Me.update(dt); Fish.update(dt); Mine.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
     else { View.camera(430 + Math.sin(this.time * .06) * 90, 190 + Math.sin(this.time * .045) * 30, dt); }
     FX.update(dt); View.draw(this.time); UI.frame();
   }

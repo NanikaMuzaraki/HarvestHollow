@@ -85,7 +85,8 @@ const View = {
   // Follows a point smoothly, looking a little ahead of where the farmer walks. A kick shakes it for a moment (a tree falling, a rock breaking)
   camera(x, y, dt, ax = 0, ay = 0) {
     const k = dt ? 1 - Math.exp(-dt * 3) : 1; this.lx = lerp(this.lx, ax * 18, k); this.ly = lerp(this.ly, ay * 12, k);
-    const tx = clamp(x + this.lx - this.w / 2, 0, MW * TILE - this.w), ty = clamp(y + this.ly - 10 - this.h / 2, 0, MH * TILE - this.h), t = dt ? 1 - Math.exp(-dt * 7) : 1;
+    const bw = (Mine.floor ? MINE_W : MW) * TILE, bh = (Mine.floor ? MINE_H : MH) * TILE, fit = (v, room) => room < 0 ? room / 2 : clamp(v, 0, room);   // a cave smaller than the screen sits in the middle
+    const tx = fit(x + this.lx - this.w / 2, bw - this.w), ty = fit(y + this.ly - 10 - this.h / 2, bh - this.h), t = dt ? 1 - Math.exp(-dt * 7) : 1;
     this.fx = lerp(this.fx, tx, t); this.fy = lerp(this.fy, ty, t); this.kick = Math.max(0, this.kick - (dt || 1) * 9);
     const sh = this.kick > .05 ? Math.sin(performance.now() / 22) * this.kick : 0;
     this.cx = this.snap(this.fx + sh); this.cy = this.snap(this.fy + sh * .5);
@@ -105,6 +106,7 @@ const View = {
     if (behind) drawTool(); g.drawImage(personArt(who.wear, who.look)[dir][f], X - 10, Y - 28); if (!behind) drawTool();
   },
   draw(time) {
+    if (Game.on && Mine.floor) return Mine.draw(time);
     const g = this.g, s = seasonOf(), cx = this.cx, cy = this.cy, W = this.w, H = this.h; if (this.season !== s) { this.season = s; this.ground = groundArt(s); }
     const x0 = Math.max(0, Math.floor(cx / TILE) - 1), y0 = Math.max(0, Math.floor(cy / TILE) - 1), x1 = Math.min(MW - 1, x0 + Math.ceil(W / TILE) + 2), y1 = Math.min(MH - 1, y0 + Math.ceil(H / TILE) + 4), night = S.min >= 1110 || S.min < 370, lit = night ? 1 : 0;
     const z = this.zoom, gx = Math.floor(cx), gy = Math.floor(cy), gw = Math.min(W + 2, MW * TILE - gx), gh = Math.min(H + 2, MH * TILE - gy);
@@ -149,6 +151,7 @@ const View = {
       if (!o) continue;
       if (o.t === 'tree') { if (o.age < 9) img(Art.sapling[s], X, Y - 9 + (o.age < 4 ? 2 : 0), Y + 13); else treeAt(Art.tree[s][o.v], X + 8, Y + 14, 52, k); }
       else if (o.t === 'rock') img(Art.rock[o.v], X, Y, Y + 13); else if (o.t === 'twig') img(Art.twig[o.v], X, Y, Y + 1); else if (o.t === 'weed') { const near = Game.on && Me.walking && Math.abs(meX - X - 8) < 11 && Math.abs(meY - Y - 10) < 10; img(Art.weed[s][o.v], X + (near ? Math.round(Math.sin(time * 26)) : 0), Y - 1, Y + 12); }
+      else if (o.t === 'forage') { const a = Art.icon[o.id]; if (a) img(a, X, Y - 3, Y + 9); }
       else if (o.t === 'egg') img(Art.egg, X + 3, Y + 4, Y + 8); else if (o.t === 'chest') img(Art.chest, X - 1, Y - 5, Y + 13);
       else if (MACHINES[o.t] && MACHINES[o.t].water) {               // sprinklers spray at dawn
         const d = MACHINES[o.t], big = Math.max(...d.water.map(([a]) => a)), live = d.needs !== 'power' || on.has(k);
@@ -171,7 +174,8 @@ const View = {
     img(S.barn.built ? Art.barn[s][lit] : Art.barnRuin, B.x * 16 - 2, B.y * 16 - 33, B.y * 16 + 46);
     img(Art.house[s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
     img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elaras[time % 5.1 < .14 ? 2 : time % 2 < 1 ? 0 : 1], K.x * 16 + 14, K.y * 16 - 22, K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
-    for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
+    for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign, PLACE.forestSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
+    const Cv = PLACE.cave; img(Art.cave, Cv.x * 16 - 2, Cv.y * 16 - 32, (Cv.y + Cv.h) * 16);
     // ---- Hollow Village ----
     for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; img(Art.vhouse[h][s][lit], r.x * 16 - 2, r.y * 16 - 30, (r.y + r.h) * 16); }
     const F = PLACE.fountain, Bd = PLACE.board; img(Art.fountain[Math.floor(time * 6) % 3], F.x * 16 - 2, F.y * 16 - 8, F.y * 16 + 30); img(Art.board, Bd.x * 16 - 1, Bd.y * 16 - 18, Bd.y * 16 + 14);
@@ -196,7 +200,7 @@ const View = {
     });
     if (Game.on) {
       if (!Me.inBed()) put(P.y, () => this.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing, time));
-      for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !(m.pid in S.beds)) put(m.y, () => this.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing, time, f.look + 1)); }
+      for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !m.z && !(m.pid in S.beds)) put(m.y, () => this.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing, time, f.look + 1)); }
     }
     for (const p of FX.list) if (p.fell) put(p.y, () => { const t = p.t / p.life; g.save(); g.globalAlpha = t > .75 ? (1 - t) * 4 : 1; g.translate(p.x, p.y); g.rotate(p.dir * Math.min(1, t * 1.35) ** 2.6 * 1.5); g.drawImage(Art.tree[s][p.v], -20, -52); g.restore(); });
       else if (p.pop) put(p.y + 20, () => { const u = p.t / p.life, a = Art.icon[p.pop]; if (!a) return; g.globalAlpha = u > .7 ? (1 - u) / .3 : 1; g.drawImage(a, this.snap(p.x - 8), this.snap(p.y - 10 - bounce(Math.min(1, u * 2.2)) * 16 - u * 6)); g.globalAlpha = 1; });
@@ -252,7 +256,7 @@ const View = {
       const h = PLACE.house, c = PLACE.coop; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
       for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; glow(r.x * 16 + 16, (r.y + r.h) * 16 - 16, 30, .6); glow((r.x + r.w) * 16 - 18, (r.y + r.h) * 16 - 16, 30, .6); }
       for (const q of PLACE.lamps) glow(q.x * 16 + 8, q.y * 16 - 10, 46, .75);
-      if (Game.on) { if (!Me.inBed()) glow(P.x, P.y - 10, 58, .55); for (const q of Co.mates.values()) if (!(q.pid in S.beds)) glow(q.x, q.y - 10, 58, .55); }
+      if (Game.on) { if (!Me.inBed()) glow(P.x, P.y - 10, 58, .55); for (const q of Co.mates.values()) if (!q.z && !(q.pid in S.beds)) glow(q.x, q.y - 10, 58, .55); }
       for (const o in S.objs) if (S.objs[o].in) glow(o % MW * 16 + 8, Math.floor(o / MW) * 16 + 6, 26, .6);
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(this.dark, 0, 0); g.globalCompositeOperation = 'source-over';

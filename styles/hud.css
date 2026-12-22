@@ -31,3 +31,8 @@ body.pad #hotbar u { display: none; } body.pad #game { cursor: none; }
 body.pad #hotbar::before, body.pad #hotbar::after { content: attr(data-lb); align-self: center; padding: .15em .45em; border-radius: 1em; background: #3a3646; color: #fffbe6; font-size: .8rem; }
 body.pad #hotbar::after { content: attr(data-rb); }
 .padhint { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; margin-top: .6rem; padding-top: .5rem; border-top: 2px dashed var(--line); font-size: .88em; }
+
+/* Health, beside energy. Shown in the mine, and while you are still hurt */
+#health { position: absolute; right: 4.7rem; bottom: .8rem; display: grid; justify-items: center; color: var(--cream); font-size: .95rem; background: var(--sign-2); padding: 7px 7px 3px; clip-path: var(--notch); min-width: 2.7rem; }
+#health .tube i { background: #cc4a3a; box-shadow: inset 4px 0 0 #e8754a; } #health .tube i.low { background: #9e3034; animation: pulse .8s infinite alternate; }
+@keyframes pulse { to { opacity: .55; } }

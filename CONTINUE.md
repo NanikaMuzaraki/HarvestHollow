@@ -18,36 +18,36 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**The first playable version (plan section 26), co-op, phases 4 and 5, the first half of phase 6 (the village, villagers, friendship, shops, requests, fishing) and controller support are written, and they pass an automatic playthrough.** Phase 6a and controllers are pushed (commit 3ea5f1e) and live. Nobody has played it for a longer time by hand yet.
+**Phases 1 to 6 are written: the first playable version, co-op, automation, the village with fishing, and now the forest, the mine, combat and smelting, plus controller support. They pass an automatic playthrough alone and with two players.** Phase 6b is pushed with this update. Nobody has played it for a longer time by hand yet.
 
 The goal the user set: a big game in the spirit of Stardew Valley, in size and depth, with its own world, characters, art and minigames (nothing copied). Before building, the design was checked against how such games usually do friendship, fishing, pacing and co-op.
 
 In the game:
 
-- The farm, and east along the road Hollow Village: a cobbled square with a fountain and the request board, six houses and shops, lamps, a dock on the river
-- Hoe, watering can, axe and pickaxe (upgraded by Rowan at the forge), and a fishing rod
-- Eight crops over four seasons, four quality levels, farming level, rain and snow, day and night, energy
-- Shipping bin, Elara's seed stall, hens and coop, cows and barn, chests, sprinklers, preserves jar, cheese press, belts, robots, power
-- Six villagers with daily routines, friendship (5 hearts), gifts, birthdays and a present at 4 hearts; shops; a request board; eleven fish
-- Bag, crafting, journal (now with the villagers and fishing), machines, wardrobe, friends and settings pages, and 23 goals
+- The farm; east along the road Hollow Village; south over the bridge and through the trees the forest, with the mine entrance at its south end
+- Hoe, watering can, axe and pickaxe in four metals (plain, copper, steel, gold, upgraded by Rowan with bars), a fishing rod, a wooden sword, an iron sword and a hammer
+- Eight crops over four seasons, four quality levels, farming level, rain and snow, day and night, energy, and health in the mine
+- Shipping bin, Elara's seed stall, hens and coop, cows and barn, chests, sprinklers, preserves jar, cheese press, furnace, belts, robots, power
+- Six villagers with daily routines, friendship, gifts, birthdays, shops, a request board; eleven fish; twelve kinds of forage; forty mine floors with ore, gems and four monsters
+- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and 29 goals
 - Saving every night and on demand, a farm file, co-op for 2 to 4 players, keyboard and mouse or a controller
 
 ### Last worked on
 
-- **Phase 6a: Hollow Village and fishing (2026-12-23), pushed.**
-  - **Map.** The map is now 104 tiles wide; the farm is x < 53 (`FARM_W`) and only the farm can be worked. The village is in `PLACE` in `src/world/map.js`; the square is a new ground type, `PAVE`. Saves from before (version 1, 56 tiles wide) have their tile keys moved in `readSave` (`OLD_MW`). `SAVE_V` is 2, `NET_V` 5.
-  - **Villagers** (`src/data/village.js`, rules in `src/systems/village.js`): Hazel (elder, by the board), Rowan (blacksmith, tool upgrades), Mira (florist, next season's seeds), Theo (fisherman, rods; fishes at the dock in the morning), Finn (carpenter, wood and stone), Clara (doctor, energy tonic). Where they are is worked out from the clock alone, along the streets (`villagerAt`), so co-op needs no syncing. In rain they skip the evening in the square.
-  - **Friendship** is per farmer (`f.friends`): talking once a day +15, a gift a day and two a week (loved +80, liked +45, other +20, disliked −30, ×3 on a birthday), a finished request +60. At 4 hearts each gives a present once.
-  - **Request board:** up to three requests, a new one most mornings, each for 3 days (`S.requests`). Anyone on the farm can finish one.
-  - **Fishing** (`src/fishing.js`, data `FISH`): face water with the rod, wait for the "!", then stop the marker in the bright part of the line three times; two misses and it gets away. Fish depend on pond or river, season, weather and time. Fishing level (per farmer) widens the bright part. The minigame runs on the player's own screen; the leader checks the catch is possible.
-  - **Tool upgrades moved** from the crafting page to Rowan at the forge (8 AM to 6 PM). The crafting page says so.
-  - New goals: visit the village, catch a fish, finish a request, 3 hearts with someone.
-- **Controller support (2026-12-23), pushed.** `src/core/pad.js`. Touching a controller switches to controller mode (`body.pad`): button pictures instead of keys (Xbox letters; PlayStation shapes and Switch names are picked from the controller's name), a hint bar in every page, LB and RB beside the hotbar, a highlight that moves to the nearest button in the direction pushed. A key or a mouse move switches back.
-- **Phase 5, advanced automation**, pushed the day before.
+- **Phase 6b: forest, mine, combat, smelting (2026-12-23).**
+  - **Map.** The map grew down to 74 rows (`MH`); only rows were added, so tile keys stayed the same and old saves load unchanged. Only x < `FARM_W` and y < `FARM_H` (41) can be worked. The forest is built in `buildMap` in `src/world/map.js`: a path from the south field, woods made with noise, a pond (counts as a pond for fishing), the sign and the cave (`PLACE.cave`). Forest grass that cannot be reached becomes woods, and `FOREST_OPEN` lists where forage may grow.
+  - **Forage** (`FORAGE` in `src/data/mine.js`): 10 to 15 each morning, in `S.objs` as `{ t: 'forage', id }`, picked with E.
+  - **The mine** (data `src/data/mine.js`, rules `src/systems/mine.js`, the player's side `src/mine.js`, art `src/art/mine.js`). A floor (30 by 22) is made from the seed, the day and the floor number (`mineFloor`), so everyone builds the same one without sending it. Rocks broken today are shared in `S.dug` and cleared each night. Two rocks per floor hide the way down. Floors 1 to 14 earth (copper, quartz), 15 to 29 frost (iron, jade), 30 to 40 ember (gold, ruby). Every tenth floor is quiet, with a chest (`MINE_CHESTS`, once per farm: iron sword, gold ore, hammer, starstone). `S.deep` is the deepest floor; the lift stops at every fifth reached. The first time down, Rowan leaves a wooden sword.
+  - **Combat.** Monsters (slime, bat, rock crab that hides as a rock, ember wisp that floats through walls) run on each player's own screen; only the loot goes through `run('mloot')`. Health (`Mine.hp`, 100) is also per screen, back to full every morning. Eating heals one and a half times the energy. At 0 you wake by the entrance with half your energy (`run('faint')`).
+  - **Furnace**: crafted from stone and copper ore, melts one ore into a bar in 90 minutes, works with chests and belts like the other machines.
+  - **Tools.** Upgrades now cost coins and 5 bars (copper, iron, gold). Gold is a new third level: hoe and can work three by five, the pickaxe clears three by three, and every gold tool takes half the energy. Rowan also sells the wooden sword and forges the iron sword and the hammer.
+  - **Co-op.** Positions carry the mine floor (`z`); the others are only drawn when on the same floor, and the leader keeps a player's farm position while they are underground. Saved in the mine, you load by the entrance. `NET_V` is 6.
+  - New goals: forage, go down the mine, melt a bar, beat 10 monsters, floor 10, the bottom.
+- **Phase 6a (village, fishing) and controller support**, pushed earlier the same day.
 
-**Tested:** the whole solo playthrough, now also: villagers' hours and that they walk only where people can walk, talking (once a day counts), a loved gift and the one-a-day rule, Finn's wood, Theo's rod (only one), casting from the dock, a bite, reeling in a fish, which fish can bite when, the request board, Hazel's present at 4 hearts, new requests, the journal's villager list, an old save moving onto the wider map, and a pretend controller (switching modes, the stick walking, Start, LB, the highlight, B, and a key switching back). In co-op: a visitor upgrades their own hoe at the forge, a visitor's gift counts only for their friendship, and both screens put Hazel in the same place. By hand in the browser: the village by day and in the evening, the panels, fishing.
+**Tested:** the whole solo playthrough, now also: the forest sign, forage growing only in the forest and in season, picking forage, that the forest cannot be farmed, the entrance and floor 1 with Rowan's sword, breaking a mine rock with the pickaxe (energy, ore, shared record), beating a slime with the sword, being hurt, eating to heal, the way down under a rock, being knocked out, the lift, the quiet floor 10 and its chest (only once), frost and ember caves, that a floor is the same every time it is built, that a rock cannot be taken twice, no skipping floors, crafting and using a furnace, a gold pickaxe and its energy, forging a hammer, the gold hoe's reach, reaching the bottom, and old or broken saves. In co-op: a visitor goes down the mine and gets the sword, the leader sees them leave the farm, both build the same floor, a rock the visitor breaks is gone for everyone, and coming back up. By hand in the browser: the forest, the entrance, digging, a fight, the three caves, the chest, Rowan's forge page.
 
-**Not tested:** a real controller (only a pretend one in the test; the button layout of real pads may differ), the stick in menus on a real pad, villagers walking into each other, a full week of villager days, sound (cast, bite), three or four players, small windows, long play. Gift tastes, prices, fish odds and friendship pace are first guesses.
+**Not tested:** a full climb to floor 40 by hand (the test jumps floors), how hard the deeper monsters are, a real controller in the mine, two players fighting on the same floor (each sees their own monsters), sound, long play. Ore amounts, monster strength, prices and the bar costs of upgrades are first guesses.
 
 ### Known problems
 
@@ -55,8 +55,9 @@ In the game:
 
 ## Next step
 
-1. Phase 6b: the forest (forage), the mine (floors, ore, gems), combat (a sword, slimes, bats), ore for Rowan's upgrades, and a third tool tier.
-2. Then phase 7 (full content: more crops, cooking, festivals, house upgrades) and phase 8 (polish). Play by hand along the way.
+1. Play the mine by hand for a while: is it too hard or too easy, is there enough ore, do the upgrades come at a good pace?
+2. Phase 7, full content: more crops, cooking, festivals, house upgrades, more villager events.
+3. Phase 8, polish. Play by hand along the way.
 
 Run both tests after every change: `node tools/test.mjs` and `node tools/coop-test.mjs`.
 
@@ -80,5 +81,6 @@ Left out on purpose for now: a house interior, fertilizer, music, the village (a
 
 - On the planter page, the chosen seed shows as a greyed button and the others as red ones. Clear enough, or should the choice be highlighted instead?
 - In co-op the coins are shared. Similar games found that some groups prefer separate money. Should there be a setting for it?
-- Tool upgrades now need Rowan, coins, stone and wood. Once the mine is in, should they need ore and take a day or two?
+- Monsters are each player's own. Should players on the same floor share them instead? It needs the leader to run them.
+- Should a tool upgrade take a day or two at the forge, as in many such games, instead of being instant?
 - Is a day of 14 real minutes about right?

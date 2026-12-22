@@ -7,7 +7,7 @@ const VILLAGERS = {
     name: 'Hazel', role: 'Village elder', bday: [0, 14],
     wear: { hat: 'none', extra: 'glasses', style: 'long', hair: 'grey', skin: 'fair', shirt: 'purple', pants: 'plum', tint: 'purple' },
     work: 'board', home: [61, 12], spots: { board: [78, 12, 'down'], square: [75, 18, 'right'] }, day: [[510, 'board'], [1020, 'square', 1], [1170, 'home']],
-    loves: ['cauliflower', 'cheese', 'pumpkin_jar'], likes: ['egg', 'milk', 'turnip_jar', 'potato_jar', 'cranberry_jar', 'perch'], hates: ['hay', 'stone', 'minnow'],
+    loves: ['cauliflower', 'cheese', 'pumpkin_jar', 'starstone'], likes: ['egg', 'milk', 'turnip_jar', 'potato_jar', 'cranberry_jar', 'perch', 'jade', 'hazelnut', 'snowdrop'], hates: ['hay', 'stone', 'minnow'],
     lines: [
       ['The board by the fountain is where people ask for help. Have a look now and then.', 'This village was busier once. A farm that works again might change that.', 'Do not let me keep you. Crops do not wait.'],
       ['Your grandmother grew cauliflower the size of a lamb. I still remember the smell of that field.', 'Rowan grumbles, but he has repaired every gate in this village for free.', 'When the bridge to the south fell, half the village stopped walking that way. Funny how small things close a place.'],
@@ -20,9 +20,9 @@ const VILLAGERS = {
     name: 'Rowan', role: 'Blacksmith', bday: [2, 9], shop: 'forge',
     wear: { hat: 'none', extra: 'beard', style: 'short', hair: 'black', skin: 'deep', shirt: 'orange', pants: 'black', tint: 'orange' },
     work: 'forge', home: [61, 26], spots: { forge: [61, 26, 'down'] }, day: [[480, 'forge'], [1080, 'home']],
-    loves: ['corn', 'cheese', 'eel'], likes: ['potato', 'egg', 'milk', 'trout', 'pike', 'stone'], hates: ['turnip', 'cranberry', 'hay'],
+    loves: ['corn', 'cheese', 'eel', 'gold_bar', 'ruby'], likes: ['potato', 'egg', 'milk', 'trout', 'pike', 'stone', 'copper_bar', 'iron_bar', 'quartz'], hates: ['turnip', 'cranberry', 'hay', 'slime'],
     lines: [
-      ['Tools. Bring me coins and stone and I make them better. That is all.', 'The forge is hot. Stand back.', 'Hm.'],
+      ['Tools. Bring me bars from the furnace and coins, and I make them better. That is all.', 'The forge is hot. Stand back.', 'Hm.'],
       ['A good hoe lasts a lifetime. A bad one lasts until Tuesday.', 'Copper first. Steel when you have earned it. The mine will give us better, one day.', 'You keep coming back. Most people do not.'],
       ['I made the gate at your farm, years ago. Glad somebody uses it again.', 'Sit. The fire is warm. You do not have to talk.', 'You are all right, farmer.']
     ],
@@ -33,7 +33,7 @@ const VILLAGERS = {
     name: 'Mira', role: 'Florist', bday: [0, 23], shop: 'flowers',
     wear: { hat: 'flowers', extra: 'freckles', style: 'tails', hair: 'pink', skin: 'peach', shirt: 'green', pants: 'rose', tint: 'blossom' },
     work: 'shop', home: [88, 12], spots: { shop: [88, 12, 'down'], square: [80, 18, 'left'] }, day: [[540, 'shop'], [1020, 'square', 1], [1200, 'home']],
-    loves: ['tomato', 'cranberry', 'cranberry_jar', 'sunfish'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'corn', 'pumpkin'], hates: ['stone', 'catfish', 'eel'],
+    loves: ['tomato', 'cranberry', 'cranberry_jar', 'sunfish', 'primrose', 'holly'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'corn', 'pumpkin', 'chamomile', 'snowdrop', 'raspberry'], hates: ['stone', 'catfish', 'eel', 'slime'],
     lines: [
       ['Hello! I sell seeds for the season that comes next, so you can be ready on the first day.', 'Every flower in my window was a seed somebody believed in.', 'You smell like soil. That is a compliment here!'],
       ['I am trying to grow a blue rose. Do not tell Hazel, she says it is impossible.', 'If you ever have spare tomatoes, I will trade you a smile for each.', 'The square looks so much nicer with people in it.'],
@@ -46,7 +46,7 @@ const VILLAGERS = {
     name: 'Theo', role: 'Fisherman', bday: [1, 5], shop: 'tackle',
     wear: { hat: 'beanie', extra: 'beard', style: 'curly', hair: 'auburn', skin: 'tan', shirt: 'teal', pants: 'denim', tint: 'teal' },
     work: 'porch', home: [88, 26], spots: { dock: [89, 33, 'down', [89, 26]], porch: [88, 26, 'down'] }, day: [[420, 'dock', 1], [960, 'porch'], [1260, 'home']],
-    loves: ['bass', 'goldfish', 'pumpkin'], likes: ['milk', 'corn', 'trout', 'carp', 'perch', 'egg'], hates: ['cranberry', 'cauliflower_jar'],
+    loves: ['bass', 'goldfish', 'pumpkin'], likes: ['milk', 'corn', 'trout', 'carp', 'perch', 'egg', 'morel', 'crabapple'], hates: ['cranberry', 'cauliflower_jar'],
     lines: [
       ['Fish are like people. Some bite, some think about it for a long time.', 'Want to fish? I sell rods at my porch in the afternoon.', 'Face the water, cast, wait. When it bites, stop the line in the bright part.'],
       ['Catfish only come out in the rain. Eels only at night. Fish keep their own hours.', 'The river is kinder than the pond. More fish, fewer mosquitoes.', 'My dad said there is a golden carp in your farm pond. I never saw it.'],
@@ -59,7 +59,7 @@ const VILLAGERS = {
     name: 'Finn', role: 'Carpenter', bday: [1, 18], shop: 'lumber',
     wear: { hat: 'cap', extra: 'none', style: 'short', hair: 'blond', skin: 'fair', shirt: 'red', pants: 'brown', tint: 'straw' },
     work: 'yard', home: [94, 12], spots: { yard: [94, 12, 'down'], square: [81, 19, 'left'] }, day: [[450, 'yard'], [1050, 'square', 1], [1170, 'home']],
-    loves: ['potato_jar', 'pumpkin', 'cheese'], likes: ['egg', 'milk', 'corn', 'tomato', 'wood', 'bass'], hates: ['hay', 'minnow', 'turnip'],
+    loves: ['potato_jar', 'pumpkin', 'cheese'], likes: ['egg', 'milk', 'corn', 'tomato', 'wood', 'bass', 'hazelnut', 'fern', 'pinecone'], hates: ['hay', 'minnow', 'turnip'],
     lines: [
       ['Need wood or stone? I sell both. Saves you chopping, gives me lunch money.', 'I am going to rebuild the bridge to the mountains one day. One day!', 'Hey hey! Farmer! Good to see you!'],
       ['Did you know a chest is just a box that believes in itself?', 'I built half the fences in this valley. The crooked ones are Rowan\'s.', 'Conveyor belts! Gears! The future is wood and gears.'],
@@ -72,7 +72,7 @@ const VILLAGERS = {
     name: 'Clara', role: 'Doctor', bday: [3, 10], shop: 'clinic',
     wear: { hat: 'none', extra: 'glasses', style: 'curly', hair: 'brown', skin: 'dark', shirt: 'white', pants: 'denim', tint: 'teal' },
     work: 'clinic', home: [67, 12], spots: { clinic: [67, 12, 'down'], square: [76, 13, 'down'] }, day: [[540, 'clinic'], [1080, 'square', 1], [1200, 'home']],
-    loves: ['winterroot', 'milk', 'trout'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'tomato', 'carp'], hates: ['hay', 'wood', 'pike'],
+    loves: ['winterroot', 'milk', 'trout', 'chamomile'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'tomato', 'carp', 'leek', 'morel', 'fern'], hates: ['hay', 'wood', 'pike', 'wing'],
     lines: [
       ['Farm work is hard on a back. My tonic gives you a second wind, when you need it.', 'Eat properly, sleep before two, and you will be fine.', 'Welcome to the village. I am Clara. I fix people.'],
       ['Most of my patients are Finn. He falls off things.', 'An egg a day is a good habit. Two is a better one.', 'Your hands look like a farmer\'s now. Calluses are just stories, healed.'],
@@ -87,7 +87,7 @@ const HOUSE_NAMES = { hazel: 'Hazel\'s house', clinic: 'The clinic', flowers: 'T
 const HOUSE_OWNER = { hazel: 'hazel', clinic: 'clara', flowers: 'mira', lumber: 'finn', forge: 'rowan', tackle: 'theo' };
 // What each shop sells. price: coins. "next season" lists seeds of the coming season at a little more than Elara asks
 const VSHOPS = {
-  forge: { name: 'Forge', tools: true },
+  forge: { name: 'Forge', tools: true, items: [{ id: 'sword', price: 250, one: true }, { id: 'iron_sword', cost: { coins: 1200, iron_bar: 5 }, one: true }, { id: 'hammer', cost: { coins: 4000, gold_bar: 5 }, one: true }] },
   flowers: { name: 'Flower shop', next: true },
   tackle: { name: 'Tackle', items: [{ id: 'rod', price: 400, one: true }] },
   lumber: { name: 'Lumber yard', items: [{ id: 'wood', price: 10 }, { id: 'stone', price: 15 }] },

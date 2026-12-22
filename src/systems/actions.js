@@ -1,5 +1,5 @@
 // What a click (swing, plant, place) and E (interact) do on a tile. Player movement and timing live in src/player.js.
-function spend(id) { P.energy = Math.max(0, P.energy - ITEMS[id].energy); if (P.energy === 0) Hook.toast('You are worn out. Eat something or go to bed', 'bad'); }
+function spend(id) { P.energy = Math.max(0, P.energy - toolEnergy(id)); if (P.energy === 0) Hook.toast('You are worn out. Eat something or go to bed', 'bad'); }
 
 // True if swinging this tool here would do something. Decides whether a click costs energy.
 function toolWorks(id, x, y) {
@@ -62,6 +62,7 @@ function interactAt(x, y) {
   if (s && ripe(s.crop)) return { text: `Harvest ${CROPS[s.crop.id].name.toLowerCase()}`, act: () => harvest(x, y) };
   if (s && s.crop && s.crop.dead) return { text: 'Clear withered crop', act: () => { s.crop = null; Hook.fx('leaf', x, y); Hook.sfx('rustle'); } };
   if (o) {
+    if (o.t === 'forage') return { text: `Pick ${ITEMS[o.id].name.toLowerCase()}`, low: 1, act: () => pickForage(x, y) };
     if (o.t === 'egg') return { text: 'Pick up egg', act: () => { if (give('egg', 1, o.q)) { delete S.objs[at(x, y)]; S.stats.eggs++; Hook.sfx('harvest'); Hook.fx('pop', x, y, { id: 'egg' }); } } };
     if (o.t === 'weed') return { text: 'Pull weeds', low: 1, act: () => pullWeed(x, y) };
     if (o.t === 'chest') return { text: 'Open chest', act: 'chest', k: at(x, y) };
@@ -82,6 +83,8 @@ function interactAt(x, y) {
   if (inRect(PLACE.bridgeSign, x, y) || (!S.bridge && onBridge(x, y))) return S.bridge ? { text: 'Read sign', act: 'southsign' } : { text: 'Look at the broken bridge', act: 'bridge' };
   if (inRect(PLACE.roadSign, x, y) || inRect(PLACE.villageSign, x, y)) return { text: 'Read sign', act: 'roadsign' };
   if (inRect(PLACE.board, x, y)) return { text: 'Read the request board', act: 'board' };
+  if (inRect(PLACE.cave, x, y)) return { text: 'Go into the mine', act: 'cave' };
+  if (inRect(PLACE.forestSign, x, y)) return { text: 'Read sign', act: 'forestsign' };
   for (const h of VILLAGE_HOUSES) if (inRect(PLACE[h], x, y)) return { text: `Look at ${HOUSE_NAMES[h].toLowerCase()}`, act: 'vhouse', k: h };
   return null;
 }
