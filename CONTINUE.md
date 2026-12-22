@@ -18,7 +18,7 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**The first playable version (plan section 26), co-op, phases 4 and 5, the first half of phase 6 (the village, villagers, friendship, shops, requests, fishing) and controller support are written, and they pass an automatic playthrough.** Phase 6a and controllers are **not committed or pushed yet**. Nobody has played it for a longer time by hand yet.
+**The first playable version (plan section 26), co-op, phases 4 and 5, the first half of phase 6 (the village, villagers, friendship, shops, requests, fishing) and controller support are written, and they pass an automatic playthrough.** Phase 6a and controllers are pushed (commit 3ea5f1e) and live. Nobody has played it for a longer time by hand yet.
 
 The goal the user set: a big game in the spirit of Stardew Valley, in size and depth, with its own world, characters, art and minigames (nothing copied). Before building, the design was checked against how such games usually do friendship, fishing, pacing and co-op.
 
@@ -34,7 +34,7 @@ In the game:
 
 ### Last worked on
 
-- **Phase 6a: Hollow Village and fishing (2026-12-23), not committed.**
+- **Phase 6a: Hollow Village and fishing (2026-12-23), pushed.**
   - **Map.** The map is now 104 tiles wide; the farm is x < 53 (`FARM_W`) and only the farm can be worked. The village is in `PLACE` in `src/world/map.js`; the square is a new ground type, `PAVE`. Saves from before (version 1, 56 tiles wide) have their tile keys moved in `readSave` (`OLD_MW`). `SAVE_V` is 2, `NET_V` 5.
   - **Villagers** (`src/data/village.js`, rules in `src/systems/village.js`): Hazel (elder, by the board), Rowan (blacksmith, tool upgrades), Mira (florist, next season's seeds), Theo (fisherman, rods; fishes at the dock in the morning), Finn (carpenter, wood and stone), Clara (doctor, energy tonic). Where they are is worked out from the clock alone, along the streets (`villagerAt`), so co-op needs no syncing. In rain they skip the evening in the square.
   - **Friendship** is per farmer (`f.friends`): talking once a day +15, a gift a day and two a week (loved +80, liked +45, other +20, disliked −30, ×3 on a birthday), a finished request +60. At 4 hearts each gives a present once.
@@ -42,7 +42,7 @@ In the game:
   - **Fishing** (`src/fishing.js`, data `FISH`): face water with the rod, wait for the "!", then stop the marker in the bright part of the line three times; two misses and it gets away. Fish depend on pond or river, season, weather and time. Fishing level (per farmer) widens the bright part. The minigame runs on the player's own screen; the leader checks the catch is possible.
   - **Tool upgrades moved** from the crafting page to Rowan at the forge (8 AM to 6 PM). The crafting page says so.
   - New goals: visit the village, catch a fish, finish a request, 3 hearts with someone.
-- **Controller support (2026-12-23), not committed.** `src/core/pad.js`. Touching a controller switches to controller mode (`body.pad`): button pictures instead of keys (Xbox letters; PlayStation shapes and Switch names are picked from the controller's name), a hint bar in every page, LB and RB beside the hotbar, a highlight that moves to the nearest button in the direction pushed. A key or a mouse move switches back.
+- **Controller support (2026-12-23), pushed.** `src/core/pad.js`. Touching a controller switches to controller mode (`body.pad`): button pictures instead of keys (Xbox letters; PlayStation shapes and Switch names are picked from the controller's name), a hint bar in every page, LB and RB beside the hotbar, a highlight that moves to the nearest button in the direction pushed. A key or a mouse move switches back.
 - **Phase 5, advanced automation**, pushed the day before.
 
 **Tested:** the whole solo playthrough, now also: villagers' hours and that they walk only where people can walk, talking (once a day counts), a loved gift and the one-a-day rule, Finn's wood, Theo's rod (only one), casting from the dock, a bite, reeling in a fish, which fish can bite when, the request board, Hazel's present at 4 hearts, new requests, the journal's villager list, an old save moving onto the wider map, and a pretend controller (switching modes, the stick walking, Start, LB, the highlight, B, and a key switching back). In co-op: a visitor upgrades their own hoe at the forge, a visitor's gift counts only for their friendship, and both screens put Hazel in the same place. By hand in the browser: the village by day and in the evening, the panels, fishing.
@@ -55,9 +55,8 @@ In the game:
 
 ## Next step
 
-1. Commit and push phase 6a and controller support (ask first).
-2. Phase 6b: the forest (forage), the mine (floors, ore, gems), combat (a sword, slimes, bats), ore for Rowan's upgrades, and a third tool tier.
-3. Then phase 7 (full content: more crops, cooking, festivals, house upgrades) and phase 8 (polish). Play by hand along the way.
+1. Phase 6b: the forest (forage), the mine (floors, ore, gems), combat (a sword, slimes, bats), ore for Rowan's upgrades, and a third tool tier.
+2. Then phase 7 (full content: more crops, cooking, festivals, house upgrades) and phase 8 (polish). Play by hand along the way.
 
 Run both tests after every change: `node tools/test.mjs` and `node tools/coop-test.mjs`.
 
