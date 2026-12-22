@@ -61,7 +61,7 @@ try {
   await hours(3); await p.key('KeyE'); check('the stall opens', await panel() === 'shop', await panel()); await shot('07-stall');
   coins = await ev('S.coins'); await tap('[data-id=sprinkler][data-n="1"]'); check('bought a sprinkler', await have('sprinkler') === 1 && await ev('S.coins') === coins - 220);
   await tap('[data-id=potato_seed][data-n="5"]'); await tap('[data-id=hay][data-n="5"]'); check('bought seeds and hay', await have('potato_seed') === 5 && await have('hay') >= 5); check('no hen without a coop', await ev(`document.querySelector('[data-do=hen]').disabled`)); await p.key('Escape'); check('Escape closes the stall', !await panel());
-  await choose('sprinkler'); await stand(19, 15, 'up'); await shot('08-sprinkler-reach'); await clickTile(19, 14); check('sprinkler placed', await ev(`objAt(19, 14)?.t`) === 'sprinkler');
+  await choose('sprinkler'); await stand(19, 15, 'up'); const spot = await ev(`JSON.stringify([objAt(19, 14), soilAt(19, 14), TERRAIN[at(19, 14)], canPlace(19, 14, 'sprinkler')])`); await shot('08-sprinkler-reach'); await clickTile(19, 14); check('sprinkler placed', await ev(`objAt(19, 14)?.t`) === 'sprinkler', spot);
   await choose('hoe'); await stand(18, 15, 'up'); await clickTile(18, 14); await stand(20, 15, 'up'); await clickTile(20, 14);
   await choose('potato_seed'); await stand(18, 15, 'up'); await clickTile(18, 14); await stand(20, 15, 'up'); await clickTile(20, 14);
 

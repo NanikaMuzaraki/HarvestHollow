@@ -98,7 +98,7 @@ function house(b) {
     <h3>Equipment</h3>${Object.entries(UPGRADES).map(([id, u]) => gear(id, u)).join('')}<p class="${chests ? '' : 'note'}">${chests ? `${chests === 1 ? 'A chest stands' : chests + ' chests stand'} outside the gate.` : 'Feeder and collector need a storage chest right outside the gate.'}</p></div>`;
 }
 const hoursLeft = m => { const h = Math.floor(m.left / 60), q = m.left % 60; return `${h ? h + ' h ' : ''}${q ? q + ' min' : ''}`.trim(); };
-const toggles = (k, m) => `<div class="row"><button class="switch ${m.on ? 'on' : ''}" data-do="toggle" data-k="${k}" data-what="on" aria-pressed="${!!m.on}"><i></i>Takes new crops</button><button class="switch ${m.auto ? 'on' : ''}" data-do="toggle" data-k="${k}" data-what="auto" aria-pressed="${!!m.auto}"><i></i>Uses chests beside it</button></div>`;
+const toggles = (k, m) => `<div class="row"><button class="switch ${m.on ? 'on' : ''}" data-do="toggle" data-k="${k}" data-what="on" aria-pressed="${!!m.on}"><i></i>Takes new ${MACHINES[m.t].takes || 'things'}</button><button class="switch ${m.auto ? 'on' : ''}" data-do="toggle" data-k="${k}" data-what="auto" aria-pressed="${!!m.auto}"><i></i>Uses chests beside it</button></div>`;
 const packetColour = id => ({ turnip_seed: '#985a9f', potato_seed: '#87553a', cauliflower_seed: '#338789', tomato_seed: '#b63c35', corn_seed: '#a8762a', pumpkin_seed: '#b85425', cranberry_seed: '#9e3034', winterroot_seed: '#4c8ba0', sprinkler: '#22606a', hay: '#a8762a' })[id] || '#3a7a37';
 const nameField = () => `<label class="field">Your name <input data-set="name" maxlength="14" value="${esc(farmerName)}" autocomplete="off"></label>`;
 const netNote = () => Net.note ? `<p class="note ${Net.bad ? 'bad' : ''}" role="status">${esc(Net.note)}</p>` : '';

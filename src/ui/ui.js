@@ -38,10 +38,10 @@ const UI = {
   draw() {
     const p = $('#panel'); if (!this.panel) return; if (p.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && this.html) return;
     const body = PANELS[this.panel] && PANELS[this.panel](this.arg); if (!body) return this.close(); if (body === this.html) return;
-    const old = p.querySelector('.scroll'), y = old ? old.scrollTop : 0, a = document.activeElement, all = () => [...p.querySelectorAll('button,input')], n = p.contains(a) ? all().indexOf(a) : -1, tip = $('#tip') ? $('#tip').innerHTML : '';
+    const old = p.querySelector('.scroll'), y = old ? old.scrollTop : 0, a = document.activeElement, all = () => [...p.querySelectorAll('button,input')], n = p.contains(a) ? all().indexOf(a) : -1, sig = e => JSON.stringify({ ...e.dataset }), was = n >= 0 && Object.keys(a.dataset).length ? sig(a) : '', tip = $('#tip') ? $('#tip').innerHTML : '';
     this.html = body; const hint = Pad.active ? `<p class="padhint">${Pad.key('a')} choose ${/slot/.test(body) ? `${Pad.key('x')} move one ` : ''}${Pad.key('b')} close${this.panel === 'book' ? ` ${Pad.key('lb')}${Pad.key('rb')} pages` : ''}</p>` : '';
     p.innerHTML = `<div class="sheet ${this.panel} ${this.panel === 'book' ? 't-' + this.tab : ''} ${this.enter ? 'enter' : ''}" role="dialog" aria-modal="true">${body}${hint}</div>`; this.enter = false; p.hidden = false;
-    const s = p.querySelector('.scroll'); if (s) s.scrollTop = y; if (n >= 0 && all()[n]) all()[n].focus({ preventScroll: true }); if (tip && $('#tip')) $('#tip').innerHTML = tip;
+    const s = p.querySelector('.scroll'); if (s) s.scrollTop = y; if (n >= 0) { const l = all(), same = was && l.filter(e => sig(e) === was && !e.disabled), e = same && same.length === 1 ? same[0] : l[n]; if (e) e.focus({ preventScroll: true }); }   // the same button if it is still there, else the one in the same place if (tip && $('#tip')) $('#tip').innerHTML = tip;
   },
   click(e, right) {
     const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const d = b.dataset, one = right || e.shiftKey; if (right && d.do !== 'slot') return;
