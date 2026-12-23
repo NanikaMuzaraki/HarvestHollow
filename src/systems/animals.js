@@ -1,32 +1,32 @@
 // Hens live in the coop, cows in the barn. Both buildings have a hay trough, and can be fitted with an auto feeder and an auto collector (UPGRADES)
 const HEN_NAMES = ['Clementine', 'Dot', 'Marigold', 'Biscuit', 'Pepper', 'Juniper', 'Waffle', 'Mabel'];
-const COW_NAMES = ['Daisy', 'Buttercup', 'Clover', 'Bramble', 'Hazel', 'Maple', 'Peony', 'Rosie'];
 const HOUSES = {
   coop: { name: 'Coop', animal: 'hen', many: 'hens', list: s => s.coop.hens, max: MAX_HENS, cost: COOP_COST, gate: PLACE.gate },
-  barn: { name: 'Barn', animal: 'cow', many: 'cows', list: s => s.barn.cows, max: MAX_COWS, cost: BARN_COST, gate: PLACE.fieldGate }
+  barn: { name: 'Barn', animal: 'cow', many: 'animals', list: s => s.barn.cows, max: MAX_COWS, cost: BARN_COST, gate: PLACE.fieldGate }
 };
 function rebuild(b) { const h = S[b]; if (h.built || !pay(HOUSES[b].cost)) return false; h.built = true; h.hay = 5; Hook.sfx('build'); checkGoals(); return true; }
 const buildCoop = () => rebuild('coop');
-function buyAnimal(b) {
-  const H = HOUSES[b], list = H.list(S), price = b === 'coop' ? HEN_COST : COW_COST, names = b === 'coop' ? HEN_NAMES : COW_NAMES;
+function buyAnimal(b, kind = 'cow') {
+  if (!Object.hasOwn(BARN_KINDS, kind)) return false; const K = BARN_KINDS[kind], H = HOUSES[b], list = H.list(S), price = b === 'coop' ? HEN_COST : K.price, names = b === 'coop' ? HEN_NAMES : K.names;
   if (!S[b].built || list.length >= H.max) return false;
   if (S.coins < price) { Hook.toast('Not enough coins'); return false; }
   S.coins -= price;
   const used = list.map(a => a.name), name = pick(names.filter(n => !used.includes(n)));
-  list.push(b === 'coop' ? { name, v: list.length % 3, love: 30, petted: 0 } : { name, v: list.length % 3, love: 30, petted: 0, milk: 0 });
-  Hook.sfx(b === 'coop' ? 'cluck' : 'moo'); Hook.toast(`${name} is waiting by the ${b}`, 'good'); return true;
+  list.push(b === 'coop' ? { name, v: list.length % 3, love: 30, petted: 0 } : { name, v: list.length % 3, love: 30, petted: 0, milk: 0, kind });
+  Hook.sfx(b === 'coop' ? 'cluck' : animalSound(kind)); Hook.toast(`${name} is waiting by the ${b}`, 'good'); return true;
 }
 const buyHen = () => buyAnimal('coop');
 function fillTrough(b = 'coop') {
   const n = Math.min(countOf('hay'), TROUGH - S[b].hay); if (n <= 0) return 0;
   takeFrom(P.inv, 'hay', n); S[b].hay += n; Hook.sfx('plop'); return n;
 }
-function petAnimal(a, b = 'coop') { if (a.petted) return false; a.petted = 1; a.love = Math.min(100, a.love + 8); Hook.sfx(b === 'coop' ? 'cluck' : 'moo'); return true; }
+function petAnimal(a, b = 'coop') { if (a.petted) return false; a.petted = 1; a.love = Math.min(100, a.love + 8); Hook.sfx(b === 'coop' ? 'cluck' : animalSound(a.kind)); return true; }
+const animalSound = kind => kind === 'goat' || kind === 'sheep' ? 'baa' : 'moo';
 const petHen = h => petAnimal(h, 'coop');
-// Milk is ready in the morning after a cow has eaten. milk: 0 none, otherwise quality + 1
+// Milk or wool is ready in the morning after an animal has eaten. milk: 0 none, otherwise quality + 1
 function milkCow(c, x, y) {
-  if (!c.milk) return false; if (!give('milk', 1, c.milk - 1)) return false;
-  c.milk = 0; S.stats.milk++; Hook.sfx('milk'); if (x != null) Hook.fx('pop', x, y, { id: 'milk' }); checkGoals(); return true;
+  const id = barnKind(c).item; if (!c.milk) return false; if (!give(id, 1, c.milk - 1)) return false;
+  c.milk = 0; if (id !== 'wool') S.stats.milk++; Hook.sfx(id === 'wool' ? 'rustle' : 'milk'); if (x != null) Hook.fx('pop', x, y, { id }); checkGoals(); return true;
 }
 function buyUpgrade(b, what) {
   const h = S[b], u = UPGRADES[what]; if (!h || !HOUSES[b] || !u || !h.built || h[what] || !pay(u.cost)) return false;
@@ -65,16 +65,16 @@ function henNight(r = Math.random) {
   }
   return hungry;
 }
-// Overnight every cow that eats has milk ready in the morning. Returns how many went hungry.
+// Overnight every animal in the barn that eats has milk (a sheep: wool, every second day) ready in the morning. Returns how many went hungry.
 function cowNight(r = Math.random) {
   let hungry = 0; autoFeed('barn');
   for (const c of S.barn.cows) {
     c.petted = 0;
     if (S.barn.hay <= 0) { hungry++; c.love = Math.max(0, c.love - 15); continue; }
     S.barn.hay--; c.love = Math.min(100, c.love + 2);
-    const q = quality(c.love, r() * 100);
-    if (c.milk && collect('barn', 'milk', c.milk - 1)) { S.stats.milk++; c.milk = 0; }   // yesterday's, if nobody came for it
-    if (!c.milk) { if (collect('barn', 'milk', q)) S.stats.milk++; else c.milk = q + 1; }
+    const q = quality(c.love, r() * 100), K = barnKind(c), one = K.item === 'wool' ? 0 : 1;
+    if (c.milk && collect('barn', K.item, c.milk - 1)) { S.stats.milk += one; c.milk = 0; }   // yesterday's, if nobody came for it
+    if (!c.milk && S.day % K.every === 0) { if (collect('barn', K.item, q)) S.stats.milk += one; else c.milk = q + 1; }
   }
   return hungry;
 }

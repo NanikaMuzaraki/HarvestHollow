@@ -23,6 +23,7 @@ function readSave(text) {
     .map(q => ({ v: q.v, id: q.id, n: Math.floor(q.n), pay: Math.floor(Math.min(q.pay, 1e5)), until: Math.floor(+q.until) || 0 }));
   const flag = v => v ? 1 : 0, love = v => clamp(+v || 0, 0, 100);
   out.house = clamp(Math.floor(+d.house) || 0, 0, HOUSE_LEVELS.length - 1);
+  out.story = clamp(Math.floor(+d.story) || 0, 0, STORY.length);
   out.deep = clamp(Math.floor(+d.deep) || 0, 0, MINE_BOTTOM); out.chests = Object.fromEntries(Object.keys(MINE_CHESTS).filter(f => isObj(d.chests) && d.chests[f]).map(f => [f, 1]));
   out.dug = {}; if (isObj(d.dug)) for (const f in d.dug) { const n = +f; if (Number.isInteger(n) && n >= 1 && n <= MINE_BOTTOM && Array.isArray(d.dug[f])) out.dug[n] = d.dug[f].filter(k => Number.isInteger(k) && k >= 0 && k < MINE_W * MINE_H).slice(0, MINE_W * MINE_H); }
   for (const b of ['coop', 'barn']) {                            // same keys in the same order as a new farm
@@ -30,7 +31,7 @@ function readSave(text) {
     const list = b === 'coop' ? 'hens' : 'cows'; o[list] = Array.isArray(h[list]) ? h[list] : [];
   }
   out.coop.hens = out.coop.hens.slice(0, MAX_HENS).map(h => ({ name: cleanText(h.name, 14) || 'Hen', v: h.v % 3 || 0, love: love(h.love), petted: flag(h.petted) }));
-  out.barn.cows = out.barn.cows.slice(0, MAX_COWS).map(c => ({ name: cleanText(c && c.name, 14) || 'Cow', v: (c && c.v) % 3 || 0, love: love(c && c.love), petted: flag(c && c.petted), milk: clamp((c && c.milk) | 0, 0, 3) }));
+  out.barn.cows = out.barn.cows.slice(0, MAX_COWS).map(c => ({ name: cleanText(c && c.name, 14) || 'Cow', v: (c && c.v) % 3 || 0, love: love(c && c.love), petted: flag(c && c.petted), milk: clamp((c && c.milk) | 0, 0, 3), kind: c && Object.hasOwn(BARN_KINDS, c.kind) ? c.kind : 'cow' }));
   const slot = s => s && Object.hasOwn(ITEMS, s.id) && s.n > 0 ? { id: s.id, n: Math.floor(+s.n), q: QUALITY[s.q] ? +s.q : 0 } : null;
   const clean = (box, size) => Array.from({ length: size }, (_, i) => slot(box && box[i]));
   out.bin = clean(out.bin, 30); out.farmers = {};

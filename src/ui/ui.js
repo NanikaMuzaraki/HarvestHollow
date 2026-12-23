@@ -16,8 +16,9 @@ const UI = {
     $('#clock').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) { document.activeElement.blur(); this.book(b.dataset.tab); } });
     const tip = e => { const b = e.target.closest && e.target.closest('[data-tip]'), t = $('#tip'); if (t && b) { const [a, c] = b.dataset.tip.split('|'); t.innerHTML = `<b>${esc(a)}</b> ${esc(c)}`; } };
     $('#panel').addEventListener('pointerover', tip); $('#panel').addEventListener('focusin', tip);
-    $('#panel').addEventListener('input', e => { const f = e.target.dataset.set; if (f === 'vol') { Snd.vol = e.target.value / 100; keep('harvest-hollow-volume', String(Snd.vol)); Snd.play('click'); } if (f === 'code') e.target.value = cleanCode(e.target.value); });
+    $('#panel').addEventListener('input', e => { const f = e.target.dataset.set; if (f === 'vol') { Snd.vol = e.target.value / 100; keep('harvest-hollow-volume', String(Snd.vol)); Snd.play('click'); } if (f === 'music') { Music.vol = e.target.value / 100; keep('harvest-hollow-music', String(Music.vol)); } if (f === 'code') e.target.value = cleanCode(e.target.value); });
     $('#panel').addEventListener('change', e => { if (e.target.dataset.set === 'name') { setFarmerName(e.target.value); e.target.value = farmerName; if (Net.status === 'in') Net.send('hi', Co.hello()); } });
+    $('#cut').addEventListener('click', e => Cut.click(e));
     $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) Game.importFile(await f.text()); });
   },
   // ---- keys: returns true when the key was for the interface ----
@@ -73,7 +74,7 @@ const UI = {
   frame() {
     document.body.classList.toggle('playing', Game.on); if (this.dirty) { this.dirty = false; if (Game.on) this.hud(); this.draw(); if (!Game.on) this.titleMenu(); }
     if (!Game.on) return;
-    const a = !this.panel && !Me.inBed() && Me.target(false); this.put('#prompt', a ? (a.act ? Pad.key('x', 'E') : '') + `<span>${esc(a.text)}</span>` : ''); $('#prompt').hidden = !a;
+    const a = !this.panel && !Cut.on && !Me.inBed() && Me.target(false); this.put('#prompt', a ? (a.act ? Pad.key('x', 'E') : '') + `<span>${esc(a.text)}</span>` : ''); $('#prompt').hidden = !a;
     this.names();
   },
   hud() {
@@ -84,7 +85,7 @@ const UI = {
     const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${canSize()}</em>` : ITEMS[s.id].eat ? ` <em>${Pad.key('y', 'F')} eat</em>` : ''}` : '');
     $('#hotbar').dataset.lb = Pad.active ? Pad.name('lb') : ''; $('#hotbar').dataset.rb = Pad.active ? Pad.name('rb') : '';
     this.put('#hotbar', P.inv.slice(0, HOTBAR).map((q, i) => slotHTML(q, 'hot', i, i === P.sel ? 'on' : '').replace('</button>', `<u>${(i + 1) % 10}</u></button>`)).join(''));
-    const g = currentGoal(), n = g && Math.min(g.now(S), g.max); this.put('#goal', g ? `<b>${esc(g.text)}</b>${g.max > 1 ? `<em>${n}/${g.max}</em>` : ''}<p>${esc(g.hint)}</p>` : ''); $('#goal').hidden = !g;
+    const sp = storyPart(), g = currentGoal(), n = g && Math.min(g.now(S), g.max); this.put('#goal', (g ? `<b>${esc(g.text)}</b>${g.max > 1 ? `<em>${n}/${g.max}</em>` : ''}<p>${esc(g.hint)}</p>` : '') + (sp ? `<p class="tale"><img class="px" src="${Art.url.lantern}" alt="Story:"> ${esc(sp.task)}${sp.stat ? ` (${storyStat(sp)}/${sp.stat[2]})` : ''}</p>` : '')); $('#goal').hidden = !g && !sp;
     const inn = Me.inBed(); $('#bedbar').hidden = !inn; if (inn) this.put('#bedbar', `<b>Tucked in</b><span>${Object.keys(S.beds).length} of ${Co.present().length} farmers are in bed. The night starts when everyone is.</span><button data-do="getup">Get up again</button>`);
     this.put('#party', Net.status === 'in' ? [myPid, ...[...Co.mates.values()].map(m => m.pid)].filter(p => S.farmers[p]).map(p => `<span><i style="background:${LOOKS[S.farmers[p].look & 3].tag}"></i>${esc(S.farmers[p].name)}${p in S.beds ? ' (in bed)' : ''}</span>`).join('') : '');
   },

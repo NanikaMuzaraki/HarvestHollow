@@ -88,7 +88,7 @@ function interactAt(x, y) {
   if (inRect(PLACE.board, x, y)) return { text: 'Read the request board', act: 'board' };
   if (inRect(PLACE.cave, x, y)) return { text: 'Go into the mine', act: 'cave' };
   if (inRect(PLACE.forestSign, x, y)) return { text: 'Read sign', act: 'forestsign' };
-  for (const h of VILLAGE_HOUSES) if (x === PLACE[h].door[0] && y === PLACE[h].door[1] - 1) return { text: lockedUp(h) ? 'Locked for the night' : `Go into ${HOUSE_NAMES[h].replace(/^The /, 'the ')}`, act: 'door', go: () => Door.enter(h) };
+  for (const h of VILLAGE_HOUSES) if (x === PLACE[h].door[0] && y === PLACE[h].door[1] - 1) return { text: lockedUp(h) ? h === 'hall' ? 'Look at the boarded hall' : 'Locked for the night' : `Go into ${HOUSE_NAMES[h].replace(/^The /, 'the ')}`, act: 'door', go: () => Door.enter(h) };
   for (const h of VILLAGE_HOUSES) if (inRect(PLACE[h], x, y)) return { text: `Look at ${HOUSE_NAMES[h].toLowerCase()}`, act: 'vhouse', k: h };
   return null;
 }

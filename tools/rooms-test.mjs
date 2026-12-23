@@ -7,7 +7,7 @@ const check = (what, ok, got) => { console.log((ok ? 'ok    ' : 'FAIL  ') + what
 const b = await launch(); try {
   const p = await b.page('file://' + join(root, 'index.html'), 1200, 700), ev = p.eval, shot = async n => { if (shots) await p.shot(join(shots, n + '.png')); };
   const stand = async (x, y, dir) => { await ev(`P.x = ${x} * TILE + 8; P.y = ${y} * TILE + 12; P.dir = '${dir}'; View.camera(P.x, P.y, 0)`); await sleep(60); };
-  await ev(`Game.fresh(); S.weather = 'sun'; S.next = 'sun'; S.day = 4; S.min = 720`); await sleep(100);
+  await ev(`Game.fresh(); S.story = STORY.length; S.weather = 'sun'; S.next = 'sun'; S.day = 4; S.min = 720`); await sleep(100);
   // ---- every room ----
   const plan = await ev(`(() => { const out = [];
     const rooms = [...ROOM_NAMES.map(n => [n, 0, []]), ['house', 1, []], ['house', 2, []], ...DATEABLE.map(id => ['house', 2, [id]]), ['house', 2, DATEABLE.slice(0, 4)], ['house', 2, DATEABLE.slice(2)], ['house', 0, DATEABLE.slice(0, 4)], ['house', 1, DATEABLE.slice(0, 4)]], keep = S.farmers;
@@ -29,7 +29,7 @@ const b = await launch(); try {
   await ev(`Object.assign(P, insideSpot('inn'))`); await ev(`P.y += TILE`); await sleep(120); check('walking onto the mat leaves', await ev(`!roomHere() && P.dir === 'down'`));
   await ev('S.min = 1330'); { const [x, y] = await ev(`doorOf('inn')`); await stand(x, y, 'up'); await p.key('KeyE'); await sleep(60); } check('doors are locked at night', await ev(`!roomHere() && lockedUp('inn') && !lockedUp('house')`));
   // ---- who is where ----
-  const who = await ev(`(() => { const out = []; S.weather = 'sun'; for (const id in VILLAGERS) { const v = VILLAGERS[id], h = OWNER_HOUSE[id]; if (!ROOMS[h].work) continue; for (const w of ['sun', 'rain']) { S.weather = w; for (let m = 360; m < 1300; m += 10) { S.min = m; const p = villagerAt(id); if (p.spot !== v.work || p.walk) continue; const want = w === 'rain' || INDOOR_WORK.includes(id); if (!!p.inside !== want || (want && p.room !== h)) out.push([id, w, m]); if (!atWork(id)) out.push([id, 'not at work', m]); } } } S.weather = 'sun'; S.min = 720; return out; })()`);
+  const who = await ev(`(() => { const out = []; S.weather = 'sun'; for (const id in VILLAGERS) { const v = VILLAGERS[id], d = deskOf(v), h = d && d[0]; if (!d) continue; for (const w of ['sun', 'rain']) { S.weather = w; for (let m = 360; m < 1300; m += 10) { S.min = m; const p = villagerAt(id); if (p.spot !== v.work || p.walk) continue; const want = w === 'rain' || INDOOR_WORK.includes(id); if (!!p.inside !== want || (want && p.room !== h)) out.push([id, w, m]); if (!atWork(id)) out.push([id, 'not at work', m]); } } } S.weather = 'sun'; S.min = 720; return out; })()`);
   check('some work indoors, the rest come in when it rains', !who.length, who.slice(0, 5));
   await ev(`(() => { const r = roomPlan('bakery'); Object.assign(P, roomXY('bakery', [5, 4, 'up'])); View.camera(P.x, P.y, 0); })()`); await p.key('KeyE'); await sleep(100); check('Agnes serves over the counter', await ev(`UI.panel === 'villager' && UI.arg !== null && !!document.querySelector('[data-do=vbuy]')`)); await shot('r-counter'); await p.key('Escape');
   // ---- home ----

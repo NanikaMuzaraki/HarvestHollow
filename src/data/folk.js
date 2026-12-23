@@ -2,7 +2,7 @@
 Object.assign(VILLAGERS, {
   luna: {
     name: 'Luna', role: 'Librarian', bday: [2, 21],
-    wear: { hat: 'none', extra: 'scarf', style: 'long', hair: 'blue', skin: 'warm', shirt: 'purple', pants: 'black', tint: 'purple' },
+    wear: { hat: 'none', extra: 'scarf', style: 'long', hair: 'blue', skin: 'fair', shirt: 'purple', pants: 'black', tint: 'purple' },
     work: 'library', home: [80, 41], spots: { library: [80, 41, 'down'], bench: [78, 47, 'down'] }, day: [[600, 'library'], [1020, 'bench', 1], [1290, 'home']],
     loves: ['starstone', 'frostberry', 'jade', 'berry_tart'], likes: ['snowdrop', 'chamomile', 'quartz', 'cranberry_jar', 'milk', 'yam', 'icefish', 'honey_bun'], hates: ['slime', 'hay', 'catfish'],
     lines: [
@@ -41,7 +41,7 @@ Object.assign(VILLAGERS, {
   },
   silas: {
     name: 'Silas', role: 'Retired captain', bday: [3, 19], shop: 'cottage',
-    wear: { hat: 'cap', extra: 'beard', style: 'short', hair: 'grey', skin: 'warm', shirt: 'teal', pants: 'denim', tint: 'teal' },
+    wear: { hat: 'cap', extra: 'beard', style: 'short', hair: 'white', skin: 'warm', shirt: 'teal', pants: 'denim', tint: 'teal' },
     work: 'cottage', home: [95, 41], spots: { cottage: [95, 41, 'down'], shore: [84, 47, 'down'] }, day: [[480, 'shore', 1], [780, 'cottage'], [1080, 'home']],
     loves: ['eel', 'pike', 'goldfish', 'fish_stew'], likes: ['bass', 'trout', 'carp', 'perch', 'potato', 'bread', 'cheese', 'tonic', 'crabapple'], hates: ['milk', 'primrose', 'hay'],
     lines: [
@@ -65,41 +65,41 @@ const DOING = { rowan: { forge: 'hammer' }, mira: { shop: 'can' }, finn: { yard:
 // ---- the profile page ----
 const ABOUT = {
   hazel: { story: 'She has kept the village book for thirty years: who was born, who left, what the harvest was. Lately she has been worried about the blank pages.', family: 'Silas is her younger brother.' },
-  rowan: { story: 'Says little, repairs everything. He came for one winter, eleven years ago, and never explained why he stayed.', family: 'No family here. Agnes has decided otherwise.' },
+  rowan: { story: 'Says little, repairs everything. He came for one winter, ten years ago, and never explained why he stayed.', family: 'No family here. Agnes has decided otherwise.' },
   mira: { story: 'Talks to seeds and expects an answer. She is trying to grow a blue rose, and everyone but her has given up on it.', family: 'Finn is her cousin. They grew up in the same treehouse.' },
   theo: { story: 'Never hurries. He knows every bend of the river and avoids talking about the sea, which took his father\'s boat.', family: 'Agnes is his mother.' },
   finn: { story: 'Builds first and measures later. He has forty plans for the village in a drawer, and shows them to nobody.', family: 'Mira is his cousin.' },
   clara: { story: 'Left a big hospital in the city for one room and a bell on the door. She looks after everyone and forgets lunch.', family: 'Her parents write from the city every week. She answers every other week.' },
   luna: { story: 'Runs the library and writes down the night sky. People think she is mysterious. She is mostly shy.', family: 'She came alone, with four crates of books. Silas carried them in.' },
-  jasper: { story: 'Won the inn in a card game, he says. In truth he bought it with everything he had, and is a little afraid it shows.', family: 'A sister on the coast, who sings much better, he says.' },
-  agnes: { story: 'Feeds the village and runs it from behind the counter. Her door is open before the sun is up.', family: 'Theo is her son.' },
+  jasper: { story: 'Won the inn in a card game, he says. In truth he bought it with everything he had, and is a little afraid it shows.', family: 'Vesper, the singer, is his older sister. She taught him his four songs, and he burns her toast.' },
+  agnes: { story: 'Feeds the village and runs it from behind the counter. Her door is open before the sun is up.', family: 'Theo is her son. Her husband was a fisherman, and the river still has him.' },
   silas: { story: 'Forty years a captain. He tells wonderful stories, and leaves one ship out of them.', family: 'Hazel is his older sister.' }
 };
 // ---- scenes. at: hearts needed. lines: [mood, text]. ask: two or three answers, each [what you say, points, mood, what they answer] ----
 const SCENES = {
   hazel: [
-    { at: 2, name: 'The village book', lines: [['calm', 'Come, sit. I want to show you something. This is the village book. Everyone who ever lived here is in it.'], ['calm', 'Here is your grandmother. "Arrived in the rain, with a goat." The goat has its own line.'], ['sad', 'And here is where the pages turn thin. Nobody arrived for nine years. I kept writing the date, all the same.'], ['happy', 'I would like to write you in properly. What shall I put?']],
+    { at: 2, name: 'The village book', lines: [['calm', 'Come, sit. I want to show you something. This is the village book. Everyone who ever lived here is in it.'], ['calm', 'Here is your grandmother. "Arrived in the rain, with a goat." The goat has its own line.'], ['sad', 'And here is where the pages turn thin. After the hall went dark there is one name a year, and some years there is only the date. I kept writing the date, all the same.'], ['happy', 'I would like to write you in properly. What shall I put?']],
       ask: [['Arrived to stay.', 40, 'happy', 'Arrived to stay. There. The ink is hardly keeping up with my hand.'], ['Arrived with no goat.', 40, 'surprised', 'Ha! No goat. Your grandmother would be appalled. It goes in the book.']] },
     { at: 5, name: 'What an elder is for', lines: [['calm', 'They made me elder because I was the oldest one who came to the meeting. Did you know that?'], ['sad', 'For years I thought my work was to be the last one. To lock the door, and leave the key somewhere tidy.'], ['happy', 'Then you came, and now people quarrel about flower beds again. I have never been so happy to hear a quarrel.'], ['calm', 'When I am gone, somebody will have to write in the book.']],
       ask: [['You have years yet.', 30, 'happy', 'I do. And I mean to be difficult in every one of them.'], ['I would be honoured.', 30, 'happy', 'Good. Your spelling is terrible, I have seen your sign. We begin on Monday.']] }
   ],
   rowan: [
-    { at: 2, name: 'Eleven winters', lines: [['calm', 'You asked why I stayed. No. You did not ask. Everybody else did.'], ['calm', 'I was passing through. The bridge was out, so I fixed a hinge while I waited. Then another.'], ['calm', 'One morning there was bread on the anvil. Still warm. Nobody said anything about it.'], ['happy', 'So. I stayed for the bread.']],
+    { at: 2, name: 'Ten winters', lines: [['calm', 'You asked why I stayed. No. You did not ask. Everybody else did.'], ['calm', 'I was passing through. The bridge was out, so I fixed a hinge while I waited. Then another.'], ['calm', 'One morning there was bread on the anvil. Still warm. Nobody said anything about it.'], ['happy', 'So. I stayed for the bread.']],
       ask: [['Agnes?', 40, 'surprised', 'I did not say that. ...Yes. Do not tell her I know.'], ['That is a good reason.', 40, 'happy', 'Best one I have heard.']] },
-    { at: 5, name: 'The bell', lines: [['calm', 'Look at this. Do not touch it, it is hot.'], ['surprised', 'It is a bell. For the square. The old one cracked before I came, and they stopped talking about it.'], ['sad', 'I have made it three times. It rings wrong. My master could hear it before he poured. I have to guess.'], ['calm', 'Hit it. Tell me what you hear.']],
+    { at: 5, name: 'The bell', lines: [['calm', 'Look at this. Do not touch it, it is hot.'], ['surprised', 'It is a bell. For the dock. So a boat can hear the way home in fog. The old one cracked before I came, and they stopped talking about it.'], ['sad', 'I have made it three times. It rings wrong. My master could hear it before he poured. I have to guess.'], ['calm', 'Hit it. Tell me what you hear.']],
       ask: [['It sounds like home.', 30, 'happy', '...Hm. Then it is finished. Thank you, farmer.'], ['A little low, maybe?', 30, 'surprised', 'Low. Yes. LOW. It is too thick at the lip! Get out, I have work. Come back Tuesday.']] }
   ],
   agnes: [
     { at: 2, name: 'Four in the morning', lines: [['happy', 'You are up early! Or late. Either way you are holding this tray.'], ['calm', 'I like this hour. The whole village asleep, and all of them about to be hungry. It makes a person feel useful.'], ['calm', 'Theo used to sleep in the flour sacks right there. He looked like a small ghost.']],
       ask: [['Does he still help?', 40, 'happy', 'He helps by eating the ones that go wrong. Funny how many go wrong when he is here.'], ['You should rest more.', 40, 'happy', 'I will rest when people stop needing breakfast, love.']] },
-    { at: 5, name: 'The blue door', lines: [['calm', 'People ask why my door is blue. It is boat paint. There was half a tin left.'], ['sad', 'He went out on a calm day. That is the part I could never forgive. It was such a calm day.'], ['calm', 'Theo was eleven. He has not gone past the river mouth since, and I have never said a word, because I am glad, and I am ashamed that I am glad.']],
+    { at: 5, name: 'The blue door', lines: [['calm', 'People ask why my door is blue. It is boat paint. There was half a tin left.'], ['sad', 'He went out on a calm day. That is the part I could never forgive. It was such a calm day.'], ['calm', 'Theo was nine. He has not gone past the river mouth since, and I have never said a word, because I am glad, and I am ashamed that I am glad.']],
       ask: [['You could tell him that.', 30, 'surprised', 'Could I? ...Perhaps I could. Perhaps over bread. Everything is easier over bread.'], ['[Hug her]', 30, 'happy', 'Oh, now look. You have flour all over you. Good.']] }
   ],
   silas: [
     { at: 2, name: 'The admiral', lines: [['calm', 'Quiet. There. The big duck. He has been watching my sandwich for a quarter of an hour.'], ['surprised', 'He is flanking us! See the small one? A decoy. That is a naval manoeuvre!'], ['calm', 'I have lost one hat, two sandwiches and my dignity to that bird. What are your orders, sailor?']],
       ask: [['Give up the sandwich.', 40, 'sad', 'Struck our colours... Aye. A captain knows when he is beaten.'], ['Salute him.', 40, 'happy', 'By thunder, he stopped! He respects the salute! Forty years, and nobody thought of manners.']] },
-    { at: 5, name: 'The ship he leaves out', lines: [['calm', 'You have heard all my stories. You never asked why there are eleven ships in them and twelve on my wall.'], ['sad', 'The Marigold. I turned back in a storm, and another boat did not see my lamp in time. A small boat. From here.'], ['sad', 'I came to live where I could see her window. Agnes knows. She has always known. She brings me bread on Sundays.'], ['calm', 'I do not know what to do with a kindness that size. I have never known.']],
-      ask: [['Eat the bread. That is the answer.', 30, 'happy', '...Aye. Aye, I think it is.'], ['Tell Theo, one day.', 30, 'calm', 'One day. You will stand next to me when I do. That is an order. ...Please.']] }
+    { at: 5, name: 'The ship he leaves out', lines: [['calm', 'There are eleven ships in my stories, and twelve on my wall. In all these years, nobody ever asked me why.'], ['sad', 'The twelfth is the Marigold. I turned back in a storm, and a small boat came after me, following my lamp. She was from here. She never came home.'], ['sad', 'So I came to live where I can see Agnes\'s window. She knows. She has always known. And she brings me bread, every week.'], ['calm', 'I do not know what to do with a kindness that size. I have never known.']],
+      ask: [['Eat the bread. That is the answer.', 30, 'happy', '...Aye. Aye, I think it is.'], ['Theo should hear it from you.', 30, 'calm', 'Aye. All of it, and from me. You will stand next to me when I do. That is an order. ...Please.']] }
   ],
   mira: [
     { at: 3, name: 'The impossible rose', lines: [['happy', 'You came! Quick, before it closes. Look!'], ['calm', 'It is supposed to be blue. It is, um. It is grey. It is the greyest flower anybody ever grew.'], ['sad', 'That is number sixty-one. Finn stopped asking. Hazel pats my arm. I hate the arm pat.']],
@@ -114,8 +114,8 @@ const SCENES = {
       ask: [['[Sit quietly]', 50, 'happy', 'See? You are a natural.'], ['What do you think about?', 40, 'calm', 'Mostly nothing. Sometimes bread. Lately... well. Mostly bread.']] },
     { at: 6, name: 'The boat in the shed', lines: [['calm', 'I want to show you something, and I do not want you to say anything nice about it.'], ['sad', 'It was my dad\'s spare. I patched it. I paint it every spring, and then I put the sheet back on.'], ['sad', 'It has never touched the water. I tell Mum I am saving it. She tells me that is sensible. We are both lying.']],
       ask: [['When you are ready, I will row.', 40, 'surprised', 'You would? ...You row like a farmer. We would go in circles. I would like that, I think.'], ['It does not have to touch the water.', 40, 'happy', 'No. It does not have to. Funny. That makes me want to try.']] },
-    { at: 9, name: 'Past the bend', lines: [['surprised', 'We are past the bend. Did you see? We are past the bend and I did not even notice.'], ['calm', 'Mum stood on the dock and waved. She was crying, and she had packed eleven sandwiches.'], ['happy', 'I always thought there was something out here waiting for me. It is only more river. And it is nice. And you are in it.']],
-      ask: [['[Lean on his shoulder]', 50, 'happy', 'We are drifting. ...Let us drift.'], ['Eleven sandwiches?', 50, 'happy', 'Six are for you. She likes you better.']] }
+    { at: 9, name: 'Past the bend', lines: [['surprised', 'We are past the bend. Did you see? We are past the bend and I did not even notice.'], ['calm', 'Mum stood on the dock and waved. She was crying, and she had packed ten sandwiches.'], ['happy', 'I always thought there was something out here waiting for me. It is only more river. And it is nice. And you are in it.']],
+      ask: [['[Lean on his shoulder]', 50, 'happy', 'We are drifting. ...Let us drift.'], ['Ten sandwiches?', 50, 'happy', 'Six are for you. She likes you better.']] }
   ],
   finn: [
     { at: 3, name: 'Load-bearing', lines: [['happy', 'Hey! Perfect timing! Hold this beam! It is only a little bit load-bearing!'], ['surprised', 'Do not let go. I mean it. If you let go we get a skylight.'], ['calm', 'There. Nailed. You know, most people ask what it is before they hold it.']],
@@ -136,7 +136,7 @@ const SCENES = {
   luna: [
     { at: 3, name: 'Overdue', lines: [['calm', 'You have a book out. "Soils of the Valley". It is nine days late.'], ['surprised', 'You read it? All of it? Even the part about gravel?'], ['calm', 'Nobody has ever finished that one. I do not have a rule for this. I think I am supposed to give you a stamp.']],
       ask: [['The gravel was the best part.', 40, 'happy', 'The gravel IS the best part! ...Sorry. I shouted. In the library.'], ['Can I have the stamp?', 40, 'happy', 'It is an owl. I carved it. You are the first one to earn it.']] },
-    { at: 6, name: 'The night book', lines: [['calm', 'You asked why my lamp is always on. This is why. Every night, the sky. Eleven years of it.'], ['sad', 'I started when I could not sleep. I thought, if I write it down, then at least the night was for something.'], ['calm', 'People say I am mysterious. I am not. I just never know when it is my turn to talk.']],
+    { at: 6, name: 'The night book', lines: [['calm', 'You asked why my lamp is always on. This is why. Every night, the sky. Eight years of it.'], ['sad', 'I started when I could not sleep. I thought, if I write it down, then at least the night was for something.'], ['calm', 'People say I am mysterious. I am not. I just never know when it is my turn to talk.']],
       ask: [['It is your turn now.', 50, 'surprised', '...Then I would like to show you Tuesday. Tuesday had a comet.'], ['We can be quiet together.', 50, 'happy', 'That is the nicest thing anybody has ever not said to me.']] },
     { at: 9, name: 'A star with no name', lines: [['calm', 'Come to the window. Left of the chimney. The small one, a bit unsteady.'], ['surprised', 'It is not in any of the books. I checked for two years. It is not in ANY of them. That means I get to name it.'], ['calm', 'I practised how to say this and I have lost the page. So. It comes up over your farm. It always has.']],
       ask: [['[Take her hand]', 50, 'happy', 'Oh. That was the part I had written down. You skipped to the end.'], ['What will you call it?', 50, 'happy', 'I wrote your name. In pencil. I would like to use ink.']] }
@@ -146,7 +146,7 @@ const SCENES = {
       ask: [['Everyone knows. They sing along.', 40, 'surprised', 'They sing because they KNOW them? I thought they were being kind! ...That is so much better.'], ['It is very good hair.', 40, 'happy', 'It is! It is excellent hair! Your stew is free.']] },
     { at: 6, name: 'The card game', lines: [['calm', 'I will tell you something, and then I will pour you a drink and we will never mention it.'], ['sad', 'There was no card game. I bought this place. Every coin I had. I say I won it, because if it fails, then I only lost a joke.'], ['calm', 'Some nights nobody comes, and I wash clean glasses, so it looks busy from the street.']],
       ask: [['Light a lamp. I will come.', 50, 'surprised', '...You would walk all that way to sit in an empty inn? Then it would not be empty. Oh, that is clever.'], ['It is a real inn, Jasper.', 40, 'happy', 'Say it again, but louder, so the building hears.']] },
-    { at: 9, name: 'The fifth song', lines: [['calm', 'So. The fifth song. I finished it. It took a year and it is two minutes long.'], ['surprised', 'I have played for full rooms and never shaken like this. Look at my hand! Ridiculous.'], ['happy', '...That was it. That is the song. It is about somebody who comes home muddy every night, and the light that is on for them.']],
+    { at: 9, name: 'The fifth song', lines: [['calm', 'So. The fifth song. I finished it. It took me for ever, and it is two minutes long.'], ['surprised', 'I have played for full rooms and never shaken like this. Look at my hand! Ridiculous.'], ['happy', '...That was it. That is the song. It is about somebody who comes home muddy every night, and the light that is on for them.']],
       ask: [['Play it again.', 50, 'happy', 'As many times as you like. I will put it first from now on.'], ['[Say nothing, and stay]', 50, 'happy', 'The room is empty and I have never had a better one.']] }
   ]
 };
@@ -156,7 +156,7 @@ const SWEET = {
   theo: { dating: ['Caught a big one. Let it go. Wanted to tell you, is all.', 'Mum set a place for you. She did not ask, she just set it.', 'The river is nice today. You would make it nicer.'], married: ['Coffee is on. No hurry. There is never any hurry.', 'I can hear the stream from the bed. Good house.', 'I fixed the gate. Slowly. You know me.'], vow: 'I am not much for words. I will be there in the morning. All of them.' },
   finn: { dating: ['I drew you a bridge! It goes from my place to yours! It is mostly road!', 'I told everyone. Sorry. I told the fountain too.', 'You make me want to measure things.'], married: ['I fixed the squeaky step! Now a different one squeaks!', 'We have a HOUSE. With a DOOR. I check it every morning.', 'I am building us a table. It has four legs so far. That is all of them!'], vow: 'I built a lot of crooked things before you. This one I am going to get straight.' },
   clara: { dating: ['I had lunch today. A whole one. I thought you would like to know.', 'I wrote about you in my letter home. Mother has underlined it.', 'Sit. Let me look at that hand. ...No, it is fine, I just wanted to hold it.'], married: ['Drink your water. Kiss me. In that order.', 'I slept eight hours. I am writing it up as a case study.', 'The clinic can wait ten minutes. I have decided.'], vow: 'In my professional opinion, I am going to be very happy.' },
-  luna: { dating: ['I left a page for you in the night book. It only says "clear, and you were here".', 'I used the ink.', 'I talk more since I met you. Silas has complained.'], married: ['I moved the lamp to our window. The star comes up right over the barn.', 'You talk in your sleep. It is mostly turnips.', 'I like the sound of you being in the next room.'], vow: 'I have eleven years of nights written down. I would like the rest of them to be ours.' },
+  luna: { dating: ['I left a page for you in the night book. It only says "clear, and you were here".', 'I used the ink.', 'I talk more since I met you. Silas has complained.'], married: ['I moved the lamp to our window. The star comes up right over the barn.', 'You talk in your sleep. It is mostly turnips.', 'I like the sound of you being in the next room.'], vow: 'I have eight years of nights written down. I would like the rest of them to be ours.' },
   jasper: { dating: ['I played your song twice last night. By request. Mine.', 'Everyone at the inn is so pleased, it is unbearable. Agnes cried into the stew.', 'Come by late, when it is quiet. I will burn you some toast.'], married: ['I burned the toast. Welcome home.', 'I am writing a sixth song. It is about hens. They are very loud, love.', 'A house that does say goodnight. I did not know I wanted one.'], vow: 'I told everyone I won an inn in a card game. This is the first time I have really been lucky.' }
 };
 const CHORE_TEXT = { water: n => `watered ${n} ${n === 1 ? 'bed' : 'beds'}`, feed: () => 'filled the hay troughs', pet: () => 'spent the morning with the animals', wood: () => 'chopped some wood and left it in your bag', gift: () => 'left breakfast on the table for you' };
@@ -180,3 +180,5 @@ Object.assign(VSHOPS, {
 // Where the four stand on a festival; the others are in src/data/kitchen.js
 Object.assign(FEST_SPOTS, { luna: [82, 19, 'left'], jasper: [73, 14, 'right'], agnes: [74, 20, 'up'], silas: [79, 20, 'up'] });
 for (const id in VILLAGERS) { VILLAGERS[id].id = id; VILLAGERS[id].spots.fest = FEST_SPOTS[id]; }
+// These work indoors whatever the weather; the rest only when it is wet
+const INDOOR_WORK = ['clara', 'luna', 'jasper', 'agnes', 'silas'];

@@ -24,7 +24,7 @@ try {
 
   // ---- title, new farm, walking ----
   await shot('01-title'); check('title shows', await ev(`!Game.on && !!document.querySelector('[data-do=new]')`));
-  await tap('#menu [data-do=new]'); check('new farm starts', await ev('Game.on && S.day === 1 && S.coins === 300'));
+  await tap('#menu [data-do=new]'); await ev('Cut.stop()'); check('new farm starts', await ev('Game.on && S.day === 1 && S.coins === 300'));
   await ev(`for (let y = 9; y < 17; y++) for (let x = 15; x < 23; x++) delete S.objs[at(x, y)]`);
   let y0 = await ev('P.y'); await hold('KeyS', `P.y > ${y0} + 25`); let y1 = await ev('P.y'); check('walks down', y1 > y0 + 25, [y0, y1]);
   await stand(24, 10, 'up'); await p.key('KeyW', 900); check('the house stops you', await ev('P.y >= 9 * TILE && P.y < 10 * TILE'), await ev('P.y'));

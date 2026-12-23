@@ -14,8 +14,8 @@ const bed = async p => { await stand(p, 2, 79, 'left'); await p.key('KeyE'); awa
 try {
   const h = await b.page(url, 1100, 620, true), g = await b.page(url, 1100, 620, true);
   check('two different players', await h.eval('homePid') !== await g.eval('homePid'));
-  await h.eval(`setFarmerName('Ash')`); await g.eval(`setFarmerName('Birch')`); await g.eval(`keep(WEAR_KEY, JSON.stringify({ wear: { hat: 'cat', hair: 'mint', style: 'long', shirt: 'white', extra: 'glasses' }, owned: ['hat.cat', 'extra.glasses'] }))`); await tap(h, '#menu [data-do=new]'); await h.eval(`for (let y = 9; y < 17; y++) for (let x = 15; x < 23; x++) delete S.objs[at(x, y)]`);
-  await h.key('Escape'); await tap(h, '[data-tab=friends]'); await tap(h, '[data-do=host]'); if (!await until(h, `Net.status === 'in' && Net.isHost`, 30000)) throw new Error('The farm did not open: ' + await h.eval('Net.note'));
+  await h.eval(`setFarmerName('Ash')`); await g.eval(`setFarmerName('Birch')`); await g.eval(`keep(WEAR_KEY, JSON.stringify({ wear: { hat: 'cat', hair: 'mint', style: 'long', shirt: 'white', extra: 'glasses' }, owned: ['hat.cat', 'extra.glasses'] }))`); await tap(h, '#menu [data-do=new]'); await h.eval('Cut.stop()'); await h.eval(`for (let y = 9; y < 17; y++) for (let x = 15; x < 23; x++) delete S.objs[at(x, y)]`);
+  await h.key('Escape'); await sleep(350); await tap(h, '[data-tab=friends]'); await until(h, `!!document.querySelector('[data-do=host]')`); await sleep(250); await tap(h, '[data-do=host]'); if (!await until(h, `Net.status === 'in' && Net.isHost`, 30000)) throw new Error('The farm did not open: ' + await h.eval('Net.note'));
   const code = await h.eval('Net.code'); check('the farm has a code', /^[A-Z0-9]{5}$/.test(code)); await h.key('Escape');
   let t = Date.now(); if (!await join2(g, code)) throw new Error('Birch could not join: ' + await g.eval('Net.note')); console.log(`     joined after ${((Date.now() - t) / 1000).toFixed(1)} s`);
   check('the visitor is not the leader', await g.eval('Co.guest()') && await h.eval('Net.isHost')); check('both have the same farm', await agree(h, g)); check('the visitor arrives in their own clothes', await h.eval(`(f => f.wear.hat === 'cat' && f.wear.hair === 'mint' && f.wear.extra === 'glasses' && f.owned.includes('hat.cat'))(S.farmers[[...Co.mates.values()][0].pid])`) && await g.eval(`P.wear.hat === 'cat'`));
@@ -36,7 +36,7 @@ try {
   const birch = await g.eval('myPid'); await h.eval(`addTo(S.farmers['${birch}'].inv, 'stone', 30); addTo(S.farmers['${birch}'].inv, 'copper_bar', 5); for (let x = 15; x < 19; x++) { delete S.objs[at(x, 15)]; delete S.soil[at(x, 15)]; } Co.dirty = true`); await until(g, `countOf('stone') >= 30 && countOf('copper_bar') === 5`);
   await h.eval(`S.min = 700; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.min >= 700'); await stand(g, 61, 27, 'up'); await g.key('KeyE'); await tap(g, '[data-do=tool][data-id=hoe]'); check('a visitor upgrades their own hoe only', await until(h, `S.farmers['${birch}'].tools.hoe === 1`) && await h.eval('P.tools.hoe') === 0 && await until(g, 'P.tools.hoe === 1')); await g.key('Escape');
   await stand(g, 19, 15, 'left'); await g.key('Digit1'); await g.key('Space'); check('the wide hoe works the way the visitor faces', await until(h, '[18, 17, 16].every(x => soilAt(x, 15)) && !soilAt(15, 15)'), await h.eval('[15, 16, 17, 18].map(x => !!soilAt(x, 15))'));
-  await h.eval(`S.barn.built = true; S.barn.cows = [{ name: 'Daisy', v: 1, love: 50, petted: 0, milk: 2 }]; S.min = 600; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.barn.cows.length === 1');
+  await h.eval(`S.barn.built = true; S.barn.cows = [{ name: 'Daisy', v: 1, love: 50, petted: 0, milk: 2, kind: 'cow' }]; S.min = 600; S.weather = 'sun'; Co.dirty = true`); await until(g, 'S.barn.cows.length === 1');
   await g.eval(`(() => { const c = cowPos(0); P.x = c.x + 14; P.y = c.y + 4; P.dir = 'left'; View.camera(P.x, P.y, 0); })()`); await sleep(300); await g.key('KeyE');
   check('a visitor milks a cow into their own bag', await until(h, `countOf('milk', S.farmers['${birch}'].inv) === 1 && S.barn.cows[0].milk === 0 && countOf('milk') === 0`) && await until(g, `countOf('milk') === 1`)); if (shots) await g.shot(join(shots, 'coop-milk.png'));
   check('the farms match after that', await agree(h, g));
@@ -69,6 +69,9 @@ try {
   check('a visitor gets engaged, and only they do', await until(h, `S.farmers['${birch}'].promise?.id === 'luna' && !P.promise`) && await until(g, `P.promise?.id === 'luna'`)); await g.key('Escape');
   await h.eval(`(f => { f.promise = null; f.spouse = 'luna'; })(S.farmers['${birch}']); Co.dirty = true`); await until(g, `P.spouse === 'luna'`);
   check('both see her at the farmhouse in the morning', await h.eval(`villagerAt('luna', 480).spot === 'farm' && villagerAt('luna', 480).x`) === await g.eval(`villagerAt('luna', 480).x`)); check('the leader cannot court her now', await h.eval(`promisedTo('luna') || spouseOf('luna') ? 1 : 0`) === 1);
+  await h.eval(`S.coins += 4000; Co.dirty = true`); await sleep(400); const purse = await h.eval('S.coins'); await g.eval(`(() => { const v = villagerAt('hazel'); P.x = v.x; P.y = v.y + 12; View.camera(P.x, P.y, 0); })()`); await until(h, `nearVillager('hazel', S.farmers['${birch}'])`); await g.eval(`run('part', 'luna')`);
+  check('a visitor separates, and the farm pays Hazel', await until(h, `S.farmers['${birch}'].spouse === '' && S.coins === ${purse} - PART_COST`) && await until(g, `P.spouse === ''`));
+  const herd = await h.eval('S.barn.cows.length'); await g.eval(`run('buycow', 'sheep')`); check('a visitor buys a sheep for the farm', await until(h, `S.barn.cows.length === ${herd} + 1 && S.barn.cows[${herd}].kind === 'sheep'`) && await until(g, `S.barn.cows[${herd}]?.kind === 'sheep'`));
 
   // ---- the kitchen and a festival ----
   await h.eval(`S.house = 1; S.min = 700; addTo(S.farmers['${birch}'].inv, 'egg', 1); Co.dirty = true`); await until(g, `S.house === 1 && countOf('egg') >= 1`);
@@ -113,6 +116,10 @@ try {
   const v = await from('Dale', 0), o = await from('Cedar', 1); check('a room opens the farm of its host', await until(o, `Game.on && Net.isHost && Net.code === '${room}'`, 30000), await o.eval('Net.note'));
   check('and the others walk in by themselves', await until(v, 'Game.on && Co.guest()', 45000), await v.eval('Net.note')); check('on the same farm, with their room names', await agree(o, v) && await v.eval(`Object.values(S.farmers).map(f => f.name).sort().join()`) === 'Cedar,Dale');
   const id = await o.eval('S.id'); await o.eval('location.reload()'); await sleep(1500); check('a host who restarts is back on the same farm', await until(o, `Game.on && Net.people.size === 1 && !!Net.lead.host`, 45000) && await agree(o, v) && await v.eval('S.id') === id && await o.eval('Net.isHost') !== await v.eval('Net.isHost'));
+  // ---- the story together ----
+  const boss = await o.eval('Net.isHost') ? o : v, mate = boss === o ? v : o; await boss.eval(`S.story = 0; S.min = 720; S.weather = 'sun'; Co.dirty = true; Hook.toast('')`); await until(mate, 'S.min >= 720 && S.min < 760');
+  await mate.eval(`(() => { const q = villagerAt('hazel'); P.x = q.x; P.y = q.y + 12; })()`); await sleep(500); await mate.eval(`run('tale', 0, 0)`); check('a visitor moves the story on for both', await until(boss, 'S.story === 1') && await until(mate, 'S.story === 1'));
+  await boss.eval(`Hook.cut('finale')`); check('both see the last lantern', await until(boss, 'Cut.on') && await until(mate, 'Cut.on')); for (const p of [boss, mate]) await p.eval('Cut.stop()');
   const plain = await b.page(`${url}?room=${room}`, 1100, 620, true); check('a plain invite link still waits for Join', await plain.eval(`Net.status === 'off' && UI.panel === 'friends' && document.querySelector('#code').value === '${room}'`));
   check('no errors in the console', [h, g, v, o, plain].every(p => !p.errors.length), [h, g, v, o, plain].map(p => p.errors));
 } catch (e) { bad++; console.log('STOPPED ' + e.stack); } finally { b.close(); }

@@ -4,11 +4,12 @@ const V_SPEED = 26, HUB = 73 * TILE;                          // pixels a game m
 const spotXY = s => ({ x: s[0] * TILE + 8, y: s[1] * TILE + 12, dir: s[2] || 'down', via: s.slice(3).map(q => ({ x: q[0] * TILE + 8, y: q[1] * TILE + 12 })) });
 // home: their own door. fhome, farm: the farmhouse door and a spot beside it, for whoever has married a farmer (src/systems/romance.js)
 // room: where they are once through the door. Some work indoors always, the others only when it is wet
-const INDOOR_WORK = ['clara', 'luna', 'jasper', 'agnes', 'silas'];
+const deskOf = v => v.desk || (HOUSE_OWNER[OWNER_HOUSE[v.id]] === v.id && ROOMS[OWNER_HOUSE[v.id]].work ? [OWNER_HOUSE[v.id], ROOMS[OWNER_HOUSE[v.id]].work] : null);
 function vSpot(v, name) {
   const s = spotXY(name === 'home' ? v.home : name === 'fhome' ? FARM_DOOR : name === 'farm' ? homeSpot(v.id) : v.spots[name]), h = OWNER_HOUSE[v.id];
-  if (name === 'home') s.room = [h, ROOMS[h].home]; else if (name === 'fhome') s.room = ['house', SPOUSE_SPOT[Math.max(0, spousesHome().indexOf(v.id)) % 4]];
-  else if (name === v.work && ROOMS[h].work && (INDOOR_WORK.includes(v.id) || S.weather !== 'sun')) s.room = [h, ROOMS[h].work];
+  const desk = name === v.work && (INDOOR_WORK.includes(v.id) || S.weather !== 'sun') && deskOf(v); if (desk && v.desk) return { ...spotXY([...PLACE[desk[0]].door, 'down']), room: desk };
+  if (name === 'home') s.room = [h, v.nook || ROOMS[h].home]; else if (name === 'fhome') s.room = ['house', SPOUSE_SPOT[Math.max(0, spousesHome().indexOf(v.id)) % 4]];
+  else if (desk) s.room = desk;
   return s;
 }
 const inRoom = (s, m, spot) => ({ ...roomXY(...s.room), room: s.room[0], inside: true, asleep: (spot === 'home' || spot === 'fhome') && (m >= 1320 || m < 360), spot });

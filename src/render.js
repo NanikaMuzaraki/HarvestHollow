@@ -9,11 +9,13 @@ const SOIL = [['#6a4334', '#87573e', '#9d6a49', '#b58158'], ['#3c2a31', '#51363a
 function groundArt(season) {
   const W = MW * TILE, H = OUT_H * TILE, c = mkCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, q = GROUND[season], rgb = l => l.map(hexRGB), snow = season === 3;
   const grass = rgb(q.g), woods = rgb(q.w), bank = rgb(['#5c4038', '#7d5a45']), stone = rgb(snow ? ['#8f8a9a', '#a9a5b3', '#c6c3cb', '#d8d5dc', '#eceaee'] : ['#6d6a7c', '#857f8c', '#a39c9e', '#b8b0ac', '#cdc4bc']);
-  const road = rgb(snow ? ['#a99a94', '#bfb2ab', '#d2c8c1', '#e4ddd8'] : ['#b08a5c', '#c49d6b', '#d3af7b', '#e2c391']), wet = rgb(snow ? ['#5c93ad', '#6fa6bb', '#86b9c8'] : ['#2f7d97', '#3b90a4', '#4ba3ae']);
+  const foam = hexRGB(snow ? '#d0e4ec' : '#8fd0cb'), road = rgb(snow ? ['#a99a94', '#bfb2ab', '#d2c8c1', '#e4ddd8'] : ['#b08a5c', '#c49d6b', '#d3af7b', '#e2c391']), wet = rgb(snow ? ['#5c93ad', '#6fa6bb', '#86b9c8'] : ['#2f7d97', '#3b90a4', '#4ba3ae']);
   const T = (x, y) => TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor(y / TILE), 0, OUT_H - 1))];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const wx = x + (noise2(x / 6, y / 6, 1) - .5) * 8, wy = y + (noise2(x / 6, y / 6, 2) - .5) * 8, t = T(wx, wy), n = noise2(x / 44, y / 44, 3) * .55 + noise2(x / 9, y / 9, 4) * .45 + ((x + y) & 1 ? .04 : -.04); let k;
-    if (t === WATER) k = T(wx, wy - 3) !== WATER ? bank[1] : T(wx, wy - 6) !== WATER ? bank[0] : wet[n > .62 ? 2 : n > .36 ? 1 : 0];
+    const wx = x + (noise2(x / 6, y / 6, 1) - .5) * 8, wy = y + (noise2(x / 6, y / 6, 2) - .5) * 8, t = T(wx, wy), n = noise2(x / 44, y / 44, 3) * .55 + noise2(x / 9, y / 9, 4) * .45 + ((x + y) & 1 ? .012 : -.012); let k;
+    if (t === WATER) k = T(wx, wy - 3) !== WATER ? bank[1] : T(wx, wy - 6) !== WATER ? bank[0] : T(wx, wy - 9) !== WATER ? (n > .45 ? foam : wet[2]) : T(wx, wy + 4) !== WATER ? wet[2] : wet[n > .66 ? 2 : n > .34 ? 1 : 0];
+    else if (t === PAVE && Math.abs(Math.hypot((x - 78 * TILE) / 1.25, y - 16.4 * TILE) - 42) < 3.2) { const a = Math.floor(Math.atan2(y - 16.4 * TILE, x - 78 * TILE) * 9); k = stone[(a & 1) ? 4 : 0]; }   // a ring of pale stones round the fountain
+    else if (t === PAVE && (T(x - 5, y) !== PAVE || T(x + 5, y) !== PAVE || T(x, y + 5) !== PAVE || T(x, y - 5) !== PAVE) && T(x, y) === PAVE) k = stone[(x + y) % 10 < 1 ? 1 : 3];
     else if (t === PAVE) { const bx = Math.floor(x / 4), by = Math.floor(y / 3), ox = (x + (by & 1) * 2) % 4, oy = y % 3, h = hash2(Math.floor((x + (by & 1) * 2) / 4), by, 31); k = T(wx, wy - 1.6) !== PAVE ? stone[0] : ox === 0 || oy === 0 ? stone[1] : stone[h > .8 ? 4 : h > .45 ? 3 : 2]; }
     else if (t === ROAD) k = T(wx, wy - 1.6) !== ROAD ? road[0] : road[n > .66 ? 3 : n > .4 ? 2 : 1];
     else if (t === WOODS) k = woods[clamp(Math.floor(n * 5 - .6), 0, 3)];
@@ -26,6 +28,16 @@ function groundArt(season) {
   }
   g.putImageData(im, 0, 0);
   const dot = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) {      // pebbles and cart tracks on the roads, moss between the paving, leaves of clover
+    const r = hash2(x, y, 121), px = x + Math.floor(hash2(x, y, 122) * 5), py = y + Math.floor(hash2(x, y, 123) * 5), t = T(px, py), rgbs = c => `rgb(${c})`;
+    if (t === ROAD && T(px, py - 4) === ROAD && T(px, py + 4) === ROAD) { if (r < .07) { dot(px, py, 3, 2, rgbs(stone[2])); dot(px, py, 2, 1, rgbs(stone[4])); dot(px, py + 2, 3, 1, rgbs(road[0])); } else if (r < .2) dot(px, py, 4 + r * 20, 1, rgbs(road[r < .13 ? 0 : 3])); }
+    else if (t === PAVE && r < .05 && !snow) { dot(px, py, 3, 1, q.g[1]); dot(px + 1, py - 1, 1, 1, q.g[2]); }
+    else if (t === GRASS && r > .93 && T(px, py + 4) === GRASS && !snow) { dot(px, py, 2, 2, q.g[3]); dot(px + 3, py, 2, 2, q.g[3]); dot(px + 1, py + 2, 2, 2, q.g[3]); dot(px + 2, py + 1, 1, 1, q.g[0]); }
+  }
+  if (!snow) for (let i = 0; i < 90; i++) {                             // drifts of flowers on the village lawns
+    const cx = (57 + hash2(i, 1, 130) * 42) * TILE, cy = (5 + hash2(i, 2, 130) * 49) * TILE, c = q.fl[i % 3], n = 5 + Math.floor(hash2(i, 3, 130) * 7);
+    for (let j = 0; j < n; j++) { const x = Math.round(cx + (hash2(i, j, 131) - .5) * 30), y = Math.round(cy + (hash2(i, j, 132) - .5) * 15); if (T(x, y) !== GRASS || T(x + 3, y + 4) !== GRASS || T(x, y - 4) !== GRASS) continue; dot(x + 1, y + 2, 1, 3, q.g[0]); dot(x, y + 1, 3, 1, c); dot(x + 1, y, 1, 3, c); dot(x + 1, y + 1, 1, 1, '#fffbe6'); }
+  }
   for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) {
     const r = hash2(x, y, 21), px = x + Math.floor(hash2(x, y, 22) * 6), py = y + Math.floor(hash2(x, y, 23) * 6);
     if (T(px, py) !== GRASS || T(px, py + 5) !== GRASS || T(px, py - 5) !== GRASS) continue;
@@ -45,6 +57,9 @@ function soilArt(mask, wet) {                                    // mask: 1 up, 
 }
 // The colour the whole scene is multiplied with, by time of day
 const SKY = [[360, 255, 214, 190], [450, 255, 250, 240], [960, 255, 250, 238], [1080, 255, 214, 168], [1170, 214, 142, 142], [1260, 104, 98, 158], [1380, 66, 70, 128], [1560, 54, 58, 112]];
+// Shadows of clouds, a picture that repeats without a seam, in two steps with a dotted edge; and the shadow under a tree's crown
+function cloudArt(n = 384) { const c = mkCanvas(n, n), g = c.getContext('2d'), im = g.createImageData(n, n), w = 6.2832 / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = Math.sin(x * w + 1.4 * Math.sin(y * w * 2 + 1)) + Math.sin(y * w * 2 + 1.7 * Math.sin(x * w + 2)) * .8 + Math.sin((x * 3 + y * 2) * w + Math.sin(y * w * 3)) * .35 + Math.sin((y * 5 - x * 4) * w) * .16 + ((x + y) & 1 ? .05 : -.05), a = v > 1.15 ? 58 : v > .82 ? 34 : 0; if (a) im.data.set([40, 60, 120, a], (y * n + x) * 4); } g.putImageData(im, 0, 0); return c; }
+const treeShadeArt = () => { const c = mkCanvas(42, 15), g = c.getContext('2d'); g.fillStyle = 'rgba(30,24,60,.2)'; for (let y = 0; y < 15; y++) for (let x = 0; x < 42; x++) { const r = Math.hypot((x - 20.5) / 20, (y - 7) / 7); if (r < .82 || r < 1 && (x + y) & 1) g.fillRect(x, y, 1, 1); } return c; };
 function skyAt(m) { let i = 1; while (i < SKY.length - 1 && SKY[i][0] < m) i++; const a = SKY[i - 1], b = SKY[i], t = clamp((m - a[0]) / (b[0] - a[0]), 0, 1); return [1, 2, 3].map(k => lerp(a[k], b[k], t)); }
 
 const FX = {
@@ -126,6 +141,7 @@ const View = {
       const b = S.objs[at(x, y)]; if (b && b.t === 'belt') { g.save(); g.translate(x * 16 + 8, y * 16 + 8); g.rotate((b.d - 1) * Math.PI / 2); g.drawImage(Art.belt[Math.floor(time * 8) % 4], -8, -8); g.restore(); }
     }
     g.drawImage(Art.bridge[S.bridge ? 1 : 0], PLACE.bridge.x * 16 - 2, PLACE.bridge.y * 16 - 4); g.drawImage(Art.vbridge, PLACE.vbridge.x * 16 - 2, PLACE.vbridge.y * 16 - 4); g.drawImage(Art.dock, PLACE.dock.x * 16 - 1, PLACE.dock.y * 16 - 4);
+    g.fillStyle = 'rgba(30,24,50,.2)'; for (const h of VILLAGE_HOUSES) { const r = PLACE[h], X = (r.x + r.w) * 16, Y = (r.y + r.h) * 16; g.fillRect(r.x * 16 + 2, Y, r.w * 16 + 4, 3); for (let i = 0; i < 9; i++) g.fillRect(X + i, Y - 46 + i * 4, 1, 47 - i * 4); }   // the buildings' shadows on the ground
     if (Game.on) this.marks(g);
     for (const k in S.soil) {                                     // a crop that was just planted or has grown springs up
       const c = S.soil[k].crop, v = c ? c.id + (c.dead ? 5 : cropStage(c)) : '', was = this.seen[k];
@@ -137,11 +153,12 @@ const View = {
     const img = (a, x, y, base) => { if (x + a.width > cx && x < cx + W && y + a.height > cy && y < cy + H) put(base, () => g.drawImage(a, Math.round(x), Math.round(y))); };
     const shade = (x, y, w) => { g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(x - w, y - 1, w * 2, 3); g.fillRect(x - w + 3, y - 2, w * 2 - 6, 5); };
     const sway = (k, a = 1) => Math.round(Math.sin(time * 1.3 + k) * .5 * a);
+    const sunny = S.weather === 'sun' && !night;                 // shadows of trees go round with the sun
     const treeAt = (a, x, y, foot, k) => {
       if (x < cx - 30 || x > cx + W + 30 || y < cy - 10 || y > cy + H + 60) return;
       put(y, () => {
         const ago = performance.now() - (FX.shaken[k] || -999), sh = ago < 220 ? Math.round(Math.sin(ago / 18) * 1.5) : 0;
-        shade(x, y, 11); if (k >= 0 && meY < y - 4 && meY > y - 46 && Math.abs(meX - x) < 17) g.globalAlpha = .45; g.drawImage(a, Math.round(x - a.width / 2) + sh, Math.round(y - foot)); g.globalAlpha = 1;
+        if (sunny) { const l = Math.round((clamp((S.min - 360) / 780, 0, 1) * 2 - 1) * 20); g.drawImage(Art.treeShade, Math.round(x - 21 + l), Math.round(y - 5 - Math.abs(l) * .12)); } shade(x, y, 11); if (k >= 0 && meY < y - 4 && meY > y - 46 && Math.abs(meX - x) < 17) g.globalAlpha = .45; g.drawImage(a, Math.round(x - a.width / 2) + sh, Math.round(y - foot)); g.globalAlpha = 1;
       });
     };
     for (const t of SCENERY) { const pine = t.kind === 'pine'; treeAt(Art[t.kind][s][t.v], t.x * 16 + 8 + t.ox, t.y * 16 + 14 + t.oy, pine ? 56 : 52, -1); }
@@ -182,14 +199,14 @@ const View = {
     for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign, PLACE.forestSign, PLACE.southSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
     const Cv = PLACE.cave; img(Art.cave, Cv.x * 16 - 2, Cv.y * 16 - 32, (Cv.y + Cv.h) * 16);
     // ---- Hollow Village ----
-    for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; img(Art.vhouse[h][s][lit], r.x * 16 - 2, r.y * 16 - 30, (r.y + r.h) * 16); }
+    for (const h of VILLAGE_HOUSES) { const r = PLACE[h], a = Art.vhouse[h === 'hall' ? hallArt() : h][s][h === 'hall' && hallStage() < 2 ? 0 : lit]; img(a, r.x * 16 - 2, (r.y + r.h) * 16 - a.height, (r.y + r.h) * 16); }
     if (festivalToday()) { const L = PLACE.lamps; img(Art.bunting[0], L[0].x * 16 + 8, L[0].y * 16 - 26, L[0].y * 16 + 15); img(Art.bunting[1], L[2].x * 16 + 8, L[2].y * 16 - 26, L[2].y * 16 + 15); }
-    const F = PLACE.fountain, Bd = PLACE.board; img(Art.fountain[Math.floor(time * 6) % 3], F.x * 16 - 2, F.y * 16 - 8, F.y * 16 + 30); img(Art.board, Bd.x * 16 - 1, Bd.y * 16 - 18, Bd.y * 16 + 14);
+    const F = PLACE.fountain, Bd = PLACE.board; img(Art.fountain[Math.floor(time * 6) % 3], F.x * 16 - 10, F.y * 16 - 22, F.y * 16 + 30); img(Art.board, Bd.x * 16 - 1, Bd.y * 16 - 18, Bd.y * 16 + 14);
     if (S.requests.length) put(Bd.y * 16 + 15, () => { g.fillStyle = '#cc4a3a'; g.fillRect(Bd.x * 16 + 26, Bd.y * 16 - 22 + Math.round(Math.sin(time * 3)), 3, 3); });
     for (const q of PLACE.lamps) img(Art.lamp[lit], q.x * 16 + 3, q.y * 16 - 17, q.y * 16 + 14);
     drawSouth(g, put, img, time, s, lit); let vi = 0;
     for (const id in VILLAGERS) {
-      const i = vi++, p = villagerAt(id); if (p.inside || p.x < cx - 20 || p.x > cx + W + 20 || p.y < cy - 10 || p.y > cy + H + 40) continue;
+      const i = vi++, p = villagerAt(id); if (Cut.crowd || p.inside || p.x < cx - 20 || p.x > cx + W + 20 || p.y < cy - 10 || p.y > cy + H + 40) continue;
       const who = this.folk[id] || (this.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 });
       const job = busyWith(id, p), tool = job && job !== 'song' ? job : '';
       put(p.y, () => { this.person(who, p.dir, time * 5.5, !!p.walk, p.x, p.y, tool, tool ? swingOf(tool, time, i * .7) : 0, time, i * 1.3); if (Game.on) overHead(g, id, p, time, i); });
@@ -198,8 +215,8 @@ const View = {
       const p = cowPos(i), b = time * .7 + i * 2.3, f = p.walk ? 1 + Math.floor(time * 6) % 2 : b % 6 < 4.2 ? 3 + Math.floor(time * 2.5 + i) % 2 : b % 6 < 4.6 ? 5 : 0;
       put(p.y, () => {
         const X = this.snap(p.x), Y = this.snap(p.y - (p.walk ? Math.abs(Math.sin(time * 6 * Math.PI / 2)) * .8 : 0)); g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(p.x - 11, p.y - 1, 22, 3);
-        g.save(); g.translate(X, Y); if (p.left) g.scale(-1, 1); g.drawImage(Art.cow[c.v][f], -15, -22); g.restore();
-        if (c.milk) g.drawImage(Art.drop, this.snap(p.x + (p.left ? 3 : -10)), this.snap(p.y - 29 + Math.sin(time * 3 + i) * 1.2));
+        g.save(); g.translate(X, Y); if (p.left) g.scale(-1, 1); g.drawImage(Art[BARN_KINDS[c.kind] ? c.kind : 'cow'][c.v][f], -15, -22); g.restore();
+        if (c.milk) g.drawImage(c.kind === 'sheep' ? Art.puff : Art.drop, this.snap(p.x + (p.left ? 3 : -10)), this.snap(p.y - 29 + Math.sin(time * 3 + i) * 1.2));
       });
     });
     if (hensOut()) S.coop.hens.forEach((h, i) => {
@@ -207,7 +224,8 @@ const View = {
       put(p.y, () => { const hop = p.walk ? Math.abs(Math.sin(time * 14 + i)) * 1.5 : 0; g.fillStyle = 'rgba(30,24,50,.24)'; g.fillRect(X - 5, Y - 1, 10, 2); g.save(); g.translate(this.snap(p.x), this.snap(p.y - hop)); if (p.left) g.scale(-1, 1); g.drawImage(Art.hen[h.v][f], -9, -17); g.restore(); });
     });
     if (Game.on) {
-      if (!Me.inBed()) put(P.y, () => this.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing, time));
+      if (Cut.on) Cut.draw(g, put, time);
+      if (!Me.inBed() && !(Cut.on && Cut.hide)) put(P.y, () => this.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing, time));
       for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !m.z && !(m.pid in S.beds)) put(m.y, () => this.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing, time, f.look + 1)); }
     }
     for (const p of FX.list) if (p.fell) put(p.y, () => { const t = p.t / p.life; g.save(); g.globalAlpha = t > .75 ? (1 - t) * 4 : 1; g.translate(p.x, p.y); g.rotate(p.dir * Math.min(1, t * 1.35) ** 2.6 * 1.5); g.drawImage(Art.tree[s][p.v], -20, -52); g.restore(); });
@@ -232,7 +250,7 @@ const View = {
     if (st === 'nopower') g.drawImage(Art.icon.bolt, x - 8, y - 14); else { g.fillStyle = INK; g.fillRect(x - 4, y - 10, 3, 8); g.fillRect(x + 1, y - 10, 3, 8); }
   },
   marks(g) {                                                     // the tile you are about to work on, and what a sprinkler reaches
-    if (UI.panel || Me.inBed()) return; const s = held(), kind = s && ITEMS[s.id].kind, near = Me.pointed(), t = near || Me.facing(), soil = soilAt(t.x, t.y), o = objAt(t.x, t.y);
+    if (UI.panel || Cut.on || Me.inBed()) return; const s = held(), kind = s && ITEMS[s.id].kind, near = Me.pointed(), t = near || Me.facing(), soil = soilAt(t.x, t.y), o = objAt(t.x, t.y);
     const box = (x, y, c) => { g.fillStyle = c; for (const [a, b, w, h] of [[0, 0, 5, 1], [0, 0, 1, 5], [11, 0, 5, 1], [15, 0, 1, 5], [0, 15, 5, 1], [0, 11, 1, 5], [11, 15, 5, 1], [15, 11, 1, 5]]) g.fillRect(x * 16 + a, y * 16 + b, w, h); };
     // What a machine reaches: water in teal, its work area in gold, a power source's reach in lilac
     const offs = (id, q) => { const d = MACHINES[id]; return !d ? null : d.water ? [d.water, 'rgba(92,179,164,.45)'] : d.reach ? [d.reach(q ? q.lv || 0 : 0), d.power ? 'rgba(197,168,232,.4)' : 'rgba(247,218,125,.4)'] : null; };
@@ -257,13 +275,18 @@ const View = {
       g.fillStyle = 'rgba(220,240,240,.6)'; for (let i = 0; i < W * H / 3500; i++) { const n = Math.floor(time * 5 + hash2(i, 9, 81)); g.fillRect(Math.round(wrap(hash2(i, n, 82) * W * 3 - this.cx, W)), Math.round(wrap(hash2(i, n, 83) * H * 3 - this.cy, H)), 3, 1); }
     }
     if (S.weather === 'snow') { g.fillStyle = '#ffffff'; for (let i = 0; i < W * H / 900; i++) { const z = i % 3 ? 1 : 2; g.fillRect(Math.round(wrap(hash2(i, 1, 90) * 2000 + Math.sin(time * .7 + i) * 14 - this.cx, W)), Math.round(wrap(hash2(i, 2, 90) * 2000 + time * (18 + i % 5 * 6) - this.cy, H)), z, z); } }
-    const m = { rain: [.74, .8, .9], snow: [.88, .92, 1], sun: [1, 1, 1] }[S.weather] || [1, 1, 1], k = skyAt(S.min).map((v, i) => Math.round(v * m[i])); if (Math.min(...k) > 248) return;
+    const m = { rain: [.74, .8, .9], snow: [.88, .92, 1], sun: [1, 1, 1] }[S.weather] || [1, 1, 1], k = skyAt(S.min).map((v, i) => Math.round(v * m[i])), clear = S.weather === 'sun' && !night; if (Math.min(...k) > 248 && !clear) return;
+    if (clear) {                                                  // long soft beams, early and late
+      const low = Math.max(1 - Math.abs(S.min - 450) / 100, 1 - Math.abs(S.min - 1030) / 90, 0), dir = S.min < 720 ? 1 : -1; if (low > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const w = 16 + hash2(i, 3, 95) * 34, X = wrap(hash2(i, 4, 95) * 900 - this.cx * .8 + time * 1.5, W + 260) - 130, q = g.createLinearGradient(0, 0, 0, H * .95), a = low * (.09 + .05 * Math.sin(time * .5 + i * 2)); q.addColorStop(0, `rgba(255,214,140,${a})`); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(X, 0); g.lineTo(X + w, 0); g.lineTo(X + w * 1.7 - dir * H * .5, H); g.lineTo(X - dir * H * .5, H); g.fill(); } g.globalCompositeOperation = 'source-over'; }
+    }
     d.globalCompositeOperation = 'source-over'; d.fillStyle = `rgb(${k})`; d.fillRect(0, 0, W, H);
+    if (clear) { const c = Art.clouds, n = c.width, ox = -wrap(this.cx + time * 5, n), oy = -wrap(this.cy + time * 2, n); d.imageSmoothingEnabled = false; for (let y = oy; y < H; y += n) for (let x = ox; x < W; x += n) d.drawImage(c, this.snap(x), this.snap(y)); }     // clouds pass over the land
     if (night) {
       d.globalCompositeOperation = 'lighter';
       const glow = (x, y, r, a) => { x -= this.cx; y -= this.cy; if (x < -r || y < -r || x > W + r || y > H + r) return; const q = d.createRadialGradient(x, y, 2, x, y, r); q.addColorStop(0, `rgba(255,190,110,${a})`); q.addColorStop(1, 'rgba(255,150,80,0)'); d.fillStyle = q; d.fillRect(x - r, y - r, r * 2, r * 2); };
       const h = PLACE.house, c = PLACE.coop; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
-      for (const h of VILLAGE_HOUSES) { const r = PLACE[h]; glow(r.x * 16 + 16, (r.y + r.h) * 16 - 16, 30, .6); glow((r.x + r.w) * 16 - 18, (r.y + r.h) * 16 - 16, 30, .6); }
+      if (hallLit()) { const q = PLACE.hall; glow((q.x + 3.5) * 16, (q.y + 4) * 16, 170, 1); }
+      for (const h of VILLAGE_HOUSES) { if (h === 'hall' && !hallLit()) continue; const r = PLACE[h]; glow(r.x * 16 + 16, (r.y + r.h) * 16 - 16, 30, .6); glow((r.x + r.w) * 16 - 18, (r.y + r.h) * 16 - 16, 30, .6); }
       for (const q of PLACE.lamps) glow(q.x * 16 + 8, q.y * 16 - 10, 46, .75);
       if (Game.on) { if (!Me.inBed()) glow(P.x, P.y - 10, 58, .55); for (const q of Co.mates.values()) if (!q.z && !(q.pid in S.beds)) glow(q.x, q.y - 10, 58, .55); }
       for (const o in S.objs) if (S.objs[o].in) glow(o % MW * 16 + 8, Math.floor(o / MW) * 16 + 6, 26, .6);

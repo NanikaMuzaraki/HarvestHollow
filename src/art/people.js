@@ -24,7 +24,7 @@ const HATS = {
   wizard: (p, T, y) => { p.rect(2, y, 16, 2, T[1]).rect(2, y, 16, 1, T[2]).rect(5, y - 3, 10, 3, T[2]).rect(7, y - 5, 6, 2, T[2]).rect(5, y - 2, 2, 1, T[3]).rect(7, y - 4, 2, 2, T[3]).rect(13, y - 3, 2, 2, T[1]).rect(5, y - 1, 10, 1, '#e4b851').rect(9, y - 1, 2, 1, '#fff2b8'); },
   crown: (p, T, y) => { const G = RAMP.straw; p.rect(5, y - 2, 11, 3, G[2]).rect(5, y - 2, 11, 1, G[3]).rect(5, y, 11, 1, G[1]); for (const x of [5, 10, 15]) p.rect(x, y - 4, 1, 2, G[3]); p.rect(10, y - 1, 1, 1, T[2]).px(7, y - 1, '#fffbe6').px(13, y - 1, '#fffbe6'); }
 };
-const ELARA = { shirt: RAMP.cream, bib: ['#2a5a48', '#3a7a5a', '#5a9e74', '#8cc494'], hair: '#8f3f2e', hairLight: '#bd6440', skin: ['#c98a66', '#eab894'], scarf: RAMP.red, nohat: 1 };
+const ELARA = { shirt: RAMP.cream, bib: ['#2a5a48', '#3a7a5a', '#5a9e74', '#8cc494'], hair: '#8f3f2e', hairLight: '#bd6440', skin: ['#c98a66', '#eab894'], scarf: RAMP.orange, nohat: 1 };
 function drawPerson(o, dir, f) {
   const q = POSE[f] || POSE[STAND], leg = q.leg, step = Math.sign(leg), up = q.hu, eye = q.blink ? 1 : 2, ey = q.blink ? 12 : 11;
   const p = new Paint(20, 30), side = dir === 'left' || dir === 'right', back = dir === 'up';

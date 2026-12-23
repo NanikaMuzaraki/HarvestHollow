@@ -26,13 +26,13 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Till, plant, water and harvest eight crops over four seasons, in four qualities
 - Sell overnight through the shipping bin, and buy seeds at Elara's stall (8 AM to 6 PM)
 - Rebuild the coop, keep hens and collect eggs
-- Rebuild the barn west of the farmhouse, keep cows in its pasture and milk them every morning
+- Rebuild the barn west of the farmhouse, keep cows, goats and sheep in its pasture, for milk every morning and wool every second day
 - Fit the coop and the barn with an auto feeder and an auto collector, which work with a chest outside the gate
 - Learn engineering by building machines and letting them work. It unlocks conveyor belts, better sprinklers, an irrigation tower, an auto harvester and an auto planter, and windmills, waterwheels and solar panels to power them. Chests that touch work as one store
 - Set up sprinklers, chests, preserves jars and cheese presses. A machine beside a chest works by itself
 - Upgrade the hoe, can, axe and pickaxe at Rowan's forge, from copper to steel to gold, with bars melted from ore: wider tilling and watering, fewer swings, and gold tools tire you half as much
 - Repair the bridge to the south field
-- Walk east to Hollow Village and over the long bridge to its south bank, with an inn, a library, a bakery and a park by a lake: ten villagers with their own days, homes and birthdays. Talk to them and give gifts to make friends, buy from their shops, finish requests from the board by the fountain
+- Walk east to Hollow Village and over the long bridge to its south bank, with an inn, a library, a bakery and a park by a lake: seventeen villagers with their own days, homes and birthdays. Talk to them and give gifts to make friends, buy from their shops, finish requests from the board by the fountain
 - Cross the bridge to the south field and follow the path into the forest, where wild things grow each day, different every season
 - Go down the old mine at the end of the forest: forty floors in three kinds of cave, copper, iron and gold ore, gems, a chest on every tenth floor, and a lift to every fifth floor you have reached
 - Fight slimes, bats, rock crabs and ember wisps with a sword or a hammer. Eat to heal. If you are knocked out, you wake by the entrance
@@ -40,9 +40,10 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Sixteen crops: radish, strawberry, wheat, melon, eggplant, yam, frostberry and snow cabbage join the first eight
 - Have Finn build a kitchen in the farmhouse, then an oven and a bigger bedroom. Cook fifteen dishes at the stove; some are taught by villagers you are friends with
 - Four festivals, one a season, in the village square: the Blossom Fair, the River Fish Fry, the Harvest Show and Lantern Night. Show the judges your best for a ribbon, coins and a festival hat
-- Go inside the farmhouse and all ten village buildings, each with its own furniture. Village doors are locked at night
+- Go inside the farmhouse and all twelve village buildings, each with its own furniture. Village doors are locked at night
+- Arrive on the bus, then follow the main story: 15 parts about your grandmother, the dark Lantern Hall and the people of the valley
 - Hear the villagers' stories: a heart over somebody's head means they have something to tell you. Everyone has a painted portrait that shows their mood
-- Court one of six villagers with a bouquet, marry with a pendant, and live together on the farm. They help out before you are up. In co-op every farmer has their own love life
+- Court one of twelve villagers with a bouquet, marry with a pendant, and live together on the farm. They help out before you are up. In co-op every farmer has their own love life
 - Buy a rod from Theo and fish the pond and the river: eleven kinds, by season, weather and time of day
 - Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 
@@ -70,4 +71,6 @@ They need Node 22 or newer and Chrome or Edge. Add a folder name to also get scr
 - `node tools/test.mjs` plays the whole game so far alone
 - `node tools/rooms-test.mjs` checks the insides of the buildings: furniture, doors, sleeping, cooking
 - `node tools/village-test.mjs` checks the villagers: portraits, daily paths, stories, courting, weddings
+- `node tools/story-test.mjs` plays the opening and the whole story
+- `node tools/life-test.mjs` checks goats and sheep, separating, music and light
 - `node tools/coop-test.mjs` plays with two linked players, over the internet

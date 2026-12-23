@@ -37,6 +37,14 @@ function propose(id) {
   takeFrom(P.inv, 'pendant', 1); P.promise = { id, day: weddingDay() }; friendOf(id).said = 'yes'; friendOf(id).gift = S.day;
   Hook.sfx('goal'); Hook.toast(`${v.name} said yes! The wedding is on ${SEASONS[seasonOf(P.promise.day)].toLowerCase()} ${dayOfSeason(P.promise.day)}`, 'good'); return true;
 }
+// Going separate ways. Marriage and engagement end with Hazel, being together ends face to face. Two hearts stay
+const PART_COST = 3000;
+function partWays(id) {
+  const wed = marriedTo(id), was = wed || engagedTo(id); if (!was && !seeing(id)) return false;
+  if (!nearVillager(was ? 'hazel' : id)) return false; if (wed && S.coins < PART_COST) { Hook.toast('Not enough coins'); return false; }
+  if (wed) { S.coins -= PART_COST; P.spouse = ''; P.wed = 0; } if (engagedTo(id)) P.promise = null; if (P.dating) delete P.dating[id];
+  const r = friendOf(id); r.p = Math.min(r.p, 2 * HEART); r.said = ''; Hook.sfx('night'); Hook.toast(`You and ${VILLAGERS[id].name} go separate ways`); return true;
+}
 // In the night, once the new day has begun: weddings due today, then what each husband or wife did before you woke. Returns lines for the morning report
 function homeNight(r = Math.random) {
   const out = { weddings: [], chores: [] };

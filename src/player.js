@@ -64,7 +64,7 @@ const Me = {
     const f = (mouse && this.pointed()) || this.facing(), a = interactAt(f.x, f.y); if (a) return { ...a, x: f.x, y: f.y };
     for (const id in VILLAGERS) { const v = villagerAt(id); if (!v.asleep && Math.hypot(v.x - P.x, v.y - P.y) < 24) return { text: `Talk to ${VILLAGERS[id].name}`, act: 'villager', k: id, x: Math.floor(v.x / TILE), y: Math.floor(v.y / TILE) }; }
     if (hensOut()) for (let i = 0; i < S.coop.hens.length; i++) { const h = henPos(i); if (Math.hypot(h.x - P.x, h.y - P.y) < 22) return { text: `Pet ${S.coop.hens[i].name}`, act: 'pet', k: i }; }
-    if (cowsOut()) for (let i = 0; i < S.barn.cows.length; i++) { const c = cowPos(i), w = S.barn.cows[i]; if (Math.hypot(c.x - P.x, c.y - P.y) < 26) return { text: `${w.milk ? 'Milk' : 'Pet'} ${w.name}`, act: 'tend', k: i }; }
+    if (cowsOut()) for (let i = 0; i < S.barn.cows.length; i++) { const c = cowPos(i), w = S.barn.cows[i]; if (Math.hypot(c.x - P.x, c.y - P.y) < 26) return { text: `${w.milk ? w.kind === 'sheep' ? 'Shear' : 'Milk' : 'Pet'} ${w.name}`, act: 'tend', k: i }; }
     const t = this.tile(); for (const [dx, dy] of [[0, 0], [0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1]]) { const b = interactAt(t.x + dx, t.y + dy); if (b && !b.low && b.act) return { ...b, x: t.x + dx, y: t.y + dy }; }
     return null;
   },

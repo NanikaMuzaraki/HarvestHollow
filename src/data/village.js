@@ -5,7 +5,7 @@ const GIFT_LOVE = 80, GIFT_LIKE = 45, GIFT_MEH = 20, GIFT_HATE = -30, TALK_PTS =
 const VILLAGERS = {
   hazel: {
     name: 'Hazel', role: 'Village elder', bday: [0, 14],
-    wear: { hat: 'none', extra: 'glasses', style: 'long', hair: 'grey', skin: 'fair', shirt: 'purple', pants: 'plum', tint: 'purple' },
+    wear: { hat: 'none', extra: 'glasses', style: 'short', hair: 'grey', skin: 'fair', shirt: 'purple', pants: 'plum', tint: 'purple' },
     work: 'board', home: [61, 12], spots: { board: [78, 12, 'down'], square: [75, 18, 'right'] }, day: [[510, 'board'], [1020, 'square', 1], [1170, 'home']],
     loves: ['cauliflower', 'cheese', 'pumpkin_jar', 'starstone'], likes: ['egg', 'milk', 'turnip_jar', 'potato_jar', 'cranberry_jar', 'perch', 'jade', 'hazelnut', 'snowdrop'], hates: ['hay', 'stone', 'minnow'],
     lines: [
@@ -31,7 +31,7 @@ const VILLAGERS = {
   },
   mira: {
     name: 'Mira', role: 'Florist', bday: [0, 23], shop: 'flowers',
-    wear: { hat: 'flowers', extra: 'freckles', style: 'tails', hair: 'pink', skin: 'peach', shirt: 'green', pants: 'rose', tint: 'blossom' },
+    wear: { hat: 'flowers', extra: 'freckles', style: 'long', hair: 'pink', skin: 'peach', shirt: 'green', pants: 'rose', tint: 'blossom' },
     work: 'shop', home: [88, 12], spots: { shop: [88, 12, 'down'], square: [80, 18, 'left'] }, day: [[540, 'shop'], [1020, 'square', 1], [1200, 'home']],
     loves: ['tomato', 'cranberry', 'cranberry_jar', 'sunfish', 'primrose', 'holly'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'corn', 'pumpkin', 'chamomile', 'snowdrop', 'raspberry'], hates: ['stone', 'catfish', 'eel', 'slime'],
     lines: [
@@ -44,7 +44,7 @@ const VILLAGERS = {
   },
   theo: {
     name: 'Theo', role: 'Fisherman', bday: [1, 5], shop: 'tackle',
-    wear: { hat: 'beanie', extra: 'beard', style: 'curly', hair: 'auburn', skin: 'tan', shirt: 'teal', pants: 'denim', tint: 'teal' },
+    wear: { hat: 'beanie', extra: 'beard', style: 'curly', hair: 'auburn', skin: 'warm', shirt: 'teal', pants: 'denim', tint: 'teal' },
     work: 'porch', home: [88, 26], spots: { dock: [89, 33, 'down', [89, 26]], porch: [88, 26, 'down'] }, day: [[420, 'dock', 1], [960, 'porch'], [1260, 'home']],
     loves: ['bass', 'goldfish', 'pumpkin'], likes: ['milk', 'corn', 'trout', 'carp', 'perch', 'egg', 'morel', 'crabapple'], hates: ['cranberry', 'cauliflower_jar'],
     lines: [
@@ -57,7 +57,7 @@ const VILLAGERS = {
   },
   finn: {
     name: 'Finn', role: 'Carpenter', bday: [1, 18], shop: 'lumber',
-    wear: { hat: 'cap', extra: 'none', style: 'short', hair: 'blond', skin: 'fair', shirt: 'red', pants: 'brown', tint: 'straw' },
+    wear: { hat: 'none', extra: 'freckles', style: 'short', hair: 'blond', skin: 'fair', shirt: 'red', pants: 'denim', tint: 'straw' },
     work: 'yard', home: [94, 12], spots: { yard: [94, 12, 'down'], square: [81, 19, 'left'] }, day: [[450, 'yard'], [1050, 'square', 1], [1170, 'home']],
     loves: ['potato_jar', 'pumpkin', 'cheese'], likes: ['egg', 'milk', 'corn', 'tomato', 'wood', 'bass', 'hazelnut', 'fern', 'pinecone'], hates: ['hay', 'minnow', 'turnip'],
     lines: [

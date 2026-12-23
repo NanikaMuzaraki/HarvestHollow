@@ -48,6 +48,6 @@ const Fish = {
       for (let i = 0; i < 3; i++) { g.fillStyle = INK; g.fillRect(X - 9 + i * 7, Y + 10, 5, 5); g.fillStyle = i < this.hits ? '#f7da7d' : '#3a3646'; g.fillRect(X - 8 + i * 7, Y + 11, 3, 3); }
       for (let i = 0; i < this.miss; i++) { g.fillStyle = '#cc4a3a'; g.fillRect(L + W + 4, Y + i * 4, 3, 3); }
     }
-    if (this.phase === 'done' && this.flash) { g.font = '8px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.globalAlpha = 1 - clamp(this.t - .5, 0, .4) / .4; g.fillStyle = INK; g.fillText(this.flash, X + .5, Y - 4 - this.t * 6 + .5); g.fillStyle = '#fffbe6'; g.fillText(this.flash, X, Y - 4 - this.t * 6); g.globalAlpha = 1; g.textAlign = 'start'; }
+    if (this.phase === 'done' && this.flash) { g.font = '8px Jersey, monospace'; g.textAlign = 'center'; g.globalAlpha = 1 - clamp(this.t - .5, 0, .4) / .4; g.fillStyle = INK; g.fillText(this.flash, X + .5, Y - 4 - this.t * 6 + .5); g.fillStyle = '#fffbe6'; g.fillText(this.flash, X, Y - 4 - this.t * 6); g.globalAlpha = 1; g.textAlign = 'start'; }
   }
 };

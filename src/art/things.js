@@ -94,6 +94,21 @@ const cowArt = (v, f) => paint(30, 24, p => {                    // facing right
   p.rect(21, 4 + hy, 3, 2, r[1]).rect(24, 3 + hy, 1, 2, '#f6e9c6').rect(27, 3 + hy, 1, 2, '#f6e9c6');
 });
 const COW = [['#4a2a22', '#6e4030', '#9a6448', '#c08a60', '#e0b688'], ['#8d8fa8', '#b8bccb', '#dcdfe2', '#f5f4ec', '#ffffff'], ['#8a5a2b', '#b88a50', '#d8b27a', '#f0d4a0', '#fff0d0']];
+const GOAT = [['#5a5668', '#8d8fa8', '#c6c3cb', '#e6e3e0', '#ffffff'], ['#3b2a2a', '#5e4038', '#87604a', '#a98062', '#cda684'], ['#2b2735', '#3a3646', '#514d60', '#6d6a7c', '#8f8a9a']];
+const goatArt = (v, f) => paint(30, 24, p => {                   // the same frames as a cow
+  const r = GOAT[v], step = f === 1 ? 1 : f === 2 ? -1 : 0, hy = f === 3 || f === 4 ? 7 : 0;
+  for (const [x, s] of [[9, -step], [11, step], [18, step], [20, -step]]) p.rect(x + s, 15, 2, 6, r[1]).rect(x + s, 20, 2, 2, r[0]);
+  p.blob(14.5, 12, 8, 4.8, r).rect(6, f === 5 ? 6 : 7, 2, 4, r[2]).px(6, f === 5 ? 5 : 6, r[4]).rect(20, 8 + hy * .5, 3, 5, r[2]);
+  p.blob(23.5, 8 + hy, 3.2, 3, r).rect(25, 9 + hy, 3, 2, r[3]).px(27, 9 + hy, r[0]).px(24, 7 + hy, INK).rect(20, 7 + hy, 2, 2, r[1]).rect(24, 11 + hy, 1, 3, r[4]);
+  p.rect(22, 3 + hy, 1, 3, '#e2cda3').px(21, 2 + hy, '#bfa283').rect(24, 3 + hy, 1, 2, '#f6e9c6').px(23, 2 + hy, '#e2cda3'); if (f === 4) p.rect(25, 11 + hy, 2, 1, r[1]);
+});
+const SHEEP = [['#b0a48f', '#d2c7b0', '#ebe3d2', '#f9f5ea', '#ffffff'], ['#6b4a34', '#8f6644', '#b98a5c', '#d9b27e', '#f0d4a0'], ['#33303f', '#4a4759', '#656278', '#85829a', '#a9a5b3']];
+const sheepArt = (v, f) => paint(30, 24, p => {
+  const r = SHEEP[v], face = v === 2 ? '#d8c4a4' : '#4a3a42', dim = v === 2 ? '#b09a7c' : '#33283a', step = f === 1 ? 1 : f === 2 ? -1 : 0, hy = f === 3 || f === 4 ? 7 : 0;
+  for (const [x, s] of [[9, -step], [12, step], [18, step], [20, -step]]) p.rect(x + s, 16, 2, 5, face).rect(x + s, 20, 2, 2, dim);
+  p.blob(14, 11.5, 9.5, 6.6, r); for (const [x, y] of [[7, 8], [12, 6], [17, 6.5], [21, 10], [6, 13], [11, 15], [17, 15]]) p.blob(x, y, 2.8, 2.4, r); if (f === 5) p.blob(4, 11, 2, 2, r);
+  p.blob(24, 10 + hy, 3, 3.2, [dim, face, face]).px(25, 9 + hy, v === 2 ? INK : '#fffbe6').rect(20, 9 + hy, 2, 2, dim).blob(23, 7 + hy, 2.6, 1.8, r); if (f === 4) p.rect(25, 13 + hy, 2, 1, dim);
+});
 // The stall comes in two layers, so Elara can stand between them
 const stallArt = back => paint(56, 60, p => {
   const W = RAMP.wood;
@@ -160,6 +175,9 @@ const ICON = (() => {
     hay: p => { p.box(2, 5, 12, 8, Y); for (let x = 3; x < 13; x += 2) p.px(x, 7 + x % 3, Y[1]).px(x + 1, 10 - x % 3, Y[4]); p.rect(5, 5, 1, 8, R[2]).rect(10, 5, 1, 8, R[2]); },
     egg: p => p.blob(8, 8.5, 4.4, 5.4, RAMP.brownegg),
     milk: p => p.rect(5, 5, 6, 9, N[3]).rect(5, 5, 2, 9, N[4]).rect(10, 5, 1, 9, N[1]).rect(6, 2, 4, 3, N[2]).rect(6, 1, 4, 1, K[2]).rect(5, 8, 6, 3, K[2]).rect(5, 8, 6, 1, K[3]),
+    goat_milk: p => p.rect(5, 5, 6, 9, N[3]).rect(5, 5, 2, 9, N[4]).rect(10, 5, 1, 9, N[1]).rect(6, 2, 4, 3, N[2]).rect(6, 1, 4, 1, '#4c6a8f').rect(5, 8, 6, 3, '#4c6a8f').rect(5, 8, 6, 1, '#86a8c8'),
+    wool: p => { const W = RAMP.cream; p.blob(8, 9, 6, 4.6, W).blob(5, 7, 3, 2.6, W).blob(10, 6, 3.4, 2.8, W).rect(5, 9, 4, 1, W[2]).rect(9, 11, 3, 1, W[1]); },
+    goat_cheese: p => { const W = RAMP.cream; p.blob(8, 9, 6, 4, W).rect(2, 9, 12, 3, W[2]).rect(3, 12, 10, 1, W[1]).rect(6, 7, 4, 1, '#63a43f').px(5, 8, '#3a7a37').px(10, 8, '#3a7a37'); },
     cheese: p => { for (let i = 0; i < 9; i++) p.rect(2 + i, 12 - i, 12 - i, i + 1, Y[i < 2 ? 2 : 3]); p.rect(2, 12, 12, 2, Y[1]).px(6, 10, Y[1]).px(9, 8, Y[1]).px(10, 11, Y[1]); },
     gear: p => { p.blob(8, 8, 6, 6, I); for (const [x, y] of [[7, 0], [7, 14], [0, 7], [14, 7], [2, 2], [12, 2], [2, 12], [12, 12]]) p.rect(x, y, 2, 2, I[2]); p.blob(8, 8, 2.4, 2.4, ['#2a1d2e']); },
     bolt: p => p.line(10, 1, 5, 9, Y[3], 2).line(5, 8, 11, 8, Y[3], 2).line(11, 8, 6, 15, Y[3], 2),
@@ -195,13 +213,14 @@ function buildArt() {
   for (const id in CROPS) Art.crop[id] = [0, 1, 2, 3, 4, 5].map(n => cropArt(id, n));
   Art.house = [0, 1, 2].map(l => [0, 1, 2, 3].map(s => [houseArt(s, 0, l), houseArt(s, 1, l)])); Art.coop = [0, 1, 2, 3].map(s => [coopArt(s, 0), coopArt(s, 1)]);
   Art.ruin = ruinArt(); Art.stallBack = stallArt(true); Art.stall = stallArt(false); Art.bin = binArt(); Art.sign = signArt(); Art.bridge = [bridgeArt(false), bridgeArt(true)];
-  Art.chest = chestArt(); Art.jar = [0, 1, 2].map(jarArt); Art.press = [0, 1, 2].map(pressArt); Art.cow = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => cowArt(v, f)));
+  Art.chest = chestArt(); Art.jar = [0, 1, 2].map(jarArt); Art.press = [0, 1, 2].map(pressArt); Art.cow = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => cowArt(v, f))); Art.goat = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => goatArt(v, f))); Art.sheep = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => sheepArt(v, f)));
   Art.barn = [0, 1, 2, 3].map(s => [barnArt(s, 0), barnArt(s, 1)]); Art.barnRuin = barnRuinArt(); Art.belt = [0, 1, 2, 3].map(beltArt); Art.sprinkler2 = sprinklerPlus(RAMP.straw, 0); Art.sprinkler3 = sprinklerPlus(RAMP.steel, 1); Art.tower = towerArt(); Art.harvester = [0, 1].flatMap(l => [0, 1].map(f => harvesterArt(f, l))); Art.planter = [0, 1].flatMap(l => [0, 1].map(f => planterArt(f, l)));
   Art.windmill = windmillArt(); Art.blades = bladesArt(); Art.wheel = wheelArt(); Art.wheelFrame = wheelFrame(); Art.solar = solarArt();
+  Art.clouds = cloudArt(); Art.treeShade = treeShadeArt(); Art.puff = paint(9, 11, p => p.blob(4.5, 6, 3.6, 3, RAMP.cream));
   Art.drop = paint(9, 11, p => p.blob(4.5, 6.6, 3.2, 3.4, RAMP.white).rect(4, 1, 1, 3, RAMP.white[3]).rect(3, 3, 3, 1, RAMP.white[3]).px(3, 5, '#ffffff')); Art.sprinkler = sprinklerArt(); Art.egg = paint(10, 10, p => p.blob(5, 5, 3, 3.6, RAMP.brownegg));
   Art.elaras = [STAND, STAND + 1, STAND + 2].map(f => drawPerson(ELARA, 'down', f)); Art.elara = Art.elaras[0];
   for (const f of FENCES) { const has = (x, y) => FENCES.some(q => q.x === x && q.y === y), k = [has(f.x - 1, f.y), has(f.x + 1, f.y), has(f.x, f.y - 1)].map(Number); f.k = k.join(''); if (!Art.fence[f.k]) Art.fence[f.k] = fenceArt(...k); }
-  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], press: Art.press[0], belt: Art.belt[0], sprinkler2: Art.sprinkler2, sprinkler3: Art.sprinkler3, tower: Art.tower, harvester: Art.harvester[2], planter: Art.planter[2], windmill: Art.windmill, waterwheel: Art.wheel, solar: Art.solar, hen: Art.hen[0][0], cow: Art.cow[0][0], coop: Art.coop[0][0], barn: Art.barn[0][0], elara: Art.elara });
+  Object.assign(Art.icon, { sprinkler: Art.sprinkler, chest: Art.chest, jar: Art.jar[0], press: Art.press[0], belt: Art.belt[0], sprinkler2: Art.sprinkler2, sprinkler3: Art.sprinkler3, tower: Art.tower, harvester: Art.harvester[2], planter: Art.planter[2], windmill: Art.windmill, waterwheel: Art.wheel, solar: Art.solar, hen: Art.hen[0][0], cow: Art.cow[0][0], goat: Art.goat[0][0], sheep: Art.sheep[0][0], coop: Art.coop[0][0], barn: Art.barn[0][0], elara: Art.elara });
   for (const id in ICON) Art.icon[id] = paint(16, 16, ICON[id]);
   for (const id in Art.icon) Art.url[id] = Art.icon[id].toDataURL();
   buildVillageArt(); buildMineArt(); buildKitchenArt();

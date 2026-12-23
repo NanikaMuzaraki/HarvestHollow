@@ -12,7 +12,7 @@ const PAD_NAMES = {
   ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', start: 'Options', back: 'Share' },
   nin: { a: 'B', b: 'A', x: 'Y', y: 'X', lb: 'L', rb: 'R', start: '+', back: '−' }
 };
-const BOOK_TABS = ['bag', 'craft', 'journal', 'machines', 'wear', 'friends', 'settings'];
+const BOOK_TABS = ['bag', 'craft', 'journal', 'story', 'machines', 'wear', 'friends', 'settings'];
 const Pad = {
   active: false, kind: 'xbox', prev: [], dir: '', wait: 0, space: false,
   init() {
@@ -34,6 +34,7 @@ const Pad = {
     if (b.some(Boolean) || Math.abs(lx) > dz || Math.abs(ly) > dz) this.on(g);
     const was = this.prev, hit = k => b[PAD_B[k]] && !was[PAD_B[k]]; this.prev = b;
     if (!this.active) return;
+    if (Cut.on) { this.release(); return Cut.pad(hit, dir); }
     const menu = UI.panel || !Game.on || Me.inBed();
     if (menu) { this.release(); this.menu(dt, dir, hit); return; }
     // ---- playing ----

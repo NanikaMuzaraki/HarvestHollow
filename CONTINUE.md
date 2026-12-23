@@ -18,7 +18,7 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**Phases 1 to 7 are done, and the first part of phase 8 (8a): the south bank of the village, four new villagers, portraits, stories, romance and marriage. The buildings can now be entered, with furnished rooms, and the portraits were repainted. All four automatic tests pass (alone, the village, the rooms, two players).** All of it is pushed. Nobody has played it by hand for a longer time.
+**Phases 1 to 7 are done, and the first part of phase 8 (8a): the south bank of the village, four new villagers, portraits, stories, romance and marriage. The buildings can now be entered, with furnished rooms, and the portraits were repainted.** **Also done: a main story, an opening on the bus, seven new villagers, a repainted village, new portraits, music, goats and sheep, a way to separate, light outdoors and a new font.** All of it is pushed. All six automatic tests pass (alone, the village, the rooms, the story, the newest things, two players). Nobody has played it by hand for a longer time.
 
 The goal the user set: a big game in the spirit of Stardew Valley, in size and depth, with its own world, characters, art and minigames (nothing copied).
 
@@ -27,24 +27,45 @@ In the game:
 - The farm; east along the road Hollow Village; south over the bridge the forest, with the mine entrance at its south end
 - Hoe, watering can, axe and pickaxe in four metals, a fishing rod, a wooden sword, an iron sword and a hammer
 - Sixteen crops over four seasons (spring 5, summer 4, autumn 4, winter 3), four quality levels, farming level, weather, day and night, energy, and health in the mine
-- Shipping bin, Elara's seed stall, hens and coop, cows and barn, chests, sprinklers, preserves jar, cheese press, furnace, belts, robots, power
-- The farmhouse in three levels, a kitchen with fifteen dishes, and rooms you can walk into in the farmhouse and all ten village buildings
-- Ten villagers with daily routines, portraits, stories, friendship, romance and marriage, gifts, birthdays, shops, a request board; eleven fish; twelve kinds of forage; forty mine floors; four festivals
-- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and 35 goals
+- Shipping bin, Elara's seed stall, hens and coop, a barn for six cows, goats or sheep, chests, sprinklers, preserves jar, cheese press, furnace, belts, robots, power
+- The farmhouse in three levels, a kitchen with fifteen dishes, and rooms you can walk into in the farmhouse and all twelve village buildings
+- A main story in 15 parts, with cutscenes
+- Seventeen villagers with daily routines, portraits, stories, friendship, romance and marriage, gifts, birthdays, shops, a request board; eleven fish; twelve kinds of forage; forty mine floors; four festivals
+- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and 36 goals
 - Saving every night and on demand, a farm file, co-op for 2 to 4 players, keyboard alone, keyboard and mouse, or a controller
 
 ### Last worked on
+
+- **Backgrounds and polish (2026-12-23), pushed.**
+  - **Everybody's background was checked and made to agree.** The fixed facts: the storm was twenty years ago; Theo was nine; Ash was six when he came in from the snow, shortly before; Rowan came ten years ago, Noor three; Silas tells of eleven ships and the twelfth is the Marigold; seventeen villagers, plus Elara, who is not in `VILLAGERS`; Ash has fourteen lamps, and so has the map. Scenes make sense both before and after the main story. Change a number in one place and it has to change everywhere.
+  - **New in `src/data/story.js`:** `KNOWN` (a line on the profile once you have heard all their scenes), `AFTER` and `nowSays` (what people say once the story has come far enough), `OTHERS` (journal pages for Elara, Grandma Wren and Thorne), `ELARA_TALK` (her words at the stall).
+  - **Portraits:** `BUILD` gives everybody their own body width; heads and hands keep their size. Hands redrawn (`fist`, `hipHand`). The small figures on the map now match the portraits in hair and skin.
+  - **Menus:** messages have their own strip below an open panel; the chosen seed of a planter is green with a tick.
+- **Additions (2026-12-23), pushed.**
+  - **Music** (`src/core/music.js`): made on the spot, no audio files, all tunes our own. Eleven tunes in `TUNES`: title, four seasons, rain, night, inn, festival, mine, cutscenes. `Music.choose` picks one. Its own volume in the settings, kept in the browser.
+  - **Goats and sheep** (`BARN_KINDS` in `src/data/machines.js`): all in `S.barn.cows`, with a `kind`; the barn holds six now. Goat milk every day (goat cheese in the press), wool every second day.
+  - **Separating** (`partWays` in `src/systems/romance.js`): break up face to face; call off a wedding or end a marriage at Hazel's, 3,000 coins for a marriage. Two hearts stay.
+  - **Light outdoors** (`src/render.js`): shadows of clouds, shadows of trees that go round with the sun, soft beams early and late. Only on clear days.
+  - **Font:** Jersey 20 (`assets/fonts`, open licence) instead of Pixelify Sans, whose B, C and E were hard to read.
+  - **The farmer's own portrait** in cutscenes (`youURL` in `src/art/portraits.js`), with all hats, hair and extras. Finn's hair and Theo's hat were redrawn.
+  - `NET_V` is 11. New test: `tools/life-test.mjs`.
+
+- **Story, newcomers, opening and a livelier village (2026-12-23), pushed.**
+  - **Portraits (`src/art/portraits.js`)**: detailed pixel art, 20 people, original designs. **The game shows them only from face to collar** (`portraitURL` / `portrait`), as the user asked: straight ahead when calm, turned and tilted a little by `turnHead` when happy, sad or surprised. Nothing held is in these pictures. They are 156 by 182 art pixels, shown at whole or half multiples to stay sharp. One line per person in `BUST`; `TRAIT` gives everybody their own jaw (`FACE`), eyelids, eye tilt and brows. `eye` paints an eye, `visageAhead` the face, `lightUp` the light. `pressed` and `SKULL` keep hair, hats and foreheads low (the user found them too tall). Clothes: `DRESS` is the cut, `PRINT` and `FABRIC` the cloth (knit, pinstripe, stars, honeycomb...), `DETAIL` stitches, trims, buckles and pins. The pictures from the waist up (`figureURL`, hands in `fist` and `hipHand`) are only for the overview sheet. Sheets: `docs/portrait-faces.png` (four moods) and `docs/portraits.png` (from the waist up).
+  - **Opening:** a new farm starts with a letter and the bus; Gus walks you home, Hazel and Finn wait there. You cannot move until it ends; Esc or Skip ends it. Farms opened from a Game Holder room skip it.
+  - **Cutscenes** (`src/cutscene.js`): lists of steps (say, ask, walk, wait, fade, card, run). Alone the clock stops.
+  - **Story** (words in `src/data/story.js`, rules in `src/systems/story.js`): 15 parts in 5 chapters, one shared `S.story`. The next task is in the goal box, on the Story page and over the person's head. The Lantern Hall is boarded up, then open, mended and lit. Old farms start at part 1.
+  - **Newcomers** (`src/data/newcomers.js`): Cassian, Vesper, Kai, Poppy, Noor and Ash can be courted; Gus is a friend. Most live in the new lodge.
+  - **Village** (`src/art/town.js`): every building has its own walls, gable, shutters and garden; the hall has a tower. Bigger fountain, market stands, hedges, fences, trees, flags and lights, butterflies, sparrows, a dog, fireflies. Ground and water in `src/render.js` are richer everywhere.
 
 - **Rooms and new portraits (2026-12-23), pushed.**
   - **Rooms** (`src/world/rooms.js`: layouts, doors, what E does; `src/art/rooms.js`: furniture and drawing). E at a door goes in; E at the mat, or walking onto it, goes out. The rooms lie on the same map, in rows below the forest (`OUT_H` is the height of the world outside, `MH` includes the rooms), so walking, saving and co-op need nothing special. Furniture is a list per room in `ROOMS` and `HOUSE_ROOMS`; each piece is painted in `FURN`.
   - **The farmhouse** has three sizes, following Finn's work. Sleep at the bed, cook at the stove, change clothes at the mirror. You wake up beside the bed. At level 2 a husband or wife brings one thing of their own.
   - **Who is where:** Clara, Luna, Jasper, Agnes and Silas work behind a counter indoors. Mira, Rowan, Finn and Theo work at their door when it is sunny and indoors otherwise. Everybody is home in the evening and asleep from 22:00 to 6:00, when the village doors are locked.
-  - **Portraits** (`src/art/portraits.js`): the old ones looked frightening. Now round faces, big soft eyes, small mouths without teeth. Glasses on dark-skinned characters are gold in the small pictures, because the white lenses looked like teeth.
   - `NET_V` is 9. The barn and the coop still open a page instead of a room.
 - **Phase 8a (2026-12-23), pushed.**
   - **The south bank** (`src/world/map.js`, art in `src/art/southbank.js`): over the long bridge from the square. The Crooked Kettle (inn), the library, the bakery, Silas's cottage, a park with a pavilion and Willow Lake (pond fish). `PROPS` lists everything that stands about: benches, flower beds, a cart, washing, a well, boats. Also ducks, a cat you can pet, smoke from chimneys.
   - **New villagers** (`src/data/folk.js`): Luna (librarian), Jasper (innkeeper, sells stew), Agnes (baker, Theo's mother, sells buns), Silas (retired captain, Hazel's brother, sells the pendant). Villagers now do things where they stand (`DOING`): Rowan hammers, Mira waters, Theo and Silas fish, Jasper plays. Every third dry evening some sit outside the inn.
-  - **Portraits** (`src/art/portraits.js`): 64 by 72 pixels, painted by code from one line per person in `BUST`, in four moods (calm, happy, sad, surprised), in a wooden frame with a name plate. Used when talking, in stories, on the new profile page (journal, Profile) and at Elara's stall.
   - **Stories** (`SCENES`): 26 short scenes with an answer to choose, at 2 and 5 hearts, or 3, 6 and 9 for those you can court. A heart over somebody's head means one is waiting.
   - **Romance** (rules in `src/systems/romance.js`): Mira, Theo, Finn, Clara, Luna and Jasper. Hearts stop at 8 until a bouquet (Mira, 500 coins), then go to 10. A pendant (Silas, 8,000 coins) at 10 hearts, with farmhouse level 2; the wedding is two mornings later. Whoever you marry lives in the farmhouse, walks to work, and does one chore each night (waters 20 beds, fills troughs, pets the animals, wood, or breakfast). One villager can only marry one farmer. The others stay at five hearts.
   - Three new goals (scene, date, wed). Old saves load.
@@ -53,27 +74,28 @@ In the game:
 
 In the new `tools/rooms-test.mjs`: no furniture overlaps or is out of reach in any room, size of house or marriage; in and out of all eleven doors; locks at night; who works indoors in sun and rain; counter, stove, mirror, bookcase, bed; waking up indoors; saving indoors. By eye: all rooms, and the portraits calm, happy and sad.
 
-**Not tested:** two players together inside one room, a whole year of play, the pace of courting in real play, sound, the new pages with a real controller. Prices and points are first guesses.
+In the new `tools/story-test.mjs` (two halves can run side by side: `- opening` and `- story`): the opening to its end and skipped, nobody can walk or open menus in it, all 15 parts, the finale, saving, old saves. Co-op: a visitor moves the story on for both, both see the finale. The story test fills in items, coins and counts by itself, so it says nothing about how long the story takes.
+
+**Not tested:** how the music sounds to a person (only its loudness and gaps were measured), prices of wool and goat cheese in real play, the story at a normal pace, a cutscene with a real controller, how fast the richer village runs on a slow computer, two players together inside one room, a whole year of play, the pace of courting in real play, the new pages with a real controller. Prices and points are first guesses.
 
 ### Known problems
 
-- In the pixel font, capital B, C and E look like 8, O and a rounded E. Readable in words, but odd. Another font would fix it.
+- In co-op tests the network library sometimes logs "Trystero peer error: OperationError". The game kept working every time.
 
 ## Next step
 
-1. Play a season or two by hand: pace of money and hearts, whether festivals are too easy, whether cooking is worth it.
-2. The rest of phase 8:
+1. Let the user look and listen, and fix what they notice.
+2. Play a season or two by hand: pace of money and hearts, whether festivals are too easy, whether cooking is worth it.
+3. The rest of phase 8:
    - Walk-in barn and coop; choosing and moving your own furniture.
-   - More of the village: a school, a community hall to restore, the beach.
-   - A way to separate. Marriage is for good at the moment.
-   - Music, more animation, balancing, save testing.
-   - A greenhouse, more animals (goats, sheep, pigs), a grain mill.
+   - More of the village: a school, the beach.
+   - More animation, balancing, save testing.
+   - A greenhouse, pigs, a grain mill, something to make from wool.
 
 ## Open questions for you
 
 - Should Elara sell the clothes instead of the wardrobe page? Now anyone can buy them from the menu at any time.
 
-- On the planter page, the chosen seed shows as a greyed button and the others as red ones. Clear enough, or should the choice be highlighted instead?
 - In co-op the coins are shared. Similar games found that some groups prefer separate money. Should there be a setting for it?
 - Monsters are each player's own. Should players on the same floor share them instead? It needs the leader to run them.
 - Should a tool upgrade take a day or two at the forge, as in many such games, instead of being instant? The same goes for Finn's house work.

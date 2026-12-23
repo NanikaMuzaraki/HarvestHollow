@@ -22,11 +22,11 @@ const COMMANDS = {
     const sup = SHOP_SUPPLIES.find(s => s.id === id), crop = Object.keys(CROPS).find(c => c + '_seed' === id && CROPS[c].season === seasonOf());
     if (sup) buy(id, sup.price, n); else if (crop) buy(id, CROPS[crop].seed, n);
   },
-  hen: () => shopOpen() && buyAnimal('coop'), buycow: () => shopOpen() && buyAnimal('barn'),
+  hen: () => shopOpen() && buyAnimal('coop'), buycow: (kind = 'cow') => shopOpen() && buyAnimal('barn', kind),
   coop: () => rebuild('coop'), barn: () => rebuild('barn'), bridge: () => fixBridge(),
   trough: (b = 'coop') => { if (!HOUSES[b] || !S[b].built) return; const n = fillTrough(b); Hook.toast(n ? `${n} hay in the trough` : S[b].hay >= TROUGH ? 'The trough is full' : 'You have no hay. Elara sells it'); },
   pet: (i, b = 'coop') => { const a = HOUSES[b] && HOUSES[b].list(S)[i]; if (a) Hook.toast(petAnimal(a, b) ? `${a.name} likes that` : `${a.name} has been petted today`, 'good'); },
-  milk: i => { const c = S.barn.cows[i]; if (c && !milkCow(c)) Hook.toast(c.milk ? 'Your bag is full' : `${c.name} has no milk yet. She gives some the morning after she eats`); },
+  milk: i => { const c = S.barn.cows[i]; if (c && !milkCow(c)) Hook.toast(c.milk ? 'Your bag is full' : `${c.name} has nothing to give yet. ${barnKind(c).gives}, after a night with hay`); },
   tend: i => { const c = S.barn.cows[i]; if (!c || !cowsOut()) return; const p = cowPos(i); if (Math.hypot(p.x - P.x, p.y - P.y) > 40) return; if (c.milk) milkCow(c, Math.floor(p.x / TILE), Math.floor(p.y / TILE) - 1); else COMMANDS.pet(i, 'barn'); },
   upgrade: (b, what) => HOUSES[b] && Object.hasOwn(UPGRADES, what) && buyUpgrade(b, what),
   tool: id => { if (!TOOLS.includes(id)) return; if (!atWork('rowan') || !nearVillager('rowan')) return Hook.toast('Rowan upgrades tools at the forge, 8 AM to 6 PM'); upgradeTool(id); },
@@ -36,7 +36,9 @@ const COMMANDS = {
   deliver: i => int(i, 3) && finishRequest(i),
   // friendship and more. n: which scene, a: which answer
   scene: (id, n, a) => Object.hasOwn(SCENES, id) && int(n, 9) && int(a, 3) && watchScene(id, n, a),
+  tale: (n, a) => int(n, STORY.length) && int(a, 3) && tellStory(n, a),
   bouquet: id => Object.hasOwn(VILLAGERS, id) && giveBouquet(id),
+  part: id => Object.hasOwn(VILLAGERS, id) && partWays(id),
   propose: id => Object.hasOwn(VILLAGERS, id) && propose(id),
   fish: (x, y, id, q) => tileOK(x, y) && (id === '' || Object.hasOwn(FISH, id)) && landFish(x, y, id, q),
   // the mine. floor: 1 to MINE_BOTTOM; k: a tile of that floor

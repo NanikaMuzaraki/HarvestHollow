@@ -1,4 +1,4 @@
-@font-face { font-family: 'Pixelify'; src: url('../assets/fonts/PixelifySans.ttf'); font-weight: 400 700; font-display: block; unicode-range: U+0-2F, U+3A-FFFF; } /* no digits: its 5 looks like an S, so numbers come from the next font in the list */
+@font-face { font-family: 'Jersey'; src: url('../assets/fonts/Jersey20.ttf'); font-weight: 400 700; font-display: block; size-adjust: 116%; }
 :root {
   --ink: #2b2430; --paper: #f6e9c6; --paper-2: #ead7a8; --line: #bfa06c; --sign: #22483f; --sign-2: #17332f; --cream: #fff6da; --red: #b63c35; --gold: #f2c14b; --leaf: #3a7a37;
   /* stepped corners, like everything else here made of pixels */
@@ -7,7 +7,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { font-size: clamp(14px, .55vw + .7vh + 1.5px, 22px); }
-body { overflow: hidden; height: 100vh; background: #2c5f41; color: var(--ink); font: 500 1rem/1.35 'Pixelify', Tahoma, Verdana, 'DejaVu Sans', sans-serif; font-variant-ligatures: none; user-select: none; }
+body { overflow: hidden; height: 100vh; background: #2c5f41; color: var(--ink); font: 500 1rem/1.35 'Jersey', Tahoma, Verdana, 'DejaVu Sans', sans-serif; font-variant-ligatures: none; user-select: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; } button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }

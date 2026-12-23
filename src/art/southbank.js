@@ -39,16 +39,16 @@ function buildSouthArt() {
 // ---- drawn every frame. put(y, f): draw f in the order of its foot, y ----
 function drawSouth(g, put, img, time, s, lit) {
   const V = View;
-  for (const q of PROPS) { const a = Art.prop[q.t][s], w = (q.w || 1) * 16, foot = (q.y + (q.h || 1)) * 16; img(a, q.x * 16 + (w - a.width) / 2, foot - a.height + (q.t === 'patch' ? 1 : 0), q.t === 'patch' ? q.y * 16 : foot - 2); }
+  for (const q of PROPS) { if (q.t === 'archfoot') continue; if (q.t === 'arch') { img(Art.prop.arch[s], q.x * 16 - 5, (q.y + 1) * 16 - 60, (q.y + 1) * 16 - 2); continue; } const a = Art.prop[q.t][s], w = (q.w || 1) * 16, foot = (q.y + (q.h || 1)) * 16; img(a, q.x * 16 + (w - a.width) / 2, foot - a.height + (q.t === 'patch' ? 1 : 0), q.t === 'patch' ? q.y * 16 : foot - 2); }
   // ducks: slow circles on the lake, now and then one dips
   const L = PLACE.lake; if (s !== 3) for (let i = 0; i < 5; i++) {
     const a = time * (.09 + i * .013) * (i % 2 ? 1 : -1) + i * 1.9, x = (L.x + Math.cos(a) * L.rx * (.35 + i * .09)) * 16 + 8, y = (L.y + Math.sin(a) * L.ry * (.35 + i * .08)) * 16 + 8, left = (Math.sin(a) > 0) === !!(i % 2), dip = (time * .3 + i) % 3 < .3;
     put(y, () => { g.save(); g.translate(V.snap(x), V.snap(y + Math.sin(time * 2 + i) * .6)); if (left) g.scale(-1, 1); g.fillStyle = 'rgba(192,230,234,.5)'; g.fillRect(-8, 2, 14, 1); if (dip) g.rotate(.5); g.drawImage(Art.duck[i === 0 ? 0 : 1 + i % 2], -8, -10); g.restore(); });
   }
-  const c = PLACE.cat; img(Art.cat[Math.floor(time * .8) % 2], c.x * 16, c.y * 16 + 1, c.y * 16 + 14);
+  drawTown(g, put, img, time, s, lit); const c = PLACE.cat; img(Art.cat[Math.floor(time * .8) % 2], c.x * 16, c.y * 16 + 1, c.y * 16 + 14);
   // smoke from the chimneys in the hours somebody is at the stove
-  for (const [h, from, to] of [['bakery', 360, 1080], ['inn', 540, 1380], ['forge', 480, 1080]]) if (S.min >= from && S.min < to) {
-    const r = PLACE[h], x = (r.x + r.w) * 16 - 25, y = r.y * 16 - 30; put((r.y + r.h) * 16 + 1, () => { for (let i = 0; i < 5; i++) { const t = (time * .22 + i / 5) % 1; g.fillStyle = `rgba(226,223,230,${.55 * (1 - t)})`; const z = 3 + t * 6; g.fillRect(V.snap(x + Math.sin(t * 5 + i) * 3 + t * 6), V.snap(y - t * 30), z, z); } });
+  for (const [h, from, to] of [['bakery', 360, 1080], ['inn', 540, 1380], ['forge', 480, 1080], ['hazel', 420, 600], ['hazel', 960, 1200], ['lodge', 390, 1320], ['lumber', 960, 1260], ['cottage', 1020, 1290]]) if (S.min >= from && S.min < to) {
+    const r = PLACE[h], x = (r.x + r.w) * 16 - 25, y = r.y * 16 - 40; put((r.y + r.h) * 16 + 1, () => { for (let i = 0; i < 5; i++) { const t = (time * .22 + i / 5) % 1; g.fillStyle = `rgba(226,223,230,${.55 * (1 - t)})`; const z = 3 + t * 6; g.fillRect(V.snap(x + Math.sin(t * 5 + i) * 3 + t * 6), V.snap(y - t * 30), z, z); } });
   }
 }
 // What a villager is busy with, and the little signs over their heads
@@ -57,6 +57,7 @@ function swingOf(job, time, k) { if (job === 'rod') return SWING * .1; const c =
 function overHead(g, id, p, time, i) {
   const x = View.snap(p.x), y = View.snap(p.y - 36 + Math.sin(time * 2.5 + i) * 1.2), box = f => { g.fillStyle = INK; g.fillRect(x - 7, y - 9, 14, 11); g.fillRect(x - 1, y + 2, 3, 2); g.fillStyle = '#fffbe6'; g.fillRect(x - 6, y - 8, 12, 9); f(); };
   const heart = c => { g.fillStyle = c; g.fillRect(x - 3, y - 6, 2, 2); g.fillRect(x + 1, y - 6, 2, 2); g.fillRect(x - 3, y - 5, 6, 2); g.fillRect(x - 2, y - 3, 4, 1); g.fillRect(x - 1, y - 2, 2, 1); };
+  if (storyHere(id) && storyReady(storyPart())) return box(() => g.drawImage(Art.icon.lantern, x - 5, y - 9, 10, 10));        // the story goes on with them
   if (nextScene(id)) return box(() => heart('#cc4a3a'));                              // they have something to tell you
   if (busyWith(id, p) === 'song') for (let n = 0; n < 3; n++) { const t = (time * .4 + n / 3) % 1, nx = x + 6 + Math.sin(t * 6 + n) * 5, ny = p.y - 24 - t * 22; g.globalAlpha = 1 - t; g.fillStyle = '#fff2b8'; g.fillRect(nx, ny, 2, 2); g.fillRect(nx + 1, ny - 4, 1, 5); g.fillRect(nx + 1, ny - 4, 3, 1); g.globalAlpha = 1; }
   else if (['square', 'inn', 'fest'].includes(p.spot) && !p.walk && hash2(Math.floor(time / 2.5), i, 44) < .3) box(() => { g.fillStyle = INK; const n = 1 + Math.floor(time * 3) % 3; for (let d = 0; d < n; d++) g.fillRect(x - 4 + d * 3, y - 4, 2, 2); });

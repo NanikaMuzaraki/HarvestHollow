@@ -1,7 +1,7 @@
 // The farm, east of it along the road Hollow Village, and south of it the forest with the mine entrance: a fixed, hand-placed layout.
 // Things that change (trees, rocks, soil, machines, forage) live in the save instead. Only the farm (x < FARM_W, y < FARM_H) can be worked.
 // Before saves had the village, the map was OLD_MW wide (see readSave). The forest and the rooms (rows from OUT_H on, src/world/rooms.js) only added rows at the bottom, so tile keys stayed the same.
-const MW = 104, OUT_H = 74, MH = OUT_H + 30, FARM_W = 53, FARM_H = 41, OLD_MW = 56;
+const MW = 104, OUT_H = 74, MH = OUT_H + 44, FARM_W = 53, FARM_H = 41, OLD_MW = 56;
 const GRASS = 0, ROAD = 1, WATER = 2, WOODS = 3, PAVE = 4;
 const at = (x, y) => y * MW + x;
 const inMap = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
@@ -18,22 +18,29 @@ const PLACE = {
   hazel: { x: 59, y: 8, w: 5, h: 4, door: [61, 12] }, clinic: { x: 65, y: 8, w: 5, h: 4, door: [67, 12] }, flowers: { x: 86, y: 8, w: 5, h: 4, door: [88, 12] },
   lumber: { x: 92, y: 7, w: 5, h: 5, door: [94, 12] }, forge: { x: 59, y: 22, w: 5, h: 4, door: [61, 26] }, tackle: { x: 86, y: 22, w: 5, h: 4, door: [88, 26] },
   board: { x: 79, y: 11, w: 2, h: 1 }, fountain: { x: 77, y: 15, w: 2, h: 2 }, dock: { x: 89, y: 32, w: 2, h: 2 }, villageSign: { x: 57, y: 18 },
-  lamps: [{ x: 71, y: 16 }, { x: 84, y: 16 }, { x: 71, y: 23 }, { x: 84, y: 22 }, { x: 71, y: 37 }, { x: 59, y: 43 }, { x: 84, y: 43 }, { x: 92, y: 43 }, { x: 71, y: 44 }, { x: 74, y: 49 }],
+  lamps: [{ x: 71, y: 16 }, { x: 84, y: 16 }, { x: 71, y: 23 }, { x: 84, y: 22 }, { x: 71, y: 37 }, { x: 59, y: 43 }, { x: 84, y: 43 }, { x: 92, y: 43 }, { x: 71, y: 44 }, { x: 74, y: 49 }, { x: 57, y: 21 }, { x: 89, y: 21 }, { x: 64, y: 28 }, { x: 81, y: 28 }],
   // South of the river: the inn, the library, the bakery, Silas's cottage, and the park with the lake
   inn: { x: 61, y: 36, w: 7, h: 5, door: [64, 41] }, library: { x: 78, y: 37, w: 5, h: 4, door: [80, 41] }, bakery: { x: 86, y: 37, w: 5, h: 4, door: [88, 41] }, cottage: { x: 93, y: 37, w: 5, h: 4, door: [95, 41] },
   vbridge: { x: 72, y: 32, w: 2, h: 5 }, southSign: { x: 74, y: 37 }, lake: { x: 85, y: 51.5, rx: 6.5, ry: 2.8 }, cat: { x: 90, y: 43 },
+  // The hall in the middle of it all (hall0: boarded up), and the lodge
+  hall: { x: 71, y: 7, w: 7, h: 5, door: [74, 12] }, hall0: { x: 71, y: 7, w: 7, h: 5 }, lodge: { x: 77, y: 22, w: 5, h: 4, door: [79, 26] },
   // The forest. cave: the mine entrance, entered from the tile in front (door)
   forestSign: { x: 28, y: 44 }, cave: { x: 43, y: 64, w: 5, h: 3, door: [45, 67] }, forestPond: { x: 11, y: 59, rx: 4.3, ry: 3 }
 };
-const VILLAGE_HOUSES = ['hazel', 'clinic', 'flowers', 'lumber', 'forge', 'tackle', 'inn', 'library', 'bakery', 'cottage'];
+const VILLAGE_HOUSES = ['hazel', 'clinic', 'flowers', 'lumber', 'forge', 'tackle', 'inn', 'library', 'bakery', 'cottage', 'lodge', 'hall'];
 // Things that stand about in the village. w and h in tiles; all of them block the way. How they look is in src/art/southbank.js
 const PROPS = [
-  { t: 'bench', x: 75, y: 14, w: 2 }, { t: 'bench', x: 80, y: 16, w: 2 }, { t: 'cart', x: 82, y: 14, w: 2 }, { t: 'bed', x: 75, y: 21, w: 2 }, { t: 'bed', x: 79, y: 21, w: 2 },
+  { t: 'bench', x: 75, y: 14, w: 2 }, { t: 'bench', x: 80, y: 16, w: 2 }, { t: 'cart', x: 82, y: 14, w: 2 }, { t: 'bed', x: 74, y: 21, w: 2 }, { t: 'bed', x: 82, y: 21, w: 2 }, { t: 'busstop', x: 59, y: 18, w: 2 }, { t: 'tripod', x: 68, y: 21 }, { t: 'teacart', x: 82, y: 17, w: 2 }, { t: 'hives', x: 82, y: 45, w: 2 },
   { t: 'wash', x: 65, y: 15, w: 3 }, { t: 'bed', x: 59, y: 14, w: 2 }, { t: 'bed', x: 62, y: 14, w: 2 }, { t: 'patch', x: 66, y: 22, w: 3, h: 2 }, { t: 'well', x: 68, y: 16, w: 2 },
   { t: 'bed', x: 86, y: 14, w: 2 }, { t: 'bed', x: 89, y: 14, w: 2 }, { t: 'logs', x: 93, y: 14, w: 2 }, { t: 'logs', x: 96, y: 15, w: 2 }, { t: 'barrel', x: 64, y: 25 }, { t: 'crates', x: 57, y: 24, w: 2 },
   { t: 'rack', x: 92, y: 24, w: 2 }, { t: 'boat', x: 94, y: 29, w: 3 }, { t: 'barrel', x: 91, y: 25 }, { t: 'hay', x: 96, y: 23, w: 2 },
   { t: 'table', x: 61, y: 43, w: 2 }, { t: 'table', x: 65, y: 43, w: 2 }, { t: 'barrel', x: 60, y: 40 }, { t: 'barrel', x: 68, y: 40 }, { t: 'bed', x: 76, y: 40, w: 2 }, { t: 'crates', x: 84, y: 40, w: 2 },
-  { t: 'pavilion', x: 62, y: 47, w: 5, h: 2 }, { t: 'bench', x: 78, y: 45, w: 2 }, { t: 'bench', x: 87, y: 45, w: 2 }, { t: 'bed', x: 69, y: 45, w: 2 }, { t: 'bed', x: 75, y: 45, w: 2 }, { t: 'bed', x: 69, y: 50, w: 2 }, { t: 'table', x: 75, y: 51, w: 2 }, { t: 'boat', x: 94, y: 52, w: 3 }
+  { t: 'pavilion', x: 62, y: 47, w: 5, h: 2 }, { t: 'bench', x: 78, y: 45, w: 2 }, { t: 'bench', x: 87, y: 45, w: 2 }, { t: 'bed', x: 69, y: 45, w: 2 }, { t: 'bed', x: 75, y: 45, w: 2 }, { t: 'bed', x: 69, y: 50, w: 2 }, { t: 'table', x: 75, y: 51, w: 2 }, { t: 'boat', x: 94, y: 52, w: 3 },
+  // hedges, garden fences, market stands and the arch on the way to the bridge
+  { t: 'hedge', x: 62, y: 18, w: 3 }, { t: 'hedge', x: 66, y: 18, w: 3 }, { t: 'hedge', x: 87, y: 18, w: 3 }, { t: 'hedge', x: 91, y: 18, w: 3 }, { t: 'hedge', x: 95, y: 18, w: 3 },
+  { t: 'picket', x: 65, y: 21, w: 3 }, { t: 'picket', x: 65, y: 24, w: 3 }, { t: 'picket', x: 92, y: 21, w: 3 }, { t: 'picket', x: 95, y: 21, w: 3 }, { t: 'picket', x: 79, y: 43, w: 3 }, { t: 'picket', x: 85, y: 43, w: 3 }, { t: 'picket', x: 94, y: 43, w: 3 },
+  { t: 'stand1', x: 86, y: 17, w: 2 }, { t: 'stand2', x: 90, y: 17, w: 2 }, { t: 'stand3', x: 94, y: 17, w: 2 }, { t: 'arch', x: 71, y: 29 }, { t: 'archfoot', x: 74, y: 29 },
+  { t: 'bush', x: 64, y: 11 }, { t: 'bush', x: 70, y: 11 }, { t: 'bush', x: 91, y: 11 }, { t: 'bush', x: 85, y: 25 }, { t: 'bush', x: 83, y: 25 }, { t: 'bush', x: 91, y: 40 }, { t: 'bush', x: 98, y: 40 }, { t: 'bush', x: 60, y: 47 }, { t: 'bush', x: 68, y: 49 }
 ];
 const inRect = (r, x, y) => x >= r.x && y >= r.y && x < r.x + (r.w || 1) && y < r.y + (r.h || 1);
 
@@ -69,7 +76,7 @@ const FOREST_OPEN = [];                      // forest tiles where wild things c
   for (let y = FARM_H; y < 58; y++) for (let x = 56; x < MW - 3; x++) if (y < 44 || y < 54.5 + noise2(x * .3, 3, 12) * 3 && x > 56 + noise2(y * .3, 9, 12) * 2 && x < 101 - noise2(y * .3, 5, 12) * 3) TERRAIN[at(x, y)] = GRASS;
   set(57, 41, 98, 42, ROAD); set(72, 43, 73, 45, ROAD); set(68, 46, 77, 48, PAVE); set(71, 44, 74, 50, PAVE); set(78, 46, 90, 47, ROAD);
   const lk = PLACE.lake; for (let y = 48; y < 56; y++) for (let x = 76; x < 94; x++) { const u = (x - lk.x) / lk.rx, v = (y - lk.y) / lk.ry; if (u * u + v * v < 1) TERRAIN[at(x, y)] = WATER; }
-  for (const [x, y] of [[58, 46], [59, 51], [66, 52], [95, 45], [97, 47], [93, 49], [97, 50], [57, 38]]) { BLOCKED[at(x, y)] = 1; SCENERY.push({ x, y, ox: 0, oy: 0, kind: 'tree', v: (x + y) % 3 }); }
+  for (const [x, y] of [[58, 46], [59, 51], [66, 52], [95, 45], [97, 47], [93, 49], [97, 50], [57, 38], [57, 16], [98, 16], [67, 6], [80, 7], [83, 9], [58, 29], [62, 29], [67, 29], [79, 29], [84, 29], [88, 29], [98, 28], [70, 39], [84, 37], [76, 38], [92, 36]]) { BLOCKED[at(x, y)] = 1; SCENERY.push({ x, y, ox: 0, oy: 0, kind: 'tree', v: (x + y) % 3 }); }
   for (const [yd, gate] of [[PLACE.yard, PLACE.gate], [PLACE.field, PLACE.fieldGate]]) for (let y = yd.y; y < yd.y + yd.h; y++) for (let x = yd.x; x < yd.x + yd.w; x++) {
     if ((x === yd.x || x === yd.x + yd.w - 1 || y === yd.y || y === yd.y + yd.h - 1) && !(x === gate.x && y === gate.y)) { BLOCKED[at(x, y)] = 1; FENCES.push({ x, y }); }
   }

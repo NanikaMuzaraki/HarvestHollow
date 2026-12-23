@@ -9,7 +9,7 @@ const MACHINES = {
   tower: { name: 'Irrigation Tower', solid: true, water: ring(3), needs: 'power' },
   chest: { name: 'Storage Chest', solid: true, slots: 24 },
   jar: { name: 'Preserves Jar', solid: true, minutes: 360, takes: 'crops', make: id => ITEMS[id].kind === 'crop' ? id + '_jar' : null, lv: { cost: { coins: 800, stone: 20 }, text: 'Works 40% faster.' } },
-  press: { name: 'Cheese Press', solid: true, minutes: 300, takes: 'milk', make: id => id === 'milk' ? 'cheese' : null, lv: { cost: { coins: 1000, stone: 25 }, text: 'Works 40% faster.' } },
+  press: { name: 'Cheese Press', solid: true, minutes: 300, takes: 'milk', make: id => id === 'milk' ? 'cheese' : id === 'goat_milk' ? 'goat_cheese' : null, lv: { cost: { coins: 1000, stone: 25 }, text: 'Works 40% faster.' } },
   belt: { name: 'Conveyor Belt', solid: false },
   harvester: { name: 'Auto Harvester', solid: true, slots: 6, needs: 'power', reach: lv => ring(2 + lv), lv: { cost: { coins: 2000, stone: 40 }, text: 'Reaches one tile further: 7 by 7.' } },
   planter: { name: 'Auto Planter', solid: true, slots: 4, needs: 'power', reach: lv => ring(2), lv: { cost: { coins: 1500, wood: 40 }, text: 'Also tills the grass in its reach before it plants.' } },
@@ -33,11 +33,18 @@ const RECIPES = [
   { id: 'tower', cost: { stone: 80, coins: 3000 }, needEng: 7 }
 ];
 const COOP_COST = { coins: 600, wood: 40 }, HEN_COST = 250, MAX_HENS = 4, BRIDGE_COST = { coins: 1000, wood: 60 }, TROUGH = 20;
-const BARN_COST = { coins: 1500, wood: 80, stone: 40 }, COW_COST = 800, MAX_COWS = 4;
+const BARN_COST = { coins: 1500, wood: 80, stone: 40 }, COW_COST = 800, MAX_COWS = 6;
+// Who can live in the barn, and what they give. every: how many days between two times
+const BARN_KINDS = {
+  cow: { name: 'Cow', price: COW_COST, item: 'milk', every: 1, gives: 'Milk every morning', colour: '#87553a', names: ['Daisy', 'Buttercup', 'Clover', 'Bramble', 'Hazelnut', 'Maple', 'Peony', 'Rosie'] },
+  goat: { name: 'Goat', price: 650, item: 'goat_milk', every: 1, gives: 'Goat milk every morning', colour: '#4c6a8f', names: ['Thistle', 'Nettle', 'Pickle', 'Juno', 'Sorrel', 'Bandit', 'Fennel', 'Olive'] },
+  sheep: { name: 'Sheep', price: 950, item: 'wool', every: 2, gives: 'Wool every second day', colour: '#985a9f', names: ['Woolly', 'Nimbus', 'Dumpling', 'Pudding', 'Barley', 'Mitten', 'Cotton', 'Truffle'] }
+};
+const barnKind = c => BARN_KINDS[c && c.kind] || BARN_KINDS.cow;
 // Equipment for the coop and the barn. Both work with storage chests standing just outside the building's gate
 const UPGRADES = {
   feeder: { name: 'Auto Feeder', cost: { coins: 700, stone: 30 }, desc: 'Every night it tops up the trough with hay from the chests outside the gate.' },
-  collector: { name: 'Auto Collector', cost: { coins: 1000, wood: 40 }, desc: 'Eggs and milk go straight into the chests outside the gate.' }
+  collector: { name: 'Auto Collector', cost: { coins: 1000, wood: 40 }, desc: 'Eggs, milk and wool go straight into the chests outside the gate.' }
 };
 const SHOP_SUPPLIES = [{ id: 'sprinkler', price: 220 }, { id: 'hay', price: 12 }];
 // Engineering: experience from building machines and from what they do. Each level makes machines 3% faster; some recipes wait for a level

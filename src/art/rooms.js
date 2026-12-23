@@ -99,13 +99,14 @@ function drawRoom(time) {
     const d = FURN[t], a = furnArt(t, c, t === 'window' ? +night : frame(d));
     if (y < 0) { g.drawImage(a, X + x * 16 + 8 - (a.width >> 1), Y - 29 + (t === 'window' ? 0 : 3)); if (t === 'window' && !night && S.weather === 'sun') { g.fillStyle = 'rgba(255,240,190,.16)'; g.beginPath(); g.moveTo(X + x * 16 - 2, Y + 2); g.lineTo(X + x * 16 + 18, Y + 2); g.lineTo(X + x * 16 + 34, Y + 44); g.lineTo(X + x * 16 + 8, Y + 44); g.fill(); } continue; }
     const px = X + x * 16 + (d.w * 16 - a.width) / 2, py = Y + (y + d.h) * 16 - a.height + 1; if (d.flat) { g.drawImage(a, px, py); continue; }
-    const foot = Y + (y + d.h) * 16 - 2; put(foot, () => { g.fillStyle = 'rgba(30,20,40,.25)'; g.fillRect(px + 1, foot - 1, a.width, 4); g.drawImage(a, px, py); }); if (d.glow) glows.push([px + d.glow[0], py + d.glow[1], d.glow[2]]);
+    const foot = Y + (y + d.h) * 16 - 2; put(foot, () => { g.fillStyle = 'rgba(30,20,40,.25)'; g.fillRect(px + 1, foot - 1, a.width, 4); g.drawImage(a, px, py); }); if (d.glow && c !== 'off' && c !== 'broken') glows.push([px + d.glow[0], py + d.glow[1], d.glow[2]]);
   }
   let vi = 0; for (const id in VILLAGERS) {
     const i = vi++, p = villagerAt(id); if (!p.inside || p.room !== name) continue;
     if (p.asleep) { const n = (time * .5 + i * .3) % 1; put(9e9, () => { g.fillStyle = `rgba(255,251,230,${1 - n})`; const zx = X + 14 + n * 6, zy = Y + 4 - n * 14; g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); }); continue; }
     const who = V.folk[id] || (V.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 }); put(p.y, () => { V.person(who, p.dir, 0, false, p.x, p.y, '', 0, time, i * 1.3); overHead(g, id, p, time, i); });
   }
+  if (Cut.on) Cut.draw(g, put, time);
   if (!Me.inBed()) put(P.y, () => V.person(P, P.dir, Me.step, Me.walking, P.x, P.y, Me.tool, Me.swing, time));
   for (const m of Co.mates.values()) { const f = S.farmers[m.pid]; if (f && m.seen && !m.z && !(m.pid in S.beds) && roomHere(m) === name) put(m.y, () => V.person(f, m.dir, m.step, m.walk, m.x, m.y, m.tool, m.swing, time, f.look + 1)); }
   L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1]();
