@@ -7,10 +7,10 @@ const GROUND = [
 const SOIL = [['#6a4334', '#87573e', '#9d6a49', '#b58158'], ['#3c2a31', '#51363a', '#643f40', '#785049']];
 // The whole ground as one picture, drawn once per season. Tile edges are wobbled with noise, so nothing looks square
 function groundArt(season) {
-  const W = MW * TILE, H = MH * TILE, c = mkCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, q = GROUND[season], rgb = l => l.map(hexRGB), snow = season === 3;
+  const W = MW * TILE, H = OUT_H * TILE, c = mkCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, q = GROUND[season], rgb = l => l.map(hexRGB), snow = season === 3;
   const grass = rgb(q.g), woods = rgb(q.w), bank = rgb(['#5c4038', '#7d5a45']), stone = rgb(snow ? ['#8f8a9a', '#a9a5b3', '#c6c3cb', '#d8d5dc', '#eceaee'] : ['#6d6a7c', '#857f8c', '#a39c9e', '#b8b0ac', '#cdc4bc']);
   const road = rgb(snow ? ['#a99a94', '#bfb2ab', '#d2c8c1', '#e4ddd8'] : ['#b08a5c', '#c49d6b', '#d3af7b', '#e2c391']), wet = rgb(snow ? ['#5c93ad', '#6fa6bb', '#86b9c8'] : ['#2f7d97', '#3b90a4', '#4ba3ae']);
-  const T = (x, y) => TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor(y / TILE), 0, MH - 1))];
+  const T = (x, y) => TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor(y / TILE), 0, OUT_H - 1))];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const wx = x + (noise2(x / 6, y / 6, 1) - .5) * 8, wy = y + (noise2(x / 6, y / 6, 2) - .5) * 8, t = T(wx, wy), n = noise2(x / 44, y / 44, 3) * .55 + noise2(x / 9, y / 9, 4) * .45 + ((x + y) & 1 ? .04 : -.04); let k;
     if (t === WATER) k = T(wx, wy - 3) !== WATER ? bank[1] : T(wx, wy - 6) !== WATER ? bank[0] : wet[n > .62 ? 2 : n > .36 ? 1 : 0];
@@ -73,7 +73,7 @@ const View = {
     this.size(); addEventListener('resize', () => this.size());
   },
   size() {
-    const r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; this.zoom = Math.max(2, Math.round(Math.min(W / 440, H / 250)), Math.ceil(W / (MW * TILE)), Math.ceil(H / (MH * TILE)));
+    const r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; this.zoom = Math.max(2, Math.round(Math.min(W / 440, H / 250)), Math.ceil(W / (MW * TILE)), Math.ceil(H / (OUT_H * TILE)));
     // The canvas has every screen pixel, and art pixels are drawn zoom times as big. So the camera and anything that moves can stop between
     // two art pixels (in steps of one screen pixel) and glide, while every art pixel stays a sharp square
     this.w = Math.ceil(W / this.zoom); this.h = Math.ceil(H / this.zoom); this.css = this.zoom / r;
@@ -85,12 +85,16 @@ const View = {
   // Follows a point smoothly, looking a little ahead of where the farmer walks. A kick shakes it for a moment (a tree falling, a rock breaking)
   camera(x, y, dt, ax = 0, ay = 0) {
     const k = dt ? 1 - Math.exp(-dt * 3) : 1; this.lx = lerp(this.lx, ax * 18, k); this.ly = lerp(this.ly, ay * 12, k);
-    const bw = (Mine.floor ? MINE_W : MW) * TILE, bh = (Mine.floor ? MINE_H : MH) * TILE, fit = (v, room) => room < 0 ? room / 2 : clamp(v, 0, room);   // a cave smaller than the screen sits in the middle
-    const tx = fit(x + this.lx - this.w / 2, bw - this.w), ty = fit(y + this.ly - 10 - this.h / 2, bh - this.h), t = dt ? 1 - Math.exp(-dt * 7) : 1;
+    const bw = (Mine.floor ? MINE_W : MW) * TILE, bh = (Mine.floor ? MINE_H : OUT_H) * TILE, fit = (v, room) => room < 0 ? room / 2 : clamp(v, 0, room);   // a cave smaller than the screen sits in the middle
+    let tx = fit(x + this.lx - this.w / 2, bw - this.w), ty = fit(y + this.ly - 10 - this.h / 2, bh - this.h);
+    const rn = Mine.floor ? '' : roomName(Math.floor(x / TILE), Math.floor((y - 3) / TILE));      // indoors the room is the whole world
+    if (rn) { const r = roomPlan(rn), X = r.ox * TILE - 16, Y = r.oy * TILE - 24, w = (r.w + 2) * TILE, h = (r.h + 5) * TILE; tx = X + fit(x - X - this.w / 2, w - this.w); ty = Y + fit(y - Y - this.h / 2, h - this.h); }
+    const t = dt ? 1 - Math.exp(-dt * 7) : 1;
     this.fx = lerp(this.fx, tx, t); this.fy = lerp(this.fy, ty, t); this.kick = Math.max(0, this.kick - (dt || 1) * 9);
     const sh = this.kick > .05 ? Math.sin(performance.now() / 22) * this.kick : 0;
     this.cx = this.snap(this.fx + sh); this.cy = this.snap(this.fy + sh * .5);
   },
+  black() { if (Door.fade > 0) { const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(23,18,31,${Math.min(1, Door.fade * 1.2)})`; g.fillRect(0, 0, this.cv.width, this.cv.height); } },   // going through a door
   shake(n, x, y) { if (!Game.on || Math.hypot(x - P.x, y - P.y) < 150) this.kick = Math.max(this.kick, n); },
   // A farmer. step counts walk frames; standing still they breathe and blink, each on their own beat (k)
   person(who, dir, step, walking, x, y, tool, swing, time, k = 0) {
@@ -107,9 +111,10 @@ const View = {
   },
   draw(time) {
     if (Game.on && Mine.floor) return Mine.draw(time);
+    if (Game.on && roomHere()) { drawRoom(time); return this.black(); }
     const g = this.g, s = seasonOf(), cx = this.cx, cy = this.cy, W = this.w, H = this.h; if (this.season !== s) { this.season = s; this.ground = groundArt(s); }
-    const x0 = Math.max(0, Math.floor(cx / TILE) - 1), y0 = Math.max(0, Math.floor(cy / TILE) - 1), x1 = Math.min(MW - 1, x0 + Math.ceil(W / TILE) + 2), y1 = Math.min(MH - 1, y0 + Math.ceil(H / TILE) + 4), night = S.min >= 1110 || S.min < 370, lit = night ? 1 : 0;
-    const z = this.zoom, gx = Math.floor(cx), gy = Math.floor(cy), gw = Math.min(W + 2, MW * TILE - gx), gh = Math.min(H + 2, MH * TILE - gy);
+    const x0 = Math.max(0, Math.floor(cx / TILE) - 1), y0 = Math.max(0, Math.floor(cy / TILE) - 1), x1 = Math.min(MW - 1, x0 + Math.ceil(W / TILE) + 2), y1 = Math.min(OUT_H - 1, y0 + Math.ceil(H / TILE) + 4), night = S.min >= 1110 || S.min < 370, lit = night ? 1 : 0;
+    const z = this.zoom, gx = Math.floor(cx), gy = Math.floor(cy), gw = Math.min(W + 2, MW * TILE - gx), gh = Math.min(H + 2, OUT_H * TILE - gy);
     g.setTransform(z, 0, 0, z, -cx * z, -cy * z); g.imageSmoothingEnabled = false; g.drawImage(this.ground, gx, gy, gw, gh, gx, gy, gw, gh);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (TERRAIN[at(x, y)] === WATER && TERRAIN[at(x, y - 1)] === WATER) {      // glints that open and close
@@ -212,6 +217,7 @@ const View = {
       else put(p.y + 6, () => { g.fillStyle = p.c; g.fillRect(this.snap(p.x), this.snap(p.y - p.z), p.s, p.s); });
     L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1]();
     this.warm = true; this.sky(g, time, s, night);
+    this.black();
     if (Game.on && Fish.on) { g.setTransform(z, 0, 0, z, -cx * z, -cy * z); Fish.draw(g, time); g.setTransform(1, 0, 0, 1, 0, 0); }
   },
   // Small sign over a machine: how far along it is, what is ready, or that it is switched off

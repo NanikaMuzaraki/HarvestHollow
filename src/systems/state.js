@@ -18,7 +18,7 @@ function newGame(seed = Math.floor(Math.random() * 1e9), pid = 'solo', name = 'F
   };
   be(pid);
   const r = mulberry(seed);
-  for (let y = 4; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) {
+  for (let y = 4; y < OUT_H - 3; y++) for (let x = 3; x < MW - 3; x++) {
     if (!openGround(x, y)) continue;
     const nearHouse = Math.abs(x - 24) < 6 && y < 14, south = y > 33, wild = noise2(x * .22, y * .22, seed % 997), k = r();
     if (nearHouse) { if (k < .06) S.objs[at(x, y)] = { t: 'weed', v: Math.floor(r() * 3) }; continue; }

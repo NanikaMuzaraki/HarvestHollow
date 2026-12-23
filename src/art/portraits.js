@@ -28,25 +28,25 @@ const BUST = {
   elara: { skin: 'warm', hair: 'red', eyes: 'green', jaw: 2.5, cut: 'part', sides: 62, back: [16, 62], braid: 1, lash: 1, freckles: 1, kerchief: 'red', top: 'overall', cloth: 'cream', under: 'green', bg: ['#4f7a44', '#7ba65a'] }
 };
 function drawBust(o, mood) {
-  const p = new Paint(PW, PH), F = FLESH[o.skin], H = LOCKS[o.hair], C = RAMP[o.cloth], U = RAMP[o.under], cy = 29, W = 12.6 + (o.wide ? 1 : 0), shut = mood === 'surprised' ? 1 : 0;
+  const p = new Paint(PW, PH), F = FLESH[o.skin], H = LOCKS[o.hair], C = RAMP[o.cloth], U = RAMP[o.under], cy = 31, W = 15 + (o.wide ? .8 : 0), shut = mood === 'surprised' ? 1 : 0;
   const T = (r, i) => r[clamp(Math.round(i), 0, r.length - 1)];
-  // How wide the face is at a height: a round skull, then a jaw that narrows to the chin
-  const half = y => { if (y < 13 || y > 47) return 0; if (y < cy) return W * Math.sqrt(1 - ((cy - y) / 17) ** 2); const t = (y - cy) / 18.5; return Math.max(0, W * (1 - .42 * t ** 1.6) * (1 - t ** (o.jaw * 2.2)) ** .5); };
+  // How wide the face is at a height: a round skull and a soft, short jaw
+  const half = y => { if (y < 13 || y > 49) return 0; if (y < cy) return W * Math.sqrt(1 - ((cy - y) / 19) ** 2); const t = (y - cy) / 18.6; return Math.max(0, W * (1 - .14 * t ** 2) * Math.sqrt(1 - t ** (o.jaw * 1.2))); };
   // One hair pixel. Strands run away from the crown on the skull and hang down below it; every strand has its own tone, and a band of light crosses them
   const hairTone = (x, y, dark = 0) => {
     const dx = x - 30, dy = y - 11, r = Math.hypot(dx, dy); let s, sh;
     if (o.curl) { const u = x * .85 + Math.sin(y * .75) * 1.5, v = y * .8 + Math.sin(x * .8) * 1.5; s = Math.sin(u) * Math.cos(v) * 1.35; sh = 0; }
     else if (y < 27) { s = (hash2(Math.floor((Math.atan2(dx, dy + 5) + 4) * 11), 1, 5) - .5) * 2.4; sh = r > 7.5 && r < 10.5 ? 1 : 0; }
     else { s = (hash2(Math.floor(x + Math.sin(y / 6 + x * .1) * 1.4), 2, 5) - .5) * 2.4; sh = y > 40 && y < 44 ? .7 : 0; }
-    return T(H, 2.1 + s * .8 + sh - (x > 43 ? .8 : 0) + (x < 22 ? .3 : 0) - dark);
+    return T(H, 2.2 + s * .5 + sh - (x > 43 ? .8 : 0) + (x < 22 ? .3 : 0) - dark);
   };
   const edge = (x, y) => o.curl ? 1.6 * Math.sin(Math.atan2(y - cy, x - PX) * 13) : 0;
   // ---- behind the head ----
-  const [bw, bd] = o.back;
+  const bw = o.back[0] + 3, bd = o.back[1];
   if (o.bun) for (let y = 1; y < 15; y++) for (let x = 22; x < 43; x++) { const u = (x - 32) / 8.5, v = (y - 8) / 6.5, d = u * u + v * v; if (d < 1) p.px(x, y, T(H, 2.4 + (hash2(Math.floor(x * .6 + Math.sin(y * .7) * 2), 3, 5) - .5) * 2 - u - v * .6)); }
   for (let y = 12; y < Math.min(PH, bd); y++) for (let x = 6; x < 58; x++) { const w = y < cy ? bw * Math.sqrt(Math.max(0, 1 - ((cy - y) / 18.5) ** 2)) : bw - Math.max(0, y - bd + 5) * .7; if (Math.abs(x + .5 - PX) < w + edge(x, y)) p.px(x, y, hairTone(x, y, 1)); }
   // ---- neck and clothes ----
-  const nk = o.wide ? 7 : 5.5; for (let y = 42; y < 58; y++) for (let x = Math.floor(PX - nk); x < PX + nk; x++) p.px(x, y, y < 50 ? F[1] : x > PX + 2 ? F[1] : F[2]); for (let i = 0; i < 9; i++) p.px(28 + i, 50 + (i > 2 && i < 6 ? 1 : 0), F[0]);
+  const nk = o.wide ? 6.5 : 5; for (let y = 42; y < 58; y++) for (let x = Math.floor(PX - nk); x < PX + nk; x++) p.px(x, y, y < 50 ? F[1] : x > PX + 2 ? F[1] : F[2]);
   const sw = o.wide ? 27 : 23.5, shoulder = x => 55 + Math.max(0, Math.abs(x + .5 - PX) - 7) ** 1.7 / (o.wide ? 26 : 20);
   const fold = (x, y) => (hash2(Math.floor((x + (y - 55) * (x < PX ? -.35 : .35)) / 3), 7, 9) - .5) * .9;
   for (let x = Math.ceil(PX - sw); x < PX + sw; x++) for (let y = Math.floor(shoulder(x)); y < PH; y++) if (y >= 52) p.px(x, y, T(C, 2.2 + fold(x, y) - (x > PX + 11 ? 1 : 0) + (y < shoulder(x) + 2 && x < PX + 8 ? 1 : 0)));
@@ -61,64 +61,59 @@ function drawBust(o, mood) {
   if (o.brooch) p.blob(32.5, 62.5, 2.6, 2.6, RAMP.gold).px(32, 62, RAMP.purple[3]);
   if (o.stetho) { for (let i = 0; i < 16; i++) p.rect(20 + i * .3, 54 + i, 2, 1, '#33384c').rect(43 - i * .3, 54 + i, 2, 1, '#22283a'); p.blob(25, 69.5, 2.5, 2.4, RAMP.iron); }
   // ---- ears and face ----
-  for (const s of [-1, 1]) { const ex = PX + s * (W + .4); p.blob(ex, 33, 2.6, 4, s < 0 ? [F[1], F[2], F[3]] : [F[0], F[1], F[2]]).px(ex, 33, F[0]); if (o.drops) p.rect(ex - 1, 37, 2, 3, o.drops).px(ex, 40, '#a8701f'); }
-  for (let y = 13; y < 48; y++) { const w = half(y); for (let x = Math.ceil(PX - w - .5); x < PX + w - .5; x++) {
-    const u = (x + .5 - PX) / w, low = (y - 40) / 8; let t = 2.35;
-    if (u > .52 + (y < 30 ? .1 : 0)) t -= .9; if (u > .84) t -= .8; if (low > 0 && Math.abs(u) + low > 1.05) t -= .9; if (u < -.9) t -= .6; if (y < 21) t -= .5;
-    if ((x - 25) ** 2 / 16 + (y - 37) ** 2 / 6 < 1) t += .75; if (Math.abs(x - 29) < 5 && y > 21 && y < 25) t += .7; p.px(x, y, T(F, t));
-  } }
+  for (const s of [-1, 1]) { const ex = PX + s * (W + .4); p.blob(ex, 37, 2.6, 3.6, s < 0 ? [F[2], F[3], F[3]] : [F[1], F[2], F[2]]); if (o.drops) p.rect(ex - 1, 41, 2, 3, o.drops).px(ex, 44, '#a8701f'); }
+  for (let y = 13; y < 50; y++) { const w = half(y); for (let x = Math.ceil(PX - w - .5); x < PX + w - .5; x++) { const u = (x + .5 - PX) / W, v = (y - 34) / 16; p.px(x, y, F[u * .8 + v * .62 > .88 ? 1 : u * .8 + v * .5 > .66 ? 2 : 3]); } }
   // cheeks, nose
-  const blush = mood === 'happy' ? .5 : .28, mix = (a, b, k) => '#' + hexRGB(a).map((v, i) => Math.round(lerp(v, hexRGB(b)[i], k)).toString(16).padStart(2, '0')).join('');
-  for (const x0 of [23, 41]) for (let y = 36; y < 41; y++) for (let x = x0 - 3; x < x0 + 4; x++) if ((x - x0) ** 2 / 10 + (y - 38) ** 2 / 5 < 1) { const c = p.get(x, y); if (c) p.px(x, y, mix(c, '#e0605a', blush * (o.old === 1 ? .7 : 1))); }
-  p.rect(33, 31, 1, 5, F[1]).px(32, 36, F[3]).px(31, 36, F[3]).px(31, 35, F[4]).px(34, 37, F[1]).px(30, 38, F[1]).px(33, 38, F[0]).px(31, 38, F[1]).px(32, 38, F[1]).px(34, 36, F[1]);
-  if (o.freckles) for (const [x, y] of [[21, 36], [24, 37], [26, 36], [23, 39], [38, 36], [41, 37], [43, 36], [40, 39], [30, 34]]) p.px(x, y, mix(F[1], '#a0503a', .4));
-  if (o.old) { const c = F[1]; p.line(20, 37, 22, 38, c).line(43, 37, 41, 38, c); if (o.old === 1) p.line(27, 40, 25, 43, c).line(37, 40, 39, 43, c).line(27, 22, 36, 22, c).px(18, 31, c).px(45, 31, c); }
-  // ---- eyes ----
-  const E = EYES[o.eyes], lid = mix(H[0], '#1c1220', .55);
+  const mix = (a, b, k) => '#' + hexRGB(a).map((v, i) => Math.round(lerp(v, hexRGB(b)[i], k)).toString(16).padStart(2, '0')).join('');
+  for (const x0 of [21.5, 42.5]) for (let y = 39; y < 45; y++) for (let x = 17; x < 48; x++) if ((x + .5 - x0) ** 2 / 11 + (y - 41.5) ** 2 / 4 < 1) { const c = p.get(x, y); if (c) p.px(x, y, mix(c, '#ee6a62', mood === 'happy' ? .5 : .32)); }
+  p.rect(31, 40, 2, 1, F[1]).px(31, 39, F[4]);
+  if (o.freckles) for (const [x, y] of [[19, 41], [22, 42], [24, 41], [39, 41], [41, 42], [44, 41]]) p.px(x, y, mix(F[1], '#b0604a', .4));
+  if (o.old) for (const s of [-1, 1]) p.px(PX + s * 12.5 - .5, 38, F[2]).px(PX + s * 13.5 - .5, 37, F[2]);
+  // ---- eyes: one big soft oval of colour with two glints, no staring white ----
+  const E = EYES[o.eyes], lid = mix(H[0], '#2a1822', .6), browC = mix(H[o.hair === 'white' || o.hair === 'grey' ? 1 : 1], F[1], .25);
   for (const s of [-1, 1]) {
-    const x = PX + s * 7 - 3, up = shut ? 1 : 0, drop = mood === 'sad' ? 1 : 0, y = 30 - up;
-    p.rect(x, y + 1, 7, 5 + up, '#fdf8f0').rect(x, y + 1, 7, 1, '#c9c0cc').px(x + (s < 0 ? 0 : 6), y + 5 + up, F[2]).px(x + (s < 0 ? 6 : 0), y + 5 + up, F[2]).px(x + (s < 0 ? 0 : 6), y + 1, F[1]);
-    const ix = x + (s < 0 ? 2 : 1); p.rect(ix, y + 1, 4, 5, E[1]).rect(ix, y + 1, 4, 1, E[0]).rect(ix + 1, y + 2, 2, 3, '#17101c').rect(ix, y + 5, 4, 1, E[2]).px(ix, y + 4, E[2]).px(ix + 3, y + 4, E[2]).rect(ix + 1, y + 2, 1, 2, '#ffffff').px(ix + 3, y + 4, '#ffffff');
-    p.rect(x, y, 7, 1, lid).px(x + (s < 0 ? -1 : 7), y + 1, lid); if (drop) { const out = s < 0 ? x : x + 4; p.rect(out, y, 3, 1, F[1]).rect(out, y + 1, 3, 1, lid).rect(ix + 1, y + 3, 1, 2, '#ffffff').px(s < 0 ? x + 1 : x + 5, y + 6, '#cfe8f4'); }
-    if (o.lash) p.px(x + (s < 0 ? -2 : 8), y, lid).px(x + (s < 0 ? -1 : 7), y, lid).px(x + (s < 0 ? 0 : 6), y - 1, lid);
-    p.rect(x + 1, y + 6 + up, 5, 1, F[1]);
-    if (mood === 'happy') p.rect(x, y + 5, 7, 1, F[2]).rect(x + 1, y + 5, 5, 1, lid).rect(x + 1, y + 6, 5, 1, F[3]);
-    // brows
-    const by = 25 - (shut ? 2 : 0) - (mood === 'happy' ? 1 : 0), th = 1 + (o.brow ? 1 : 0), inn = mood === 'sad' ? -3 : o.brow === 2 && mood === 'calm' ? 1 : 0;
-    for (let i = 0; i < 8; i++) { const k = s < 0 ? i / 7 : 1 - i / 7, arch = Math.round(Math.sin(k * Math.PI) * -1 + inn * k + (mood === 'sad' ? 2 : 0)); p.rect(x - (s < 0 ? 1 : 0) + i, by + arch, 1, th + (k > .4 ? 1 : 0), H[o.hair === 'white' || o.hair === 'grey' ? 2 : 1]); }
+    const x = PX + (s < 0 ? -11 : 5), top = 32 - shut, h = 8 + shut;
+    for (let j = 0; j < h; j++) { const n = j === 0 || j === h - 1 ? 1 : 0; p.rect(x + n, top + j, 6 - n * 2, 1, j < 2 ? lid : j < h - 3 ? E[0] : j < h - 1 ? E[1] : E[2]); }
+    p.rect(x + 1, top + h - 3, 4, 1, E[1]).rect(x + 1, top + h - 2, 4, 1, E[2]).rect(x + 1, top + 1, 2, 2, '#ffffff').px(x + 4, top + h - 3, '#ffffff');
+    if (mood === 'sad') p.rect(x, top, 6, 1, F[3]).rect(x, top + 1, 6, 1, lid).rect(x + 1, top + 2, 2, 2, '#ffffff').px(x + 1, top + h - 2, '#dff0fa');
+    else p.px(s < 0 ? x - 1 : x + 6, top + 1, lid);
+    if (o.lash) p.px(s < 0 ? x - 1 : x + 6, top + (mood === 'sad' ? 2 : 0), lid).px(s < 0 ? x - 1 : x + 6, top + 3, lid);
+    const by = 28 - shut * 2 - (mood === 'happy' ? 1 : 0); for (let i = 0; i < 6; i++) { const k = s < 0 ? i : 5 - i, d = mood === 'sad' ? (k > 2 ? -1 : k < 1 ? 1 : 0) : k === 0 || k === 5 ? 1 : 0; p.rect(x + i, by + d, 1, o.brow ? 2 : 1, browC); }
   }
   // ---- beard, mouth ----
-  const beard = (y0, y1, grow) => { for (let y = y0; y < y1; y++) for (let x = 14; x < 51; x++) { const w = y < 47 ? half(y) + grow : Math.max(0, half(46) + 5 - (y - 46) * (o.beard === 'long' ? .55 : 1.6)), a = Math.abs(x + .5 - PX); if (a > w) continue; if (y < 43 && a < 10 - (y - y0) * .9 && !(y > 38 && a < 7)) continue; const s = (hash2(Math.floor(x + Math.sin(y * .5) * 1.2), 4, 5) - .5) * 2.2; p.px(x, y, T(H, 2 + s * .8 + (x < 28 ? .4 : 0) - (x > 40 ? .9 : 0) - (y > 45 && y < 47 ? .3 : 0))); } };
-  if (o.beard === 'full') beard(33, 54, 1); if (o.beard === 'long') beard(33, 64, 2);
-  if (o.beard === 'short') { for (let y = 36; y < 48; y++) for (let x = 17; x < 48; x++) { const a = Math.abs(x + .5 - PX), w = half(y); if (a < w && (a > w - 3.2 || y > 44 || (y === 40 && a < 6) || (y === 39 && a < 4))) p.px(x, y, T(H, 1.6 + (hash2(x, y, 8) - .5) * 1.6 - (x > 41 ? .6 : 0))); } }
-  const my = 42, lip = mix(F[0], '#a02c3c', .4), inside = '#5c1c28', soft = mix(F[2], '#d05a5a', .45);
-  if (o.beard && o.beard !== 'short') p.rect(27, my - 1, 11, 3, mix(F[1], '#b0504a', .3));
-  if (mood === 'calm') p.rect(29, my, 7, 1, lip).px(28, my - (o.brow === 2 ? 0 : 1), lip).px(36, my - (o.brow === 2 ? 0 : 1), lip).rect(30, my + 1, 5, 1, soft);
-  if (mood === 'happy') p.rect(27, my - 2, 11, 1, lip).rect(28, my - 1, 9, 2, '#fffaf2').rect(28, my + 1, 9, 1, inside).rect(29, my + 2, 7, 1, '#c8505a').rect(30, my + 3, 5, 1, lip).px(26, my - 3, lip).px(38, my - 3, lip);
-  if (mood === 'sad') p.rect(29, my, 7, 1, lip).px(28, my + 1, lip).px(36, my + 1, lip).rect(30, my + 1, 5, 1, soft);
-  if (mood === 'surprised') p.rect(30, my - 1, 5, 5, inside).rect(31, my - 2, 3, 1, lip).rect(31, my + 4, 3, 1, soft).rect(31, my + 2, 3, 2, '#c8505a').px(30, my - 1, lip).px(34, my - 1, lip);
+  const my = 44, lip = mix(F[0], '#a03444', .35), full = o.beard === 'full' || o.beard === 'long';
+  if (full) for (let y = 36; y < (o.beard === 'long' ? 64 : 54); y++) for (let x = 12; x < 53; x++) {                                  // round and soft, with a moustache over the mouth
+    const a = Math.abs(x + .5 - PX), w = y < 46 ? half(y) + 1 : Math.max(0, (half(45) + 1) * Math.sqrt(Math.max(0, 1 - ((y - 45) / (o.beard === 'long' ? 19 : 9)) ** 2))); if (a > w || (a < W - 3 && y < 42 + (a > 7 ? 1 : 0) - (a > 10 ? 3 : 0))) continue;
+    p.px(x, y, T(H, 2.2 + (hash2(Math.floor((x + Math.sin(y * .5)) / 2), 4, 5) - .5) * .9 - (x > 42 ? .8 : 0) + (y < 43 && a < 8 ? .8 : 0)));
+  }
+  if (o.beard === 'short') for (let y = 38; y < 50; y++) for (let x = 15; x < 50; x++) { const a = Math.abs(x + .5 - PX), w = half(y); if (a < w && (a > w - 2.2 || y > 46)) p.px(x, y, T(H, x > 41 ? 1 : y > 46 && x < 32 ? 3 : 2)); }
+  if (full) p.rect(29, my, 6, 2, F[2]).rect(30, my + 2, 4, 1, F[2]);
+  if (mood === 'calm') p.rect(30, my + 1, 4, 1, lip).px(29, my, lip).px(34, my, lip);
+  if (mood === 'happy') p.px(28, my - 1, lip).px(35, my - 1, lip).rect(29, my, 6, 1, '#5e2430').rect(29, my + 1, 6, 1, '#7c2c38').rect(30, my + 2, 4, 1, '#e07078');
+  if (mood === 'sad') p.rect(30, my, 4, 1, lip).px(29, my + 1, lip).px(34, my + 1, lip);
+  if (mood === 'surprised') p.rect(31, my - 1, 2, 4, '#8c2f3c').rect(30, my, 4, 2, '#8c2f3c').rect(31, my + 1, 2, 1, '#e8757c');
   // ---- hair in front ----
-  const line = x => { const d = Math.abs(x - 28), z = hash2(Math.floor(x / 3), 6, 5); return { part: 15 + d * .62 + z, bangs: 23 + z * 3 - (Math.abs(x - 27) < 2 ? 3 : 0), fringe: 25.5 + (x % 4 === 0 ? -2 : 0), messy: 19 + z * 6, crop: 17.5 + (Math.abs(x + .5 - PX) > 10 ? 4 : 0) + z, swept: 16 + Math.max(0, x - 21) * .42 + z * 1.5 }[o.cut]; };
+  const line = x => { const d = Math.abs(x - 28), z = hash2(Math.floor(x / 3), 6, 5); return { part: 17 + d * .55 + z, bangs: 23.5 + z * 3 - (Math.abs(x - 27) < 2 ? 3 : 0), fringe: 26 + (x % 4 === 0 ? -1 : 0), messy: 20.5 + z * 5, crop: 19 + (Math.abs(x + .5 - PX) > 10 ? 4 : 0) + z, swept: 18 + Math.max(0, x - 21) * .34 + z * 1.5 }[o.cut]; };
   for (let y = 8; y < Math.min(PH, o.sides); y++) for (let x = 10; x < 55; x++) {
     const u = (x + .5 - PX) / (W + 3.2 + edge(x, y) * .6), v = (y - 28) / (o.cut === 'crop' ? 17 : 19.2), a = Math.abs(x + .5 - PX), cap = v < 0 ? u * u + v * v < 1 : Math.abs(u) < 1;
     if (!cap) continue; const lock = a > W - 1.4 - (y > 48 ? -(y - 48) * .1 : 0) && y >= 21 && (o.sides < 45 || !o.braid || y < 46); if (y >= line(x) && !lock) continue;
     p.px(x, y, hairTone(x, y, y > line(x) - 1.5 && !lock ? .8 : 0));
   }
-  for (let x = 20; x < 45; x++) { const y = Math.ceil(line(x)); const c = p.get(x, y); if (c && F.includes(c)) p.px(x, y, F[1]); }                       // the hair's shadow on the forehead
-  if (o.braid) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { p.blob(PX + s * (15.5 - i * .3), 44 + i * 4, 3.6 - i * .15, 3, [H[1], H[2], H[3], H[4]]); if (i === 5) p.rect(PX + s * 14 - 2, 66, 5, 2, RAMP.red[3]); }
+  for (let x = 20; x < 45; x++) { const y = Math.ceil(line(x)); const c = p.get(x, y); if (c && F.includes(c)) p.px(x, y, F[2]); }                       // the hair's shadow on the forehead
+  if (o.braid) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { p.blob(PX + s * (17.5 - i * .3), 44 + i * 4, 3.6 - i * .15, 3, [H[1], H[2], H[3], H[4]]); if (i === 5) p.rect(PX + s * 14 - 2, 66, 5, 2, RAMP.red[3]); }
   // ---- things they wear ----
-  if (o.glasses) for (const s of [-1, 1]) { const x = PX + s * 7; for (let a = 0; a < 40; a++) p.px(x + Math.cos(a / 6.366) * 5.3, 33 + Math.sin(a / 6.366) * 4.9, o.glasses); p.px(x - 3, 30, '#ffffff').px(x + s * 6, 32, o.glasses).px(PX, 32, o.glasses).px(PX - 1, 32, o.glasses); }
-  if (o.patch) p.rect(20, 40, 6, 3, '#f0cfa0').rect(22, 40, 2, 3, '#dcae7c');
-  if (o.flour) p.rect(41, 40, 3, 1, '#fff6ea').px(42, 41, '#fff6ea').px(43, 39, '#fff6ea');
+  if (o.glasses) { for (const s of [-1, 1]) { const x = PX + (s < 0 ? -8 : 7); for (let a = 0; a < 48; a++) p.px(x + .5 + Math.cos(a / 7.64) * 5.4, 35.5 + Math.sin(a / 7.64) * 5.4, o.glasses); p.px(x - 3, 32, '#ffffff'); } p.rect(PX - 2, 34, 3, 1, o.glasses); }
+  if (o.patch) p.rect(19, 43, 6, 3, '#fbe6c4').rect(21, 43, 2, 3, '#e8c08e');
+  if (o.flour) p.rect(42, 43, 3, 1, '#fff6ea').px(43, 44, '#fff6ea').px(44, 42, '#fff6ea');
   if (o.moon) p.blob(32, 21, 3, 3, RAMP.gold).blob(33.6, 20.4, 2.4, 2.4, [H[1], H[2]]);
-  if (o.band) for (let x = 17; x < 48; x++) { const y = 17 + Math.round(((x - PX) / 9) ** 2 * .5); p.rect(x, y, 1, 4, T(RAMP[o.band], x < 26 ? 3 : x > 40 ? 1 : 2)).px(x, y + 3, RAMP[o.band][1]); }
+  if (o.band) for (let x = 15; x < 50; x++) { const y = 17 + Math.round(((x - PX) / 9) ** 2 * .5); p.rect(x, y, 1, 4, T(RAMP[o.band], x < 26 ? 3 : x > 40 ? 1 : 2)).px(x, y + 3, RAMP[o.band][1]); }
   const dome = (r, y1, ry, rx = W + 4.2, stripes = 0) => { for (let y = y1 - ry; y <= y1; y++) for (let x = 10; x < 55; x++) { const u = (x + .5 - PX) / rx, v = (y1 - y) / ry; if (u * u + v * v < 1) p.px(x, y, T(r, 2.4 - u * 1.3 + v * .7 - (stripes && x % 4 === 0 ? 1 : 0))); } };
-  if (o.beanie) { const B = RAMP[o.beanie]; dome(B, 19, 15, W + 4, 1); for (let x = 15; x < 50; x++) p.rect(x, 17, 1, 5, T(B, (x % 3 ? 3 : 1.6) - (x > 42 ? 1 : 0))); p.blob(32, 4.5, 4, 3.6, RAMP.cream); }
+  if (o.beanie) { const B = RAMP[o.beanie]; dome(B, 19, 15, W + 4, 1); for (let x = 13; x < 52; x++) p.rect(x, 17, 1, 5, T(B, (x % 3 ? 3 : 1.6) - (x > 42 ? 1 : 0))); p.blob(32, 4.5, 4, 3.6, RAMP.cream); }
   if (o.cap) { const B = RAMP[o.cap]; dome(B, 18, 13); for (let i = 0; i < 38; i++) p.rect(11 + i, 17 + Math.round(Math.sin(i / 37 * Math.PI) * -1) + 1, 1, 3, T(B, i < 12 ? 3 : i > 28 ? 1 : 2)); p.rect(11, 20, 38, 1, B[0]); p.box(28, 9, 8, 6, RAMP.cream).rect(30, 11, 4, 2, RAMP.wood[2]); }
-  if (o.captain) { const B = ['#1b2740', '#2b3a5c', '#3f5480', '#5d78a8', '#90a8d0']; dome(B, 14, 9, W + 6.5); p.rect(17, 13, 31, 4, B[1]).rect(17, 13, 31, 1, RAMP.gold[3]); for (let x = 16; x < 49; x++) p.rect(x, 17, 1, 3 - (Math.abs(x - 32) > 12 ? 1 : 0), x < 30 ? '#3a3646' : '#1c1824'); p.blob(32, 11, 3, 3, RAMP.gold); }
+  if (o.captain) { const B = ['#1b2740', '#2b3a5c', '#3f5480', '#5d78a8', '#90a8d0']; dome(B, 14, 9, W + 6.5); p.rect(14, 13, 37, 4, B[1]).rect(14, 13, 37, 1, RAMP.gold[3]); for (let x = 13; x < 52; x++) p.rect(x, 17, 1, 3 - (Math.abs(x - 32) > 12 ? 1 : 0), x < 30 ? '#3a3646' : '#1c1824'); p.blob(32, 11, 3, 3, RAMP.gold); }
   if (o.kerchief) { const K = RAMP[o.kerchief]; for (let y = 8; y < 21; y++) for (let x = 14; x < 51; x++) { const u = (x + .5 - PX) / (W + 3.8), v = (y - 28) / 20, low = 12.5 + ((x - PX) / 8) ** 2 * 1.7; if (u * u + v * v < 1 && y < low + 3) p.px(x, y, (x + y * 2) % 7 === 0 && (y + x) % 3 === 0 ? K[4] : T(K, 2.5 - u - (y > low + 1 ? 1 : 0))); } }
-  if (o.crown) { for (let x = 16; x < 49; x++) p.rect(x, 15 + Math.round(((x - PX) / 9) ** 2), 1, 2, RAMP.green[x % 3 ? 2 : 1]); [[18, 18, 1], [24, 14, 0], [31, 12, 2], [38, 14, 0], [45, 18, 1]].forEach(([x, y, k]) => { const c = [RAMP.white, RAMP.straw, RAMP.blossom][k]; for (const [a, b] of [[0, -3], [3, -1], [2, 2], [-2, 2], [-3, -1]]) p.blob(x + a * .8, y + b * .8, 2, 2, [c[2], c[3], c[4]]); p.rect(x - 1, y - 1, 2, 2, k === 1 ? RAMP.red[3] : RAMP.gold[2]); }); }
-  p.outline('#22161f');
+  if (o.crown) { for (let x = 14; x < 51; x++) p.rect(x, 15 + Math.round(((x - PX) / 9) ** 2), 1, 2, RAMP.green[x % 3 ? 2 : 1]); [[18, 18, 1], [24, 14, 0], [31, 12, 2], [38, 14, 0], [45, 18, 1]].forEach(([x, y, k]) => { const c = [RAMP.white, RAMP.straw, RAMP.blossom][k]; for (const [a, b] of [[0, -3], [3, -1], [2, 2], [-2, 2], [-3, -1]]) p.blob(x + a * .8, y + b * .8, 2, 2, [c[2], c[3], c[4]]); p.rect(x - 1, y - 1, 2, 2, k === 1 ? RAMP.red[3] : RAMP.gold[2]); }); }
+  p.outline('#3a2230');
   // the wall behind: lit from the top left, with a soft halo round the head
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (!p.get(x, y)) { const d = Math.hypot(x - 26, (y - 28) * .9), k = clamp(1.15 - d / 42, 0, 1); p.px(x, y, mix(o.bg[0], o.bg[1], Math.round(k * 5) / 5)); }
   return p.canvas();

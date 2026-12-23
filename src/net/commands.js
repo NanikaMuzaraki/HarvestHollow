@@ -2,7 +2,7 @@
 // who runs it for that friend and sends back what changed. So: never change S from the UI, always add a command.
 const DIRS = ['up', 'down', 'left', 'right'];
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
-const tileOK = (x, y) => int(x, MW) && int(y, MH);
+const tileOK = (x, y) => int(x, MW) && int(y, OUT_H);
 const COMMANDS = {
   swing: (id, x, y, dir) => tileOK(x, y) && ITEMS[id] && ITEMS[id].kind === 'tool' && P.energy > 0 && countOf(id) > 0 && swing(id, x, y, DIRS.includes(dir) ? dir : P.dir),
   plant: (i, x, y) => tileOK(x, y) && int(i, INV_SLOTS) && P.inv[i] && ITEMS[P.inv[i].id].kind === 'seed' && plant(i, x, y),

@@ -38,8 +38,9 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Fight slimes, bats, rock crabs and ember wisps with a sword or a hammer. Eat to heal. If you are knocked out, you wake by the entrance
 - Craft a furnace to melt ore into bars
 - Sixteen crops: radish, strawberry, wheat, melon, eggplant, yam, frostberry and snow cabbage join the first eight
-- Have Finn build a kitchen in the farmhouse, then an oven and a bigger bedroom. Cook fifteen dishes at the farmhouse door; some are taught by villagers you are friends with
+- Have Finn build a kitchen in the farmhouse, then an oven and a bigger bedroom. Cook fifteen dishes at the stove; some are taught by villagers you are friends with
 - Four festivals, one a season, in the village square: the Blossom Fair, the River Fish Fry, the Harvest Show and Lantern Night. Show the judges your best for a ribbon, coins and a festival hat
+- Go inside the farmhouse and all ten village buildings, each with its own furniture. Village doors are locked at night
 - Hear the villagers' stories: a heart over somebody's head means they have something to tell you. Everyone has a painted portrait that shows their mood
 - Court one of six villagers with a bouquet, marry with a pendant, and live together on the farm. They help out before you are up. In co-op every farmer has their own love life
 - Buy a rod from Theo and fish the pond and the river: eleven kinds, by season, weather and time of day
@@ -67,5 +68,6 @@ The scripts share one global scope and are listed in order in `index.html`.
 They need Node 22 or newer and Chrome or Edge. Add a folder name to also get screenshots.
 
 - `node tools/test.mjs` plays the whole game so far alone
+- `node tools/rooms-test.mjs` checks the insides of the buildings: furniture, doors, sleeping, cooking
 - `node tools/village-test.mjs` checks the villagers: portraits, daily paths, stories, courting, weddings
 - `node tools/coop-test.mjs` plays with two linked players, over the internet

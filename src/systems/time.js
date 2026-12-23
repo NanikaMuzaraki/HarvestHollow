@@ -36,4 +36,4 @@ function endDay(here, r = Math.random) {
   rep.newSeason = seasonOf() !== rep.oldSeason; checkGoals();
   return rep;
 }
-const morningSpot = i => ({ x: PLACE.door.x * TILE + 8 + [0, 14, -14, 26][i % 4], y: (PLACE.door.y + 1) * TILE + 12, dir: 'down' });
+const morningSpot = i => roomXY('house', [((S.house || 0) > 1 ? 2 : 1) + i % 2, 1 + (i % 4 >> 1), 'down']);      // beside the bed

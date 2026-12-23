@@ -38,6 +38,7 @@ const PANELS = {
       <p>${c ? `Next to ${c === 1 ? 'a chest' : c + ' connected chests'}: takes ${d.takes} from them and puts what it makes back.` : 'Put a chest on one of its four sides and it will feed itself. Belts can bring and take things too.'}</p>${m.out ? btn('take', 'Take it out', true, `data-k="${k}" data-first`) : ''}${toggles(k, m)}${up}`;
   },
   bed: () => `${X}<h2>Go to bed?</h2><p>${S.min < 1080 ? 'It is still early. ' : ''}The day ends${Co.present().length > 1 ? ' when everyone is in bed' : ''}, the bin is sold, and the farm is saved.</p><div class="row">${btn('sleep', 'Sleep until morning', true, 'data-first')}${S.house ? btn('kitchen', 'Cook something') : ''}${btn('close', 'Not yet')}</div>`,
+  look: a => sign(a[0], esc(a[1])),
   coop: () => S.coop.built ? house('coop') : `${X}<h2>The old coop</h2><p>The roof fell in years ago, but the stones are good. Rebuilt, it holds four hens.</p><p class="costs">${costHTML(COOP_COST)}</p>${btn('coop', 'Rebuild the coop', canPay(COOP_COST), 'data-first')}`,
   barn: () => S.barn.built ? house('barn') : `${X}<h2>The old barn</h2><p>Half the boards are gone and swallows live in the loft. Rebuilt, it holds four cows, and the pasture around it is theirs.</p><p class="costs">${costHTML(BARN_COST)}</p>${btn('barn', 'Rebuild the barn', canPay(BARN_COST), 'data-first')}`,
   bridge: () => S.bridge ? null : `${X}<h2>The broken bridge</h2><p>The south field is on the other side: twice the room, and nobody has cut the trees there for years.</p><p class="costs">${costHTML(BRIDGE_COST)}</p>${btn('bridge', 'Repair the bridge', canPay(BRIDGE_COST), 'data-first')}`,
@@ -47,7 +48,7 @@ const PANELS = {
   roadsign: () => sign('Hollow Village', 'East along the road: the village square, the request board, and the people who live there. Shops open in the day, and everyone goes home in the evening.'),
   banksign: () => sign('The south bank', 'The Crooked Kettle, the library, the bakery, and an old captain. Past the street: the park and Willow Lake. Please do not feed the admiral.'),
   villager(id) {
-    const v = VILLAGERS[id]; if (!v) return null; const r = friendOf(id), h = hearts(id), p = villagerAt(id), here = !p.inside && Math.hypot(p.x - P.x, p.y - P.y) < 48, s = held();
+    const v = VILLAGERS[id]; if (!v) return null; const r = friendOf(id), h = hearts(id), p = villagerAt(id), here = !p.asleep && Math.hypot(p.x - P.x, p.y - P.y) < 48, s = held();
     const [mood, line] = whatTheySay(id), sc = here && nextScene(id), love = here && isDateable(id) ? courting(id) : '';
     const canGive = here && s && giftable(s.id) && r.gift !== S.day && !(r.wk === weekOf() && r.gifts >= 2);
     const shop = v.shop && atWork(id) && here ? VSHOPS[v.shop] : null, [a, b] = workHours(id);
@@ -57,7 +58,7 @@ const PANELS = {
       <div class="scroll">${sc ? `<div class="line tale">${icon('v_' + id, 'pic')}<div><b>${esc(sc.name)}</b><p>${v.name} wants to tell you something.</p></div>${btn('scene', 'Listen', true, `data-id="${id}"`)}</div>` : ''}${love}${here && id === 'hazel' && festivalNow() ? `<h3>${festivalNow().name}</h3><div class="row">${btn('festival', 'The show and the stall', true, 'data-first')}</div>` : ''}${here ? `<div class="row">${btn('gift', s && giftable(s.id) ? `Give ${esc(itemName(s).toLowerCase())}` : 'Hold something to give', canGive, `data-id="${id}"`)}</div><p class="small">${r.gift === S.day ? 'You gave a gift today.' : r.wk === weekOf() && r.gifts >= 2 ? 'Two gifts this week already. Come back next week.' : 'One gift a day, two a week. A birthday gift counts three times.'} Birthday: ${SEASONS[v.bday[0]]} ${v.bday[1]}.</p>` : '<p>Walk up to them to talk or give something.</p>'}
       ${v.shop === 'lumber' && shop ? houseWork() : ''}${v.shop ? `<h3>${VSHOPS[v.shop].name} <em>${clockText(a)} to ${clockText(b)}</em></h3>${shop ? wares : `<p>${v.name} is not at the ${VSHOPS[v.shop].name.toLowerCase()} right now.</p>`}` : ''}</div>`;
   },
-  vhouse(h) { const id = HOUSE_OWNER[h], v = VILLAGERS[id], [a, b] = workHours(id); return sign(HOUSE_NAMES[h], `${v.name}, the ${v.role.toLowerCase()}, ${spouseOf(id) ? 'works here, and lives on your farm now' : 'lives here'}.${v.shop ? ` ${VSHOPS[v.shop].name}: ${clockText(a)} to ${clockText(b)}, at the door.` : ''} ${villagerOut(id) ? `${v.name} is out now.` : `${v.name} is inside.`}`); },
+  vhouse(h) { const id = HOUSE_OWNER[h], v = VILLAGERS[id], [a, b] = workHours(id); return sign(HOUSE_NAMES[h], `${v.name}, the ${v.role.toLowerCase()}, ${spouseOf(id) ? 'works here, and lives on your farm now' : 'lives here'}.${v.shop ? ` ${VSHOPS[v.shop].name}: ${clockText(a)} to ${clockText(b)}${INDOOR_WORK.includes(id) ? ', inside' : ', at the door'}.` : ''} ${villagerOut(id) ? `${v.name} is out now.` : `${v.name} is inside.`}`); },
   // A scene: one line at a time, then your answer, then theirs. a: { id, n, step, pick }
   scene(a) {
     const s = a && SCENES[a.id][a.n], v = a && VILLAGERS[a.id]; if (!s) return null; const ans = a.pick >= 0 ? s.ask[a.pick] : null, last = a.step >= s.lines.length - 1, [mood, text] = ans ? [ans[2], ans[3]] : s.lines[a.step];

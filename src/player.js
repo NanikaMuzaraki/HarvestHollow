@@ -2,7 +2,7 @@
 const SWING = .32, SPEED = 82, STRIDE = 14;                  // STRIDE: walk frames a second (eight make one cycle)
 // A puff of dust (or snow) where a foot lands
 function footfall(x, y) {
-  if (Mine.floor) return FX.make('puff', x, y, MINE_LOOK[Mine.map.tier].floor[3]);
+  if (Mine.floor) return FX.make('puff', x, y, MINE_LOOK[Mine.map.tier].floor[3]); if (y >= OUT_H * TILE) return;
   const t = TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor((y - 2) / TILE), 0, MH - 1))], s = seasonOf();
   FX.make('puff', x, y, s === 3 ? '#ffffff' : t === ROAD ? '#e2c391' : t === PAVE ? '#c6c3cb' : GROUND[s].g[3]);
 }
@@ -43,7 +43,7 @@ const Me = {
   use(mouse, fresh) {
     if (Fish.busy()) { if (fresh) Fish.press(); return; }
     if (this.swing || this.inBed()) return; if (mouse) this.turnTo(In.mx / View.css + View.cx, In.my / View.css + View.cy);
-    if (Mine.floor) return Mine.use(mouse, fresh);
+    if (Mine.floor) return Mine.use(mouse, fresh); if (roomHere()) { const s = held(); if (fresh && mouse) this.interact(true); else if (fresh && s && ITEMS[s.id].kind !== 'tool') this.interact(false); return; }
     if (held() && WEAPONS[held().id]) return this.swingWith(held().id, this.facing(), WEAPONS[held().id].speed);
     const t = (mouse && this.pointed()) || this.facing(), s = held(), kind = s && ITEMS[s.id].kind, a = interactAt(t.x, t.y), soil = soilAt(t.x, t.y);
     if (a && soil) return this.act(t, a);                                                 // ripe and withered crops, whatever is in hand
@@ -62,7 +62,7 @@ const Me = {
   target(mouse) {
     if (Mine.floor) return Mine.target(mouse);
     const f = (mouse && this.pointed()) || this.facing(), a = interactAt(f.x, f.y); if (a) return { ...a, x: f.x, y: f.y };
-    for (const id in VILLAGERS) { const v = villagerAt(id); if (!v.inside && Math.hypot(v.x - P.x, v.y - P.y) < 24) return { text: `Talk to ${VILLAGERS[id].name}`, act: 'villager', k: id, x: Math.floor(v.x / TILE), y: Math.floor(v.y / TILE) }; }
+    for (const id in VILLAGERS) { const v = villagerAt(id); if (!v.asleep && Math.hypot(v.x - P.x, v.y - P.y) < 24) return { text: `Talk to ${VILLAGERS[id].name}`, act: 'villager', k: id, x: Math.floor(v.x / TILE), y: Math.floor(v.y / TILE) }; }
     if (hensOut()) for (let i = 0; i < S.coop.hens.length; i++) { const h = henPos(i); if (Math.hypot(h.x - P.x, h.y - P.y) < 22) return { text: `Pet ${S.coop.hens[i].name}`, act: 'pet', k: i }; }
     if (cowsOut()) for (let i = 0; i < S.barn.cows.length; i++) { const c = cowPos(i), w = S.barn.cows[i]; if (Math.hypot(c.x - P.x, c.y - P.y) < 26) return { text: `${w.milk ? 'Milk' : 'Pet'} ${w.name}`, act: 'tend', k: i }; }
     const t = this.tile(); for (const [dx, dy] of [[0, 0], [0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1]]) { const b = interactAt(t.x + dx, t.y + dy); if (b && !b.low && b.act) return { ...b, x: t.x + dx, y: t.y + dy }; }

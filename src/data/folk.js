@@ -170,6 +170,7 @@ Object.assign(ITEMS, {
 });
 Object.assign(HOUSE_NAMES, { inn: 'The Crooked Kettle', library: 'The library', bakery: 'The bakery', cottage: 'Silas\'s cottage' });
 Object.assign(HOUSE_OWNER, { inn: 'jasper', library: 'luna', bakery: 'agnes', cottage: 'silas' });
+const OWNER_HOUSE = Object.fromEntries(Object.entries(HOUSE_OWNER).map(([h, id]) => [id, h]));
 VSHOPS.flowers.items = [{ id: 'bouquet', price: 500, one: true }];
 Object.assign(VSHOPS, {
   inn: { name: 'The Crooked Kettle', items: [{ id: 'inn_stew', price: 260 }] },

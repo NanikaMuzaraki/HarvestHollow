@@ -18,7 +18,7 @@ try {
   const clickTile = async (x, y, button) => { const [a, c] = await ev(`View.screen(${x} * TILE + 8, ${y} * TILE + 8)`); await p.click(a, c, button); await settle(); };
   const choose = async id => { const i = await ev(`P.inv.findIndex(s => s && s.id === '${id}')`); if (i < 0 || i > 9) throw new Error(`${id} is not in the hotbar (${i})`); await p.key('Digit' + (i + 1) % 10); };
   const panel = () => ev('UI.panel'), have = id => ev(`countOf('${id}')`), slotOf = (box, id) => ev(`${box}.findIndex(s => s && s.id === '${id}')`);
-  const night = async () => { await stand(23, 9, 'up'); await p.key('KeyE'); if (await panel() !== 'bed') throw new Error('No bed panel, but ' + await panel()); await tap('[data-do=sleep]'); if (await panel() !== 'morning') throw new Error('No morning report'); await sleep(800); };
+  const night = async () => { await stand(await ev(`S.house > 1 ? 3 : 2`), 79, 'left'); await p.key('KeyE'); if (await panel() !== 'bed') throw new Error('No bed panel, but ' + await panel()); await tap('[data-do=sleep]'); if (await panel() !== 'morning') throw new Error('No morning report'); await sleep(800); };
   const wake = async () => { await tap('#panel [data-do=close]'); await sleep(100); };
   const hours = h => ev(`for (let i = 0; i < ${h} * 6; i++) { runClock(7); } checkGoals(); UI.dirty = true`);
 
@@ -159,7 +159,7 @@ try {
 
   // ---- Hollow Village ----
   await ev(`S.min = 600; S.weather = 'sun'; S.coins += 2000; UI.close()`); await stand(60, 19, 'right'); await sleep(300); await shot('30-village-road');
-  check('villagers keep their hours', await ev(`!villagerAt('hazel').inside && villagerAt('theo', 300).inside && Object.keys(VILLAGERS).every(id => villagerAt(id, 1400).inside)`));
+  check('villagers keep their hours', await ev(`!villagerAt('hazel').asleep && villagerAt('theo', 300).asleep && Object.keys(VILLAGERS).every(id => villagerAt(id, 1400).asleep)`));
   check('they walk the streets', await ev(`[...Array(200)].map((_, i) => villagerAt('theo', 960 + i / 4)).every(p => { return !isWater(Math.floor(p.x / TILE), Math.floor((p.y - 4) / TILE)) && !BLOCKED[at(Math.floor(p.x / TILE), Math.floor((p.y - 4) / TILE))]; })`));
   await stand(77, 12, 'right'); await p.key('KeyE'); check('E talks to Hazel', await panel() === 'villager' && await ev(`S.met.hazel === 1 && P.friends.hazel.p === ${15} && S.goals.village === 1`), await ev('P.friends.hazel'));
   await p.key('Escape'); await p.key('KeyE'); check('talking twice a day counts once', await ev('P.friends.hazel.p') === 15);
@@ -238,7 +238,7 @@ try {
   check('Finn offers to build a kitchen', await panel() === 'villager' && await ev(`!!document.querySelector('[data-do=house]:not(:disabled)')`)); await tap('[data-do=house]');
   check('the farmhouse gets a kitchen', await ev('S.house === 1 && S.goals.house === 1') && await have('wood') === 0); await p.key('Escape');
   await ev(`addTo(P.inv, 'egg', 2)`); const fe = await have('fried_egg');
-  await stand(23, 9, 'up'); await p.key('KeyE'); check('the farmhouse door offers to cook', await panel() === 'bed' && await ev(`!!document.querySelector('[data-do=kitchen]')`));
+  await stand(await ev(`S.house > 1 ? 3 : 2`), 79, 'left'); await p.key('KeyE'); check('the bed offers to cook', await panel() === 'bed' && await ev(`!!document.querySelector('[data-do=kitchen]')`));
   await p.key('ArrowRight'); await p.key('Enter'); check('the arrow keys and Enter open the kitchen', await panel() === 'kitchen' && await ev(`document.body.classList.contains('keys')`));
   await p.key('ArrowDown'); check('the highlight goes to the first Cook button', await ev(`document.activeElement.dataset.do === 'cook' && document.activeElement.dataset.id === 'fried_egg'`)); await shot('42-kitchen');
   await p.key('Enter'); check('cooking a fried egg with the keyboard alone', await have('fried_egg') === fe + 1 && await have('egg') === 1 && await ev('S.goals.cook === 1'));
@@ -247,7 +247,7 @@ try {
   check('fish stew takes any fish', await ev(`(() => { friendOf('theo').p = 200; for (const id in FISH) takeFrom(P.inv, id, countOf(id)); addTo(P.inv, 'perch', 1); addTo(P.inv, 'tomato', 1); const ok = cook('fish_stew') && countOf('perch') === 0 && countOf('fish_stew') === 1; return ok; })()`), await ev(`[S.house, nearHome(), countOf('fish_stew'), countOf('perch'), countOf('tomato')]`));
   await p.key('Escape');
   await ev(`S.min = 700; addTo(P.inv, 'wood', 300); addTo(P.inv, 'stone', 200)`); await stand(94, 13, 'up'); await p.key('KeyE'); await tap('[data-do=house]'); check('then an oven', await ev('S.house === 2'));
-  await p.key('Escape'); await stand(23, 9, 'up'); check('bread from the oven', await ev(`cook('bread') && countOf('bread') === 1`));
+  await p.key('Escape'); await stand(5, 82, 'up'); check('bread from the oven', await ev(`cook('bread') && countOf('bread') === 1`));
   await ev('UI.close()'); check('a cooked dish heals in the mine', await ev(`ITEMS.bread.eat === 50 && ITEMS.fried_egg.kind === 'food'`));
   // a festival
   await ev(`S.day = 12; S.min = 600; addTo(P.inv, 'morel', 1)`); check('the Blossom Fair is on spring 12', await ev(`festivalNow() && festivalNow().id === 'blossom'`));

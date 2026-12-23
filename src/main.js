@@ -35,7 +35,7 @@ const Game = {
   frame(t) {
     requestAnimationFrame(q => this.frame(q)); const dt = clamp((t - this.last) / 1000, 0, .1); this.last = Math.max(t, this.last); this.time += dt;
     Pad.poll(dt);
-    if (this.on) { Me.update(dt); Fish.update(dt); Mine.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
+    if (this.on) { Me.update(dt); if (!Mine.floor) Door.update(dt); Fish.update(dt); Mine.update(dt); this.world(dt); Co.move(dt); View.camera(P.x, P.y, dt, Me.dx, Me.dy); }
     else { View.camera(430 + Math.sin(this.time * .06) * 90, 190 + Math.sin(this.time * .045) * 30, dt); }
     FX.update(dt); View.draw(this.time); UI.frame();
   }

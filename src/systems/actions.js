@@ -58,6 +58,7 @@ function plant(slot, x, y) {
 // What E would do on this tile: { text, act } or null. act is a function, or the name of a panel in src/ui/menus.js.
 function interactAt(x, y) {
   if (!inMap(x, y)) return null;
+  if (y >= OUT_H) return roomTarget(x, y);
   const o = objAt(x, y), s = soilAt(x, y);
   if (s && ripe(s.crop)) return { text: `Harvest ${CROPS[s.crop.id].name.toLowerCase()}`, act: () => harvest(x, y) };
   if (s && s.crop && s.crop.dead) return { text: 'Clear withered crop', act: () => { s.crop = null; Hook.fx('leaf', x, y); Hook.sfx('rustle'); } };
@@ -75,7 +76,7 @@ function interactAt(x, y) {
       return { text: `Look at ${MACHINES[o.t].name.toLowerCase()}`, act: 'machine', k };
     }
   }
-  if (x === PLACE.door.x && y === PLACE.door.y) return { text: 'Go to bed', act: 'bed' };
+  if (x === PLACE.door.x && y === PLACE.door.y) return { text: 'Go inside', act: 'door', go: () => Door.enter('house') };
   if (inRect(PLACE.bin, x, y)) return { text: 'Open shipping bin', act: 'bin' };
   if (inRect(PLACE.stall, x, y)) return shopOpen() ? { text: 'Talk to Elara', act: 'shop' } : { text: 'Closed. Elara is here from 8 AM to 6 PM' };
   if (inRect(PLACE.coop, x, y)) return { text: S.coop.built ? 'Look in the coop' : 'Look at the ruined coop', act: 'coop' };
@@ -87,6 +88,7 @@ function interactAt(x, y) {
   if (inRect(PLACE.board, x, y)) return { text: 'Read the request board', act: 'board' };
   if (inRect(PLACE.cave, x, y)) return { text: 'Go into the mine', act: 'cave' };
   if (inRect(PLACE.forestSign, x, y)) return { text: 'Read sign', act: 'forestsign' };
+  for (const h of VILLAGE_HOUSES) if (x === PLACE[h].door[0] && y === PLACE[h].door[1] - 1) return { text: lockedUp(h) ? 'Locked for the night' : `Go into ${HOUSE_NAMES[h].replace(/^The /, 'the ')}`, act: 'door', go: () => Door.enter(h) };
   for (const h of VILLAGE_HOUSES) if (inRect(PLACE[h], x, y)) return { text: `Look at ${HOUSE_NAMES[h].toLowerCase()}`, act: 'vhouse', k: h };
   return null;
 }

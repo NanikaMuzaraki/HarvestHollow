@@ -3,7 +3,15 @@
 const V_SPEED = 26, HUB = 73 * TILE;                          // pixels a game minute; the column where the streets meet
 const spotXY = s => ({ x: s[0] * TILE + 8, y: s[1] * TILE + 12, dir: s[2] || 'down', via: s.slice(3).map(q => ({ x: q[0] * TILE + 8, y: q[1] * TILE + 12 })) });
 // home: their own door. fhome, farm: the farmhouse door and a spot beside it, for whoever has married a farmer (src/systems/romance.js)
-function vSpot(v, name) { return spotXY(name === 'home' ? v.home : name === 'fhome' ? FARM_DOOR : name === 'farm' ? homeSpot(v.id) : v.spots[name]); }
+// room: where they are once through the door. Some work indoors always, the others only when it is wet
+const INDOOR_WORK = ['clara', 'luna', 'jasper', 'agnes', 'silas'];
+function vSpot(v, name) {
+  const s = spotXY(name === 'home' ? v.home : name === 'fhome' ? FARM_DOOR : name === 'farm' ? homeSpot(v.id) : v.spots[name]), h = OWNER_HOUSE[v.id];
+  if (name === 'home') s.room = [h, ROOMS[h].home]; else if (name === 'fhome') s.room = ['house', SPOUSE_SPOT[Math.max(0, spousesHome().indexOf(v.id)) % 4]];
+  else if (name === v.work && ROOMS[h].work && (INDOOR_WORK.includes(v.id) || S.weather !== 'sun')) s.room = [h, ROOMS[h].work];
+  return s;
+}
+const inRoom = (s, m, spot) => ({ ...roomXY(...s.room), room: s.room[0], inside: true, asleep: (spot === 'home' || spot === 'fhome') && (m >= 1320 || m < 360), spot });
 // From one spot to another along the streets: out to its street, to the crossing column, along it, and in again
 function vPath(a, b) {
   const A = a.via.at(-1) || a, B = b.via.at(-1) || b; if (a.via.length && b.via.length && A.x === B.x && A.y === B.y) return [a, ...b.via.slice(0, -1), b];   // both on the farm
@@ -15,16 +23,17 @@ const pathLen = p => p.reduce((a, q, i) => i ? a + Math.hypot(q.x - p[i - 1].x, 
 // Every third evening some sit outside the inn. Whoever is married starts and ends the day on the farm, and leaves an hour early for work
 const vDay = (v, wet = S.weather !== 'sun') => {
   const wed = !!spouseOf(v.id), home = wed ? 'fhome' : 'home', f = festivalToday(); let day = v.day.map(([m, s, out]) => [m, out && wet || s === 'home' ? home : s === 'square' && v.spots.inn && S.day % 3 === 0 ? 'inn' : s]);
-  if (wed) day = [[360, 'farm'], ...day.map(([m, s], i) => [i ? m : Math.max(390, m - 60), s])];
+  if (wed) { const go = Math.max(390, day[0][0] - 60); day = [[360, 'fhome'], ...(go > 430 ? [[400, 'farm']] : []), ...day.map(([m, s], i) => [i ? m : go, s])]; }
   return f ? [...day.filter(([m]) => m < f.from - 60), [f.from - 60, 'fest'], [f.to, home]] : day;
 };
 // { x, y, dir, walk, inside } at minute m
 function villagerAt(id, m = S.min + minuteCarry) {
   const v = VILLAGERS[id], day = vDay(v); let i = -1; while (i + 1 < day.length && day[i + 1][0] <= m) i++;
-  const base = spouseOf(id) ? 'fhome' : 'home', spot = i < 0 ? base : day[i][1]; if (i < 0) return { ...vSpot(v, base), inside: true, spot };
+  const base = spouseOf(id) ? 'fhome' : 'home', spot = i < 0 ? base : day[i][1]; if (i < 0) return inRoom(vSpot(v, base), m, spot);
   const from = vSpot(v, i ? day[i - 1][1] : base), to = vSpot(v, day[i][1]), path = vPath(from, to);
   let d = (m - day[i][0]) * V_SPEED;
-  if (d >= pathLen(path)) return { x: to.x, y: to.y, dir: to.dir, inside: spot === 'home' || spot === 'fhome', spot };
+  if (d >= pathLen(path) && to.room) return inRoom(to, m, spot);
+  if (d >= pathLen(path)) return { x: to.x, y: to.y, dir: to.dir, spot };
   for (let j = 1; j < path.length; j++) {
     const a = path[j - 1], b = path[j], l = Math.hypot(b.x - a.x, b.y - a.y); if (d > l) { d -= l; continue; }
     const t = l ? d / l : 0, dx = b.x - a.x, dy = b.y - a.y;
@@ -35,7 +44,7 @@ function villagerAt(id, m = S.min + minuteCarry) {
 const villagerOut = id => !villagerAt(id).inside;
 // A shop is open while its keeper stands at the spot they work at
 function shopKeeper(shop) { return Object.keys(VILLAGERS).find(id => VILLAGERS[id].shop === shop); }
-function atWork(id) { const v = VILLAGERS[id], p = villagerAt(id), s = vSpot(v, v.work); return !p.walk && !p.inside && Math.hypot(p.x - s.x, p.y - s.y) < 2; }
+function atWork(id) { const v = VILLAGERS[id], p = villagerAt(id); return !p.walk && p.spot === v.work; }
 const workHours = id => { const d = VILLAGERS[id].day, i = d.findIndex(([, s]) => s === VILLAGERS[id].work); return [d[i][0], d[i + 1][0]]; };
 
 // ---- friendship: everyone has their own ----
@@ -43,7 +52,7 @@ function friendOf(id, f = P) { f.friends = f.friends || {}; return f.friends[id]
 const hearts = (id, f = P) => Math.floor(((f.friends && f.friends[id] && f.friends[id].p) || 0) / HEART);
 const weekOf = (day = S.day) => Math.floor((day - 1) / 7);
 const isBirthday = id => { const b = VILLAGERS[id].bday; return seasonOf() === b[0] && dayOfSeason() === b[1]; };
-const nearVillager = (id, f = P) => { const p = villagerAt(id); return !p.inside && Math.hypot(p.x - f.x, p.y - f.y) < 40; };
+const nearVillager = (id, f = P) => { const p = villagerAt(id); return !p.asleep && Math.hypot(p.x - f.x, p.y - f.y) < 40; };
 function addFriend(id, n) {
   const r = friendOf(id), before = hearts(id); r.p = clamp(r.p + n, 0, HEART * heartCap(id)); const h = hearts(id);
   if (h > before) Hook.toast(`${VILLAGERS[id].name}: ${h} ${h === 1 ? 'heart' : 'hearts'}`, 'good');

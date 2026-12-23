@@ -3,7 +3,7 @@
 // ---- the farmhouse. Finn builds each level at his workshop. S.house: 0 as you found it, 1 with a kitchen, 2 with an oven and a bigger bedroom ----
 const HOUSE_LEVELS = [
   null,
-  { name: 'A kitchen', cost: { coins: 5000, wood: 200 }, text: 'A stove and a table in the farmhouse. Cook at home: go to the door and choose Cook.' },
+  { name: 'A kitchen', cost: { coins: 5000, wood: 200 }, text: 'A stove and a table in the farmhouse. Cook at the stove inside.' },
   { name: 'An oven and a bigger bedroom', cost: { coins: 15000, wood: 300, stone: 200 }, text: 'Bake bread, cakes and pies. And a bed so good that a late night no longer leaves you tired.' }
 ];
 

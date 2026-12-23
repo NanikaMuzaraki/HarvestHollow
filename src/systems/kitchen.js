@@ -5,7 +5,7 @@ const isKind = (k, id) => k === 'fish' ? Object.hasOwn(FISH, id) : k === 'forage
 const haveFor = (k, f = P) => f.inv.reduce((a, s) => a + (s && isKind(k, s.id) ? s.n : 0), 0);
 const dishKnown = (id, f = P) => { const d = DISHES[id]; return !d.from || hearts(d.from[0], f) >= d.from[1]; };
 const canCook = (id, f = P) => { const d = DISHES[id]; return (S.house || 0) >= d.lvl && dishKnown(id, f) && Object.entries(d.needs).every(([k, n]) => haveFor(k, f) >= n); };
-const nearHome = (f = P) => Math.hypot(f.x - (PLACE.door.x * TILE + 8), f.y - ((PLACE.door.y + 1) * TILE + 8)) < 3 * TILE;
+const nearHome = (f = P) => roomHere(f) === 'house';
 function takeKind(k, n) { for (let i = 0; i < P.inv.length && n > 0; i++) { const s = P.inv[i]; if (s && isKind(k, s.id)) { const m = Math.min(n, s.n); s.n -= m; n -= m; if (!s.n) P.inv[i] = null; } } }
 function cook(id) {
   const d = DISHES[id]; if (!d || !nearHome()) return false;
