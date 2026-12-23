@@ -325,12 +325,16 @@ const UNDER_HAT = {
   curls: [(e, R) => both(e, () => { for (const [x, y, r] of [[182, 100, 18], [192, 124, 24], [184, 150, 20]]) puff(e, deepen(R), x, y, r, x); }), (e, R) => both(e, () => puff(e, R, 176, 88, 12, 5))],
   long: [(e, R) => { e.g.save(); e.g.beginPath(); e.g.rect(0, 112, PW, PH); e.g.clip(); AHEAD_BACK.long(e, R); e.g.restore(); }, (e, R) => { both(e, () => e.mass([[158, 62], [178, 72], [192, 104], [201, 140], [200, 180], [210, 230]], [[148, 68], [166, 80], [171, 98], [176, 126], [180, 178], [192, 230]], R, { seed: 9, n: 6, shine: [[.34, .44]] })); fringe(e, R, [[106, 98], [170, 98], [117, 90], [159, 90], [128, 88], [148, 88], [138, 91]], 12, 138, 56); }]
 };
+{ // hair from below the hat: cut off at the brim, so nothing sticks out above it
+  const below = (y, f) => (e, R) => { e.g.save(); e.g.beginPath(); e.g.rect(0, y, PW, PH); e.g.clip(); f(e, R); e.g.restore(); };
+  UNDER_HAT.wavy = [below(112, (e, R) => AHEAD_BACK.wavy(e, R)), UNDER_HAT.long[1]]; UNDER_HAT.bun = [() => {}, below(74, AHEAD_HAIR.bun)]; UNDER_HAT.ponytail = [below(70, (e, R) => shifted(e, -13, 26, () => (AHEAD_BACK.ponytail || HAIR_BACK.ponytail)(e, R))), below(74, AHEAD_HAIR.ponytail)];
+}
 const YOU_SCARF = (e, C) => { e.shape('M108 164C122 180 154 178 168 158L176 174C164 200 122 206 100 186Z', C[2], 1.7, () => { e.F('M150 150H182V204H146C156 190 158 176 150 150Z', C[1]); e.K('M112 176C126 190 152 188 168 172', 1.2, C[0]); e.K('M108 170C122 183 152 182 166 166', 1.6, C[3]); }); e.shape('M150 188L166 182L176 226L158 232Z', C[2], 1.6, () => { e.F('M164 178H180V236H168Z', C[1]); e.F('M150 214L174 206V211L152 219Z', C[4]); }); };
 const YOU_PACK = e => both(e, () => { e.shape('M178 178L190 184C196 210 196 240 190 268L180 266C184 238 184 208 178 178Z', RAMP.wood[2], 1.6, () => e.F('M188 178H200V270H188Z', RAMP.wood[1])); e.shape('M180 220H196V230H180Z', '#f7d36a', 1.3); });
 const YOU_TONE = { mint: ['#1c4a44', '#33786a', '#54a68e', '#82cbae', '#b8ead0', '#f4fff4'] };
 function youBust(w) {
-  const five = l => l.length > 4 ? l : [...l, hexMix(l[3], '#ffffff', .4)], beard = w.extra === 'beard', lady = !beard && (w.style === 'long' || w.style === 'tails');
-  return { name: 'You', girl: lady ? 1 : 0, skin: w.skin, locks: YOU_TONE[w.hair], tone: w.hair, eyes: 'brown', hair: { short: 'short', long: 'long', tails: 'braids', curly: 'curls' }[w.style], dress: 'overall', cloth: five(PANTS[w.pants]), under: RAMP[w.shirt], tint: RAMP[w.tint], hold: 'hoe', beard: beard ? 'full' : '', extra: w.extra === 'freckles' || w.extra === 'glasses' ? [w.extra] : [], glass: '#a8701f', hat: w.hat, scarfed: w.extra === 'scarf', pack: w.extra === 'pack' };
+  const five = l => l.length > 4 ? l : [...l, hexMix(l[3], '#ffffff', .4)], beard = w.extra === 'beard', lady = !beard && w.face === 'soft';
+  return { name: 'You', girl: lady ? 1 : 0, skin: w.skin, locks: YOU_TONE[w.hair], tone: w.hair, eyes: w.eyes, hair: { tails: 'braids', curly: 'curls' }[w.style] || w.style, dress: 'overall', cloth: five(PANTS[w.pants]), under: RAMP[w.shirt], tint: RAMP[w.tint], hold: 'hoe', beard: beard ? 'full' : '', extra: w.extra === 'freckles' || w.extra === 'glasses' ? [w.extra] : [], glass: '#a8701f', hat: w.hat, scarfed: w.extra === 'scarf', pack: w.extra === 'pack' };
 }
 
 // ---- light, laid over the finished pixels in a few clear steps. It comes from the upper left (upper right for people who are turned the other way).

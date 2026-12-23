@@ -35,7 +35,7 @@ const Game = {
   frame(t) {
     requestAnimationFrame(q => this.frame(q)); const dt = clamp((t - this.last) / 1000, 0, .1); this.last = Math.max(t, this.last); this.time += dt;
     Pad.poll(dt);
-    if (this.on) { Cut.update(dt); if (!Cut.on) Me.update(dt); if (!Mine.floor && !Cut.on) Door.update(dt); Fish.update(dt); Mine.update(dt); this.world(dt); Co.move(dt); const c = Cut.on && Cut.cam, q = c === 'bus' ? { x: Cut.bus.x, y: 19 * TILE } : c || P; View.camera(q.x, q.y, dt, Me.dx, Me.dy); }
+    if (this.on) { Cut.update(dt); if (!Cut.on) Me.update(dt); if (!Mine.floor && !Cut.on) Door.update(dt); Fish.update(dt); Mine.update(dt); this.world(dt); Co.move(dt); const c = Cut.on && Cut.cam, q = c || P; View.camera(q.x, q.y, dt, Me.dx, Me.dy); }
     else { View.camera(430 + Math.sin(this.time * .06) * 90, 190 + Math.sin(this.time * .045) * 30, dt); }
     FX.update(dt); const now = S && S.min; if (Cut.on && Cut.hour) S.min = Cut.hour; View.draw(this.time); if (S) S.min = now;   // the last scene is always in the evening
     UI.frame(); Music.tick();

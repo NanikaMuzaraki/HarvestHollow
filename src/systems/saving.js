@@ -13,8 +13,8 @@ function readSave(text) {
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
   if (!isObj(d) || !(d.v >= 1 && d.v <= SAVE_V) || ![d.farmers, d.soil, d.objs, d.coop].every(isObj) || !Array.isArray(d.bin) || !Array.isArray(d.coop.hens) || !(d.day >= 1)) return null;
   if (![d.coins, d.min, d.day].every(Number.isFinite) || !Object.keys(d.farmers).length) return null;
-  // Before the village, the map was narrower: tile keys counted OLD_MW tiles to a row
-  if (d.v < 2) { const wide = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [Math.floor(k / OLD_MW) * MW + k % OLD_MW, v])); d.soil = wide(d.soil); d.objs = wide(d.objs); }
+  // Before the village and before the station, the map was narrower: tile keys counted OLD_MW tiles to a row
+  if (d.v < SAVE_V) { const o = OLD_MW[Math.floor(d.v)], wide = q => Object.fromEntries(Object.entries(q).map(([k, v]) => [Math.floor(k / o) * MW + k % o, v])); d.soil = wide(d.soil); d.objs = wide(d.objs); }
   const oldS = S, oldP = P, oldId = myPid; const base = newGame(1); S = oldS; P = oldP; myPid = oldId;
   const out = {}; for (const k in base) out[k] = k in d ? d[k] : base[k];
   out.stats = { ...base.stats, ...d.stats }; out.beds = {}; out.v = SAVE_V;

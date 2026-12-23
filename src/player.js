@@ -4,7 +4,7 @@ const SWING = .32, SPEED = 82, STRIDE = 14;                  // STRIDE: walk fra
 function footfall(x, y) {
   if (Mine.floor) return FX.make('puff', x, y, MINE_LOOK[Mine.map.tier].floor[3]); if (y >= OUT_H * TILE) return;
   const t = TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor((y - 2) / TILE), 0, MH - 1))], s = seasonOf();
-  FX.make('puff', x, y, s === 3 ? '#ffffff' : t === ROAD ? '#e2c391' : t === PAVE ? '#c6c3cb' : GROUND[s].g[3]);
+  FX.make('puff', x, y, s === 3 ? '#ffffff' : t === ROAD ? '#e2c391' : t === PAVE || t === TARMAC ? '#c6c3cb' : GROUND[s].g[3]);
 }
 const Me = {
   walking: false, step: 0, swing: 0, rate: 1, tool: '', swingId: 0, aim: null, hit: true, wait: 0, go: 0, dx: 0, dy: 0,

@@ -44,7 +44,7 @@ function regrow(r = Math.random) {
   for (const k in S.objs) { const o = S.objs[k]; if (o.t === 'tree' && o.age < 9) o.age++; }
   if (Object.values(S.objs).filter(o => !MACHINES[o.t]).length > 420) return;
   for (let i = 0; i < 7; i++) {
-    const x = 3 + Math.floor(r() * (MW - 6)), y = 4 + Math.floor(r() * (OUT_H - 7)), k = r();
+    const x = 3 + Math.floor(r() * (VW - 6)), y = 4 + Math.floor(r() * (OUT_H - 7)), k = r();
     if (!openGround(x, y) || objAt(x, y) || soilAt(x, y) || (Math.abs(x - 24) < 6 && y < 14)) continue;
     S.objs[at(x, y)] = k < .2 ? { t: 'tree', hp: 3, v: Math.floor(r() * 3), age: 0 } : k < .4 ? { t: 'rock', hp: 2, v: Math.floor(r() * 2) } : k < .7 ? { t: 'twig', v: Math.floor(r() * 2) } : { t: 'weed', v: Math.floor(r() * 3) };
   }

@@ -1,6 +1,6 @@
 // The insides of the buildings. Every room lies on the same map, on rows below the forest where nobody can walk to, so walking, talking, saving and
 // co-op work indoors like everywhere else. Going through a door only moves the farmer. Furniture is drawn in src/art/rooms.js.
-const ROOM_Y = OUT_H + 2, ROOM_NAMES = ['house', ...VILLAGE_HOUSES, ...HOMES.slice(1)];
+const ROOM_Y = OUT_H + 2, ROOM_NAMES = ['house', ...VILLAGE_HOUSES.filter(h => h !== 'station'), ...HOMES.slice(1), 'station'];   // new rooms go at the end: a save may have somebody standing in one
 const roomSlot = i => ({ ox: i % 6 * 17 + 1, oy: ROOM_Y + Math.floor(i / 6) * 14 });    // two rows of wall, the floor, one row for the way out
 const indoors = (x, y) => y >= OUT_H;
 // w, h: the floor in tiles. items: [what, x, y, colour or kind]; on the wall when y is -1. work: behind the counter. home: where the owner is off work
@@ -19,6 +19,8 @@ const ROOMS = {
   lodge: { w: 15, h: 8, floor: 'wood', wall: 'green', home: [13, 2, 'down'], items: [['window', 1, -1], ['painting', 7, -1, 'hill'], ['window', 10, -1], ['painting', 13, -1, 'sea'], ['bed1', 0, 0, 'straw'], ['flowerstand', 1, 0, 'straw'], ['bed1', 3, 0, 'green'], ['fireplace', 4, 0], ['bed1', 6, 0, 'steel'], ['lamp', 7, 0], ['bookcase', 8, 0], ['bed1', 10, 0, 'teal'], ['tallplant', 11, 0], ['bed1', 12, 0, 'red'], ['dresser', 13, 0], ['desk', 0, 4, 'book'], ['rug', 5, 3, 'green'], ['table', 5, 5, 'stew'], ['chair', 4, 5], ['chair', 7, 5], ['sofa', 10, 4, 'red'], ['round', 12, 4, 'tea'], ['plant', 0, 7], ['crates', 13, 7], ['stove', 14, 3]] },
   // The old school: a clock workshop, a classroom, and four beds along the back wall for the people of src/data/arrivals.js
   school: { w: 15, h: 8, floor: 'wood', wall: 'orange', home: [1, 2, 'down'], items: [['window', 2, -1], ['plans', 5, -1], ['window', 8, -1], ['painting', 12, -1, 'sea'], ['bed1', 0, 0, 'straw'], ['clock', 1, 0], ['clock', 2, 0], ['bed1', 3, 0, 'red'], ['bookcase', 4, 0], ['bed1', 6, 0, 'orange'], ['dresser', 7, 0], ['bed1', 9, 0, 'teal'], ['tallplant', 10, 0], ['kitchen', 11, 0], ['stove', 13, 0], ['plant', 14, 0], ['workbench', 0, 4], ['clock', 0, 6], ['desk', 8, 3, 'book'], ['globe', 10, 3], ['rugs', 3, 5, 'orange'], ['longtable', 8, 5], ['stool', 8, 6], ['stool', 9, 6], ['stool', 10, 6], ['stool', 11, 6], ['table', 12, 3, 'stew'], ['chair', 14, 3], ['plant', 0, 7], ['lamp', 14, 7]] },
+  // The waiting room of the bus station. Never locked
+  station: { w: 13, h: 7, floor: 'tile', wall: 'green', items: [['window', 1, -1], ['departures', 4, -1], ['window', 11, -1], ['painting', 9, -1, 'sea'], ['tallplant', 0, 0], ['fireplace', 2, 0], ['ticket', 6, 0], ['clock', 9, 0], ['bookcase', 10, 0], ['tallplant', 12, 0], ['rug', 4, 2, 'green'], ['waitbench', 0, 3], ['waitbench', 0, 5], ['waitbench', 11, 3], ['waitbench', 11, 5], ['suitcases', 3, 3], ['round', 9, 5, 'tea'], ['chair', 8, 5], ['crates', 9, 2], ['plant', 0, 6], ['lamp', 12, 6]] },
   hall: { w: 15, h: 8, floor: 'wood', wall: 'teal', items: [] }
 };
 const HOOKS = c => [1, 4, 10, 13].map(x => ['hooks', x, -1, c]);
@@ -49,7 +51,7 @@ function roomPlan(name) {
   for (const it of items) { const f = FURN[it[0]]; if (it[2] < 0 || f.flat) continue; for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) r.taken.set(it[1] + x + ',' + (it[2] + y), it); }
   if (ROOM_CACHE.size > 60) ROOM_CACHE.clear(); ROOM_CACHE.set(key, r); return r;
 }
-function roomName(x, y) { if (y < ROOM_Y) return ''; const i = Math.floor((y - ROOM_Y) / 14) * 6 + Math.floor((x - 1) / 17); return x < 1 ? '' : ROOM_NAMES[i] || ''; }
+function roomName(x, y) { if (y < ROOM_Y) return ''; const i = Math.floor((y - ROOM_Y) / 14) * 6 + Math.floor((x - 1) / 17); return x < 1 || x > 102 ? '' : ROOM_NAMES[i] || ''; }      // six rooms to a row, 17 tiles each
 const roomHere = (f = P) => f ? roomName(Math.floor(f.x / TILE), Math.floor((f.y - 3) / TILE)) : '';
 const roomXY = (name, [x, y, dir]) => { const r = roomPlan(name); return { x: (r.ox + x) * TILE + 8, y: (r.fy + y) * TILE + 12, dir: dir || 'down' }; };
 function roomSolid(x, y) {
@@ -58,7 +60,7 @@ function roomSolid(x, y) {
 }
 // ---- doors ----
 const doorOf = name => HOMES.includes(name) ? homeFront(HOMES.indexOf(name)) : PLACE[name].door;      // the tile in front
-const lockedUp = name => name === 'hall' ? hallStage() < 1 : name === 'school' && !arrived('bram') || !HOMES.includes(name) && (S.min >= 1320 || S.min < 360);
+const lockedUp = name => name === 'hall' ? hallStage() < 1 : name === 'school' && !arrived('bram') || !HOMES.includes(name) && name !== 'station' && (S.min >= 1320 || S.min < 360);
 const insideSpot = name => { const r = roomPlan(name); return roomXY(name, [r.dx, r.h - 1, 'up']); };
 const Door = {
   fade: 0,

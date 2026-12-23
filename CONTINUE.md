@@ -18,23 +18,30 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**Phases 1 to 7 are done, and the first part of phase 8 (8a): the south bank of the village, four new villagers, portraits, stories, romance and marriage. The buildings can now be entered, with furnished rooms, and the portraits were repainted.** **Also done: a main story, an opening on the bus, seven new villagers, a repainted village, new portraits, music, goats and sheep, a way to separate, light outdoors and a new font.** All seven automatic tests pass (alone, the village, the rooms, the story, the newest things, two players, four players). All of it is pushed. Nobody has played it by hand for a longer time.
+**Phases 1 to 7 are done, and the first part of phase 8 (8a): the south bank of the village, four new villagers, portraits, stories, romance and marriage. The buildings can now be entered, with furnished rooms, and the portraits were repainted.** **Also done: a main story, an opening on the bus, seven new villagers, a repainted village, new portraits, music, goats and sheep, a way to separate, light outdoors and a new font.** All eight automatic test runs pass (alone, the village, the rooms, the opening, the story, life on the farm, two players, four players). All of it is pushed. Nobody has played it by hand for a longer time.
 
 The goal the user set: a big game in the spirit of Stardew Valley, in size and depth, with its own world, characters, art and minigames (nothing copied).
 
 In the game:
 
-- The farm; east along the road Hollow Village; south over the bridge the forest, with the mine entrance at its south end
+- The farm; east along the road Hollow Village, and behind it the bus station; south over the bridge the forest, with the mine entrance at its south end
 - Hoe, watering can, axe and pickaxe in four metals, a fishing rod, a wooden sword, an iron sword and a hammer
 - Sixteen crops over four seasons (spring 5, summer 4, autumn 4, winter 3), four quality levels, farming level, weather, day and night, energy, and health in the mine
 - Shipping bin, Elara's seed stall, hens and coop, a barn for six cows, goats or sheep, chests, sprinklers, preserves jar, cheese press, furnace, belts, robots, power
-- The farmhouse in three levels, a kitchen with fifteen dishes, and rooms you can walk into in the farmhouse and all thirteen village buildings
+- The farmhouse in three levels, a kitchen with fifteen dishes, and rooms you can walk into in the farmhouse and all thirteen village buildings and the waiting room
 - A main story in 21 parts, with cutscenes
 - Twenty-three villagers (seventeen at first, six arrive with the story) with daily routines, portraits, stories, friendship, romance and marriage, gifts, birthdays, shops, a request board; eleven fish; twelve kinds of forage; forty mine floors; four festivals
 - Bag, crafting, journal, machines, wardrobe, friends and settings pages, and 37 goals
 - Saving every night and on demand, a farm file, co-op for 2 to 4 players, keyboard alone, keyboard and mouse, or a controller
 
 ### Last worked on
+
+- **Making your farmer, the bus station, a new opening (2026-12-23), pushed.**
+  - **Making your farmer** (`src/ui/maker.js`): "New farm" first asks for a name and looks, with the portrait and the turning figure in view, "Surprise me", Undo and name ideas. Only free things and what this player has bought are offered. Nothing is saved, and an old farm is not replaced, until "Catch the bus". Visitors reach it from "Play with friends". Farms opened from a Game Holder room skip it, like the opening.
+  - **New looks** (`src/data/cosmetics.js`): eye colour, a strong or soft face (both only in the portrait), and six more hairstyles. Hair under a hat comes from `UNDER_HAT` in `src/art/portraits.js`. The wardrobe shows the portrait too.
+  - **The map is 144 tiles wide** (`MW`; the village part ends at `VW`). `SAVE_V` is 3; `readSave` converts keys from both older widths (`OLD_MW`). `NET_V` is 14, so everybody who plays together has to refresh. Rooms still lie six to a row; new rooms go at the end of `ROOM_NAMES`, and there are no free slots left without adding rows to `MH`.
+  - **The bus station** east of the village along the main road (`src/world/station.js`, art in `src/art/station.js`, ground in `tarmacAt` in `src/render.js`): a station building with a waiting room that is never locked, platform, shelters, turning circle, kiosk, and things to read. Its lamps are in `PLACE.stationLamps`, because Ash's fourteen are the village's. A bus comes every Tuesday (days 1, 8, 15...) at noon, worked out from the clock. It does not block anybody.
+  - **The opening** (`Cut.intro`): the ride at dawn (`Cut.drawRide`), Wren's letter on paper, the bus at the station, Gus, a look at the square and the hall, home. About a minute and a half when read at a normal pace; Esc skips. New cutscene steps: `page`, `feel`, `pan`, `bus`, and `Cut.place` for the name of a place.
 
 - **A house for every farmer (2026-12-23), pushed.** On a shared farm everybody has their own house, up to four (`src/world/homes.js`).
   - The owner keeps the farmhouse. A friend who joins gets the next house, in the north-east, the south-east or by the pond, each with its own roof colour. The place is cleared first; machines and planted beds move to the nearest free tile. A farm with one farmer looks as before.
@@ -68,7 +75,6 @@ In the game:
 
 - **Story, newcomers, opening and a livelier village (2026-12-23), pushed.**
   - **Portraits (`src/art/portraits.js`)**: detailed pixel art, 20 people, original designs. **The game shows them only from face to collar** (`portraitURL` / `portrait`), as the user asked: straight ahead when calm, turned and tilted a little by `turnHead` when happy, sad or surprised. Nothing held is in these pictures. They are 156 by 182 art pixels, shown at whole or half multiples to stay sharp. One line per person in `BUST`; `TRAIT` gives everybody their own jaw (`FACE`), eyelids, eye tilt and brows. `eye` paints an eye, `visageAhead` the face, `lightUp` the light. `pressed` and `SKULL` keep hair, hats and foreheads low (the user found them too tall). Clothes: `DRESS` is the cut, `PRINT` and `FABRIC` the cloth (knit, pinstripe, stars, honeycomb...), `DETAIL` stitches, trims, buckles and pins. The pictures from the waist up (`figureURL`, hands in `fist` and `hipHand`) are only for the overview sheet. Sheets: `docs/portrait-faces.png` (four moods) and `docs/portraits.png` (from the waist up).
-  - **Opening:** a new farm starts with a letter and the bus; Gus walks you home, Hazel and Finn wait there. You cannot move until it ends; Esc or Skip ends it. Farms opened from a Game Holder room skip it.
   - **Cutscenes** (`src/cutscene.js`): lists of steps (say, ask, walk, wait, fade, card, run). Alone the clock stops.
   - **Story** (words in `src/data/story.js`, rules in `src/systems/story.js`): 15 parts in 5 chapters, one shared `S.story`. The next task is in the goal box, on the Story page and over the person's head. The Lantern Hall is boarded up, then open, mended and lit. Old farms start at part 1.
   - **Newcomers** (`src/data/newcomers.js`): Cassian, Vesper, Kai, Poppy, Noor and Ash can be courted; Gus is a friend. Most live in the new lodge.
@@ -94,7 +100,7 @@ In the new `tools/story-test.mjs` (two halves can run side by side: `- opening` 
 
 Also in `tools/village-test.mjs`: arrivals, every lock on Hazel's secret, her wedding, the secret word, a second wedding, the limit of four, parting from one of two, and broken saves with several spouses.
 
-**Not tested:** several spouses in a shared farm with two real players, chapter 6 at a normal pace, how the music sounds to a person (only its loudness and gaps were measured), prices of wool and goat cheese in real play, the story at a normal pace, a cutscene with a real controller, how fast the richer village runs on a slow computer, two players together inside one room, a whole year of play, the pace of courting in real play, the new pages with a real controller. Prices and points are first guesses.
+**Not tested:** the new opening and the farmer page with a real controller or by a person at a normal pace, several spouses in a shared farm with two real players, chapter 6 at a normal pace, how the music sounds to a person (only its loudness and gaps were measured), prices of wool and goat cheese in real play, the story at a normal pace, a cutscene with a real controller, how fast the richer village runs on a slow computer, two players together inside one room, a whole year of play, the pace of courting in real play, the new pages with a real controller. Prices and points are first guesses.
 
 ### Known problems
 

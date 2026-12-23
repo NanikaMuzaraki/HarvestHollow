@@ -18,19 +18,20 @@ const b = await launch(); try {
     if (PLACE.lamps.length !== 14 || !/Fourteen lamps/.test(said)) out.push('Ash counts ' + PLACE.lamps.length + ' lamps'); if (ids.length !== 23 || ids.filter(id => !VILLAGERS[id].from).length !== 17) out.push('Gus and Cassian count the village'); for (const id of DATEABLE) if (!HEARTH[id] || !SPOUSE_THINGS[id]) out.push(id + ' at home'); STORY.forEach((p, i) => { for (const [who] of [...p.lines, ...p.ask.map(a => a.slice(1))]) if (VILLAGERS[who] && (VILLAGERS[who].from || 0) > i + 1) out.push(who + ' speaks too early in ' + p.name); }); window.__out = out; return out.length; })()`)), await ev('window.__out'));
   if (only !== 'story') {
   // ---- the first morning ----
-  await tap('#menu [data-do=new]'); await sleep(500); check('a new farm starts with the opening', await ev(`Cut.on && Game.on && !$('#cut').hidden`)); await shot('s1-card');
-  let seen = {}, moved = false, talks = 0, last = ''; const t0 = Date.now();
-  while (Date.now() - t0 < 70000 && await ev('Cut.on')) {
-    const s = await ev(`(() => { const c = Cut.cur || {}; return { say: c.say && c.say[2], ask: !!c.ask && !c.reply, name: !!c.name, bus: Cut.bus && Cut.bus.x, who: Object.keys(Cut.cast), x: Math.round(P.x / 16), y: Math.round(P.y / 16), min: S.min, panel: UI.panel, reply: !!c.reply }; })()`);
-    if (s.bus && s.bus < 72 * 16 && !seen.bus) { seen.bus = 1; await shot('s2-bus'); }
-    if (s.name) { await ev(`$('#cutname').value = 'Juniper'`); await shot('s3-name'); await ev('Cut.named()'); }
-    else if (s.ask) { if (!seen.ask) await shot('s4-ask'); seen.ask = 1; await p.key('Space'); }
-    else if (s.say || s.reply) { if (s.say !== last) { last = s.say; talks++; if (s.say && s.say.startsWith('Behind us')) { await sleep(900); await shot('s5-walk'); const x = await ev('P.x'); await p.key('KeyI'); if (await ev('!!UI.panel')) moved = true; } if (s.say && s.say.startsWith('Welcome home')) { await sleep(300); await shot('s6-home'); } if (s.say && s.say.startsWith('"')) seen.letter = 1; if (talks === 2) await shot('s1-letter'); } await p.key('KeyE'); }
+  await tap('#menu [data-do=new]'); await ev(`Maker.rename('Juniper'); Maker.wear.style = 'wavy'; Maker.wear.hat = 'none'; UI.dirty = true`); await sleep(200); await shot('s0-maker'); await tap('[data-do=begin]'); await sleep(500); check('a new farm starts with the opening', await ev(`Cut.on && Game.on && !$('#cut').hidden`)); await shot('s1-card');
+  let seen = {}, moved = false, talks = 0, last = ''; const t0 = Date.now(), places = new Set(), once = async (k, n) => { if (!seen[k]) { seen[k] = 1; await shot(n); } };
+  while (Date.now() - t0 < 100000 && await ev('Cut.on')) {
+    const s = await ev(`(() => { const c = Cut.cur || {}; return { say: c.say && c.say[2], page: !!c.page && Cut.t > .6, ask: !!c.ask && !c.reply, ride: Cut.ride, bus: Cut.bus && Cut.bus.d, x: P.x / 16, hide: Cut.hide, wall: !Cut.ride && !Cut.hide && !(Cut.bus && Cut.bus.d < Bus.stop + 1 && P.y < 288) && solidAt(Math.floor(P.x / 16), Math.floor((P.y - 3) / 16)), place: $('#place').classList.contains('on') && $('#place b').textContent, min: S.min, reply: !!c.reply }; })()`);
+    if (s.place) places.add(s.place); if (s.ride > 2) await once('ride', 's2-ride'); if (s.bus > 60 && s.bus < 200) await once('bus', 's3-bus'); if (s.wall) seen.wall = s.x;
+    if (s.page) { await sleep(3500); await once('letter', 's4-letter'); await p.key('KeyE'); }
+    else if (s.ask) { await once('ask', 's5-ask'); await p.key('Space'); }
+    else if (s.say || s.reply) { if (s.say !== last) { last = s.say; talks++; if (s.say && s.say.includes('Juniper')) seen.name = 1; if (s.say && s.say.startsWith('That is the one')) { await shot('s6-hall'); await p.key('KeyI'); if (await ev('!!UI.panel')) moved = true; } if (s.say && s.say.startsWith('Welcome home')) { await sleep(300); await shot('s6-home'); } } await p.key('KeyE'); }
     if (s.min !== 360) moved = true; await sleep(60);
   }
-  check('the opening plays to its end: letter, bus, choices', !await ev('Cut.on') && seen.bus && seen.ask && seen.letter && talks > 15, [seen, talks, await ev('[Cut.i, JSON.stringify(Cut.cur)]')]);
+  check('the opening plays to its end: the ride, the letter, the bus at the station, choices', !await ev('Cut.on') && seen.ride && seen.bus && seen.ask && seen.letter && talks > 10, [seen, talks, await ev('[Cut.i, JSON.stringify(Cut.cur)]')]);
+  check('it shows the pass, the station, the village and the farm', places.size === 4, [...places]); check('Gus knows the name you chose', !!seen.name); check('nobody is led through a wall', !seen.wall, seen.wall);
   check('nothing else could be done meanwhile, and the clock stood still', !moved, await ev('S.min'));
-  check('you stand at the farmhouse with your name, free to walk', await ev(`P.name === 'Juniper' && Math.abs(P.x - PLACE.start.x * 16 - 16) < 2 && !Me.blocked(P.x, P.y) && !document.body.classList.contains('cutscene')`), await ev('[P.name, P.x, P.y]')); await sleep(200); await shot('s7-start');
+  check('you stand at the farmhouse with your name, free to walk', await ev(`P.name === 'Juniper' && Math.abs(P.x - PLACE.start.x * 16 - 16) < 2 && !Me.blocked(P.x, P.y) && !document.body.classList.contains('cutscene') && !Cut.ride && !Cut.bag && !Cut.bus`), await ev('[P.name, P.x, P.y]')); await sleep(200); await shot('s7-start');
   await ev('Game.fresh(true)'); await sleep(200); await ev('Me.key("KeyE")'); const x0 = await ev('P.x'); await ev(`In.keys.add('KeyD')`); await sleep(300); check('walking keys do nothing in it', await ev('P.x') === x0); await p.key('Escape'); await sleep(100); check('it can be skipped', await ev(`!Cut.on && Math.abs(P.x - PLACE.start.x * 16 - 16) < 2`));
   }
   if (only !== 'opening') {
@@ -63,7 +64,7 @@ const b = await launch(); try {
   check('a part cannot be told twice or from far away', await ev(`(() => { S.story = 0; P.x = 100; P.y = 1000; const far = run('tale', 0, 0); S.story = 0; const wrong = run('tale', 3, 0); return !far && !wrong && S.story === 0; })()`));
   // ---- pictures of the new places ----
   await ev('S.story = STORY.length; S.min = 720');
-  for (const [n, x, y, m] of [['hall', 74, 14, 720], ['hall-night', 74, 14, 1290], ['lodge', 79, 28, 720], ['stop', 61, 21, 720], ['hives', 82, 48, 720], ['school', 92, 27, 720]]) { await ev(`S.min = ${m}; P.x = ${x} * 16 + 8; P.y = ${y} * 16 + 12; View.camera(P.x, P.y, 0)`); await sleep(200); await shot('p-' + n); }
+  for (const [n, x, y, m] of [['hall', 74, 14, 720], ['hall-night', 74, 14, 1290], ['lodge', 79, 28, 720], ['station', 123, 17, 720], ['station-night', 123, 17, 1290], ['hives', 82, 48, 720], ['school', 92, 27, 720]]) { await ev(`S.min = ${m}; P.x = ${x} * 16 + 8; P.y = ${y} * 16 + 12; View.camera(P.x, P.y, 0)`); await sleep(200); await shot('p-' + n); }
   for (const [n, st] of [['school', 21], ['lodge', 15], ['hall', 15], ['hall', 9], ['hall', 4], ['inn', 15]]) { await ev(`S.min = 800; S.weather = 'rain'; S.story = ${st}; Object.assign(P, insideSpot('${n}')); View.camera(P.x, P.y, 0)`); await sleep(200); await shot(`r-${n}${st}`); }
   }
   check('no errors in the console', !p.errors.length, p.errors.slice(0, 5));

@@ -8,7 +8,7 @@ try {
   const tap = async sel => { const r = await ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y); return t && (e === t || e.contains(t)) ? [x, y] : null; })()`); if (!r) throw new Error('Cannot click ' + sel); await p.click(...r); await sleep(120); };
   const stand = async (x, y, dir) => { await ev(`P.x = ${x} * TILE + 8; P.y = ${y} * TILE + 12; P.dir = '${dir}'; View.camera(P.x, P.y, 0)`); await sleep(60); };
   await sleep(300); check('the font is loaded', await ev(`document.fonts.check('16px Jersey') && [...document.fonts].some(f => f.family.includes('Jersey') && f.status === 'loaded')`)); await shot('l0-title');
-  await tap('#menu [data-do=new]'); await ev(`Cut.stop(); S.weather = 'sun'; S.next = 'sun'; S.day = 4; S.min = 600; S.coins = 60000; S.barn.built = true; S.barn.hay = 0; UI.dirty = true`);
+  await tap('#menu [data-do=new]'); await tap('[data-do=begin]'); await ev(`Cut.stop(); S.weather = 'sun'; S.next = 'sun'; S.day = 4; S.min = 600; S.coins = 60000; S.barn.built = true; S.barn.hay = 0; UI.dirty = true`);
 
   // ---- goats and sheep ----
   await stand(46, 18, 'up'); await p.key('KeyE'); await tap('[data-do=buycow][data-kind=goat]'); await shot('l1-stall'); await tap('[data-do=buycow][data-kind=sheep]'); await tap('[data-do=buycow][data-kind=cow]'); await p.key('Escape');

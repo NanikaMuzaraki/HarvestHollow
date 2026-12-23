@@ -5,18 +5,33 @@ const GROUND = [
   { g: ['#c3d9e0', '#d5e6ea', '#e6f1f2', '#f6fbfb'], w: ['#7f9fae', '#93b1bd', '#a8c3cc', '#bdd3da'], fl: ['#ffffff', '#b0ced8', '#ffffff'] }
 ];
 const SOIL = [['#6a4334', '#87573e', '#9d6a49', '#b58158'], ['#3c2a31', '#51363a', '#643f40', '#785049']];
+// The road over the pass: a pale line at the edge, dashes in the middle, the bay where the bus stops, the crossing to the station door, and the cattle grid where the valley ends
+function tarmacAt(x, y, n, T, tar, stone) {
+  const X = x / TILE, Y = y / TILE, g = PLACE.grid, soft = T(x, y - 3) !== TARMAC || T(x, y + 3) !== TARMAC || T(x - 3, y) !== TARMAC || T(x + 3, y) !== TARMAC, flat = X > 114 && X < g.x;
+  if (X >= g.x && X < g.x + 1) return x % 4 < 2 ? stone[3] : tar[0];
+  if (X >= 120.5 && X < 122.5 && Y > 14.1 && Y < 17.9 && y % 8 < 4) return tar[4];
+  if (X > 123.6 && X < 130.4 && Y > 16.1 && Y < 17.9 && (X < 123.72 || X > 130.28 || Y < 16.22 || Y > 17.78)) return tar[5];
+  if (flat && Math.abs(Y - 16) < .06 && !(X > 120 && X < 131) && x % 20 < 11) return tar[4];
+  if (T(x, y - 1) !== TARMAC || T(x, y + 1) !== TARMAC || T(x - 1, y) !== TARMAC || T(x + 1, y) !== TARMAC) return stone[flat ? 1 : 2]; if (soft && !flat) return stone[T(x, y - 3) !== TARMAC ? 4 : 3];
+  return tar[n > .68 ? 3 : n > .38 ? 2 : 1];
+}
 // The whole ground as one picture, drawn once per season. Tile edges are wobbled with noise, so nothing looks square
 function groundArt(season) {
   const W = MW * TILE, H = OUT_H * TILE, c = mkCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, q = GROUND[season], rgb = l => l.map(hexRGB), snow = season === 3;
   const grass = rgb(q.g), woods = rgb(q.w), bank = rgb(['#5c4038', '#7d5a45']), stone = rgb(snow ? ['#8f8a9a', '#a9a5b3', '#c6c3cb', '#d8d5dc', '#eceaee'] : ['#6d6a7c', '#857f8c', '#a39c9e', '#b8b0ac', '#cdc4bc']);
-  const foam = hexRGB(snow ? '#d0e4ec' : '#8fd0cb'), road = rgb(snow ? ['#a99a94', '#bfb2ab', '#d2c8c1', '#e4ddd8'] : ['#b08a5c', '#c49d6b', '#d3af7b', '#e2c391']), wet = rgb(snow ? ['#5c93ad', '#6fa6bb', '#86b9c8'] : ['#2f7d97', '#3b90a4', '#4ba3ae']);
-  const T = (x, y) => TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor(y / TILE), 0, OUT_H - 1))];
+  const foam = hexRGB(snow ? '#d0e4ec' : '#8fd0cb'), road = rgb(snow ? ['#a99a94', '#bfb2ab', '#d2c8c1', '#e4ddd8'] : ['#b08a5c', '#c49d6b', '#d3af7b', '#e2c391']), wet = rgb(snow ? ['#5c93ad', '#6fa6bb', '#86b9c8'] : ['#2f7d97', '#3b90a4', '#4ba3ae']), tar = rgb(snow ? ['#5f6478', '#8088a0', '#8f97ad', '#a9b2c4', '#e8eef2', '#d8b45c'] : ['#3a3848', '#4d4b5e', '#575568', '#66647a', '#e6e3d8', '#e0b04a']);
+  const T0 = (x, y) => TERRAIN[at(clamp(Math.floor(x / TILE), 0, MW - 1), clamp(Math.floor(y / TILE), 0, OUT_H - 1))], cc = PLACE.circle;
+  // What people have built has straight edges, and the turning circle is round to the pixel
+  const T = (x, y) => { const t = T0(x, y); if (x < VW * TILE || y < 11 * TILE || y > 22 * TILE) return t; const u = (x / TILE - cc.x) / cc.rx, v = (y / TILE - cc.y) / cc.ry, r = u * u + v * v; if (x < 115 * TILE) { if (r < 1) return r < .1 ? GRASS : TARMAC; if (t === TARMAC && !(u > 0 && y >= 14 * TILE && y < 18 * TILE)) return y >= 19 * TILE ? ROAD : GRASS; } return t; };
+  const built = t => t === PAVE || t === TARMAC;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const wx = x + (noise2(x / 6, y / 6, 1) - .5) * 8, wy = y + (noise2(x / 6, y / 6, 2) - .5) * 8, t = T(wx, wy), n = noise2(x / 44, y / 44, 3) * .55 + noise2(x / 9, y / 9, 4) * .45 + ((x + y) & 1 ? .012 : -.012); let k;
+    const wx = x + (noise2(x / 6, y / 6, 1) - .5) * 8, wy = y + (noise2(x / 6, y / 6, 2) - .5) * 8, own = x > VW * TILE ? T(x, y) : -1, t = own >= 0 && (built(own) || built(T(wx, wy))) ? own : T(wx, wy), n = noise2(x / 44, y / 44, 3) * .55 + noise2(x / 9, y / 9, 4) * .45 + ((x + y) & 1 ? .012 : -.012); let k;
     if (t === WATER) k = T(wx, wy - 3) !== WATER ? bank[1] : T(wx, wy - 6) !== WATER ? bank[0] : T(wx, wy - 9) !== WATER ? (n > .45 ? foam : wet[2]) : T(wx, wy + 4) !== WATER ? wet[2] : wet[n > .66 ? 2 : n > .34 ? 1 : 0];
+    else if (t === TARMAC) k = tarmacAt(x, y, n, T, tar, stone);
+    else if (t === PAVE && x > VW * TILE && T(x, y - 4) === TARMAC) k = T(x, y - 1) === TARMAC ? stone[4] : T(x, y - 3) === TARMAC ? stone[3] : stone[0];                    // the kerb
     else if (t === PAVE && Math.abs(Math.hypot((x - 78 * TILE) / 1.25, y - 16.4 * TILE) - 42) < 3.2) { const a = Math.floor(Math.atan2(y - 16.4 * TILE, x - 78 * TILE) * 9); k = stone[(a & 1) ? 4 : 0]; }   // a ring of pale stones round the fountain
     else if (t === PAVE && (T(x - 5, y) !== PAVE || T(x + 5, y) !== PAVE || T(x, y + 5) !== PAVE || T(x, y - 5) !== PAVE) && T(x, y) === PAVE) k = stone[(x + y) % 10 < 1 ? 1 : 3];
-    else if (t === PAVE) { const bx = Math.floor(x / 4), by = Math.floor(y / 3), ox = (x + (by & 1) * 2) % 4, oy = y % 3, h = hash2(Math.floor((x + (by & 1) * 2) / 4), by, 31); k = T(wx, wy - 1.6) !== PAVE ? stone[0] : ox === 0 || oy === 0 ? stone[1] : stone[h > .8 ? 4 : h > .45 ? 3 : 2]; }
+    else if (t === PAVE) { const bx = Math.floor(x / 4), by = Math.floor(y / 3), ox = (x + (by & 1) * 2) % 4, oy = y % 3, h = hash2(Math.floor((x + (by & 1) * 2) / 4), by, 31); k = T(own >= 0 ? x : wx, own >= 0 ? y : wy - 1.6) !== PAVE ? stone[0] : ox === 0 || oy === 0 ? stone[1] : stone[h > .8 ? 4 : h > .45 ? 3 : 2]; }
     else if (t === ROAD) k = T(wx, wy - 1.6) !== ROAD ? road[0] : road[n > .66 ? 3 : n > .4 ? 2 : 1];
     else if (t === WOODS) k = woods[clamp(Math.floor(n * 5 - .6), 0, 3)];
     else {
@@ -30,7 +45,8 @@ function groundArt(season) {
   const dot = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) {      // pebbles and cart tracks on the roads, moss between the paving, leaves of clover
     const r = hash2(x, y, 121), px = x + Math.floor(hash2(x, y, 122) * 5), py = y + Math.floor(hash2(x, y, 123) * 5), t = T(px, py), rgbs = c => `rgb(${c})`;
-    if (t === ROAD && T(px, py - 4) === ROAD && T(px, py + 4) === ROAD) { if (r < .07) { dot(px, py, 3, 2, rgbs(stone[2])); dot(px, py, 2, 1, rgbs(stone[4])); dot(px, py + 2, 3, 1, rgbs(road[0])); } else if (r < .2) dot(px, py, 4 + r * 20, 1, rgbs(road[r < .13 ? 0 : 3])); }
+    if (t === TARMAC) { if (r < .05) dot(px, py, 2, 1, rgbs(tar[0])); else if (r > .97 && T(px + 6, py + 3) === TARMAC) { dot(px, py, 3, 1, rgbs(tar[0])); dot(px + 3, py + 1, 3, 1, rgbs(tar[0])); } }
+    else if (t === ROAD && T(px, py - 4) === ROAD && T(px, py + 4) === ROAD) { if (r < .07) { dot(px, py, 3, 2, rgbs(stone[2])); dot(px, py, 2, 1, rgbs(stone[4])); dot(px, py + 2, 3, 1, rgbs(road[0])); } else if (r < .2) dot(px, py, 4 + r * 20, 1, rgbs(road[r < .13 ? 0 : 3])); }
     else if (t === PAVE && r < .05 && !snow) { dot(px, py, 3, 1, q.g[1]); dot(px + 1, py - 1, 1, 1, q.g[2]); }
     else if (t === GRASS && r > .93 && T(px, py + 4) === GRASS && !snow) { dot(px, py, 2, 2, q.g[3]); dot(px + 3, py, 2, 2, q.g[3]); dot(px + 1, py + 2, 2, 2, q.g[3]); dot(px + 2, py + 1, 1, 1, q.g[0]); }
   }
@@ -125,6 +141,7 @@ const View = {
     if (behind) drawTool(); g.drawImage(personArt(who.wear, who.look)[dir][f], X - 10, Y - 28); if (!behind) drawTool();
   },
   draw(time) {
+    if (Cut.on && Cut.ride) return Cut.drawRide(this.g, time);
     if (Game.on && Mine.floor) return Mine.draw(time);
     if (Game.on && roomHere()) { drawRoom(time); return this.black(); }
     const g = this.g, s = seasonOf(), cx = this.cx, cy = this.cy, W = this.w, H = this.h; if (this.season !== s) { this.season = s; this.ground = groundArt(s); }
@@ -196,15 +213,15 @@ const View = {
     img(S.barn.built ? Art.barn[s][lit] : Art.barnRuin, B.x * 16 - 2, B.y * 16 - 33, B.y * 16 + 46);
     HOME_AT.forEach((Q, i) => { if (homeStands(i)) img(Art.homes[i][homeLv(i)][s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); }); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
     img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elaras[time % 5.1 < .14 ? 2 : time % 2 < 1 ? 0 : 1], K.x * 16 + 14, K.y * 16 - 22, K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
-    for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign, PLACE.forestSign, PLACE.southSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
+    for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign, PLACE.forestSign, PLACE.southSign, PLACE.stationSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
     const Cv = PLACE.cave; img(Art.cave, Cv.x * 16 - 2, Cv.y * 16 - 32, (Cv.y + Cv.h) * 16);
     // ---- Hollow Village ----
     for (const h of VILLAGE_HOUSES) { const r = PLACE[h], a = Art.vhouse[h === 'hall' ? hallArt() : h][s][h === 'hall' && hallStage() < 2 ? 0 : lit]; img(a, r.x * 16 - 2, (r.y + r.h) * 16 - a.height, (r.y + r.h) * 16); }
     if (festivalToday()) { const L = PLACE.lamps; img(Art.bunting[0], L[0].x * 16 + 8, L[0].y * 16 - 26, L[0].y * 16 + 15); img(Art.bunting[1], L[2].x * 16 + 8, L[2].y * 16 - 26, L[2].y * 16 + 15); }
     const F = PLACE.fountain, Bd = PLACE.board; img(Art.fountain[Math.floor(time * 6) % 3], F.x * 16 - 10, F.y * 16 - 22, F.y * 16 + 30); img(Art.board, Bd.x * 16 - 1, Bd.y * 16 - 18, Bd.y * 16 + 14);
     if (S.requests.length) put(Bd.y * 16 + 15, () => { g.fillStyle = '#cc4a3a'; g.fillRect(Bd.x * 16 + 26, Bd.y * 16 - 22 + Math.round(Math.sin(time * 3)), 3, 3); });
-    for (const q of PLACE.lamps) img(Art.lamp[lit], q.x * 16 + 3, q.y * 16 - 17, q.y * 16 + 14);
-    drawSouth(g, put, img, time, s, lit); let vi = 0;
+    for (const q of [...PLACE.lamps, ...PLACE.stationLamps]) img(Art.lamp[lit], q.x * 16 + 3, q.y * 16 - 17, q.y * 16 + 14);
+    drawSouth(g, put, img, time, s, lit); Bus.daily(g, put, time); let vi = 0;
     for (const id in VILLAGERS) {
       const i = vi++, p = villagerAt(id); if (!arrived(id) || Cut.crowd || p.inside || p.x < cx - 20 || p.x > cx + W + 20 || p.y < cy - 10 || p.y > cy + H + 40) continue;
       const who = this.folk[id] || (this.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 });
@@ -288,7 +305,7 @@ const View = {
       const c = PLACE.coop; HOME_AT.forEach((h, i) => { if (!homeStands(i)) return; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); }); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
       if (hallLit()) { const q = PLACE.hall; glow((q.x + 3.5) * 16, (q.y + 4) * 16, 170, 1); }
       for (const h of VILLAGE_HOUSES) { if (h === 'hall' && !hallLit()) continue; const r = PLACE[h]; glow(r.x * 16 + 16, (r.y + r.h) * 16 - 16, 30, .6); glow((r.x + r.w) * 16 - 18, (r.y + r.h) * 16 - 16, 30, .6); }
-      for (const q of PLACE.lamps) glow(q.x * 16 + 8, q.y * 16 - 10, 46, .75);
+      for (const q of [...PLACE.lamps, ...PLACE.stationLamps]) glow(q.x * 16 + 8, q.y * 16 - 10, 46, .75); for (const x of [115, 132]) glow(x * 16, 20 * 16, 40, .6); if (Bus.at) glow(Bus.at.x + (Bus.at.flip ? 40 : -40), Bus.at.y - 12, 60, .7);
       if (Game.on) { if (!Me.inBed()) glow(P.x, P.y - 10, 58, .55); for (const q of Co.mates.values()) if (!q.z && !(q.pid in S.beds)) glow(q.x, q.y - 10, 58, .55); }
       for (const o in S.objs) if (S.objs[o].in) glow(o % MW * 16 + 8, Math.floor(o / MW) * 16 + 6, 26, .6);
     }

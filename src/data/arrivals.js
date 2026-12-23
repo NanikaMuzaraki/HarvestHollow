@@ -84,7 +84,7 @@ Object.assign(VILLAGERS, {
 DATEABLE.push('nia', 'imani', 'idris', 'tobin', 'hazel');       // Hazel only after her third scene: isDateable in src/systems/romance.js
 INDOOR_WORK.push('imani');
 Object.assign(DOING, { nia: { wall: 'hammer' } });
-Object.assign(HOUSE_NAMES, { school: 'The old school' }); Object.assign(HOUSE_OWNER, { school: 'bram' });
+Object.assign(HOUSE_NAMES, { school: 'The old school', station: 'The waiting room' }); Object.assign(HOUSE_OWNER, { school: 'bram' });
 Object.assign(OWNER_HOUSE, { bram: 'school', nia: 'school', imani: 'school', idris: 'school', lavinia: 'inn', tobin: 'forge' });
 Object.assign(FEST_SPOTS, { bram: [77, 20, 'up'], nia: [73, 20, 'up'], imani: [77, 13, 'down'], lavinia: [72, 19, 'right'], idris: [84, 20, 'left'], tobin: [75, 20, 'up'] });
 Object.assign(ABOUT, {

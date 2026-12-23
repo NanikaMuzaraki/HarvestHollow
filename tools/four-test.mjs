@@ -6,7 +6,7 @@ const until = async (p, x, ms = 8000) => { const end = Date.now() + ms; while (D
 const b = await launch();
 try {
   const all = []; for (const n of ['Ash', 'Birch', 'Cedar', 'Dill']) { const p = await b.page(url, 900, 560, true); await p.eval(`setFarmerName('${n}')`); all.push(p); }
-  const [h, ...guests] = all; await h.eval(`document.querySelector('#menu [data-do=new]').click()`); await sleep(200); await h.eval('Cut.stop(); Co.open()');
+  const [h, ...guests] = all; await h.eval(`document.querySelector('#menu [data-do=new]').click()`); await sleep(200); await h.eval(`document.querySelector('[data-do=begin]').click()`); await sleep(200); await h.eval('Cut.stop(); Co.open()');
   if (!await until(h, `Net.status === 'in' && Net.isHost`, 30000)) throw new Error('The farm did not open: ' + await h.eval('Net.note')); const code = await h.eval('Net.code');
   await Promise.all(guests.map(p => p.eval(`Co.join('${code}')`))); const inn = await Promise.all(guests.map(p => until(p, 'Game.on', 45000))); check('three friends join at the same time', inn.every(Boolean), inn);
   const homes = await Promise.all(all.map(p => p.eval('P.home'))); check('four farmers, four houses', homes.slice().sort().join() === '0,1,2,3' && homes[0] === 0, homes);
