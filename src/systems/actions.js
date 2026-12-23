@@ -82,6 +82,8 @@ function interactAt(x, y) {
   if (inRect(PLACE.barn, x, y)) return { text: S.barn.built ? 'Look in the barn' : 'Look at the old barn', act: 'barn' };
   if (inRect(PLACE.bridgeSign, x, y) || (!S.bridge && onBridge(x, y))) return S.bridge ? { text: 'Read sign', act: 'southsign' } : { text: 'Look at the broken bridge', act: 'bridge' };
   if (inRect(PLACE.roadSign, x, y) || inRect(PLACE.villageSign, x, y)) return { text: 'Read sign', act: 'roadsign' };
+  if (inRect(PLACE.southSign, x, y)) return { text: 'Read sign', act: 'banksign' };
+  if (inRect(PLACE.cat, x, y)) return { text: 'Pet the cat', act: () => { Hook.sfx('purr'); Hook.toast('The cat allows it', 'good'); } };
   if (inRect(PLACE.board, x, y)) return { text: 'Read the request board', act: 'board' };
   if (inRect(PLACE.cave, x, y)) return { text: 'Go into the mine', act: 'cave' };
   if (inRect(PLACE.forestSign, x, y)) return { text: 'Read sign', act: 'forestsign' };

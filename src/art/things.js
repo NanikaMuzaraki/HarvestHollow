@@ -189,6 +189,7 @@ const ICON = (() => {
 })();
 const Art = { tree: [], pine: [], sapling: [], weed: [], crop: {}, fence: {}, icon: {}, url: {} };
 function buildArt() {
+  buildSouthArt();
   for (let s = 0; s < 4; s++) { Art.tree[s] = [0, 1, 2].map(v => treeArt(s, v)); Art.pine[s] = [0, 1, 2].map(v => pineArt(s, v)); Art.sapling[s] = saplingArt(s); Art.weed[s] = [0, 1, 2].map(v => weedArt(s, v)); }
   Art.rock = [0, 1].map(rockArt); Art.twig = [0, 1].map(twigArt); Art.hen = [0, 1, 2].map(v => [0, 1, 2].map(f => henArt(v, f)));
   for (const id in CROPS) Art.crop[id] = [0, 1, 2, 3, 4, 5].map(n => cropArt(id, n));

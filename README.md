@@ -32,7 +32,7 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Set up sprinklers, chests, preserves jars and cheese presses. A machine beside a chest works by itself
 - Upgrade the hoe, can, axe and pickaxe at Rowan's forge, from copper to steel to gold, with bars melted from ore: wider tilling and watering, fewer swings, and gold tools tire you half as much
 - Repair the bridge to the south field
-- Walk east to Hollow Village: six villagers with their own days, homes and birthdays. Talk to them and give gifts to make friends, buy from their shops, finish requests from the board by the fountain
+- Walk east to Hollow Village and over the long bridge to its south bank, with an inn, a library, a bakery and a park by a lake: ten villagers with their own days, homes and birthdays. Talk to them and give gifts to make friends, buy from their shops, finish requests from the board by the fountain
 - Cross the bridge to the south field and follow the path into the forest, where wild things grow each day, different every season
 - Go down the old mine at the end of the forest: forty floors in three kinds of cave, copper, iron and gold ore, gems, a chest on every tenth floor, and a lift to every fifth floor you have reached
 - Fight slimes, bats, rock crabs and ember wisps with a sword or a hammer. Eat to heal. If you are knocked out, you wake by the entrance
@@ -40,6 +40,8 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Sixteen crops: radish, strawberry, wheat, melon, eggplant, yam, frostberry and snow cabbage join the first eight
 - Have Finn build a kitchen in the farmhouse, then an oven and a bigger bedroom. Cook fifteen dishes at the farmhouse door; some are taught by villagers you are friends with
 - Four festivals, one a season, in the village square: the Blossom Fair, the River Fish Fry, the Harvest Show and Lantern Night. Show the judges your best for a ribbon, coins and a festival hat
+- Hear the villagers' stories: a heart over somebody's head means they have something to tell you. Everyone has a painted portrait that shows their mood
+- Court one of six villagers with a bouquet, marry with a pendant, and live together on the farm. They help out before you are up. In co-op every farmer has their own love life
 - Buy a rod from Theo and fish the pond and the river: eleven kinds, by season, weather and time of day
 - Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 
@@ -49,7 +51,7 @@ The farm is saved in the browser every night. Under Settings you can save it to 
 
 | Folder | What is in it |
 | --- | --- |
-| `src/data` | Crops, items, machines, goals, clothes, villagers and fish, the mine and forage |
+| `src/data` | Crops, items, machines, goals, clothes, villagers and fish, their stories (`folk.js`), the mine and forage |
 | `src/systems` | The rules. They never touch the page |
 | `src/world` | The map: farm, village, forest |
 | `src/art`, `src/render.js` | Drawing |
@@ -65,4 +67,5 @@ The scripts share one global scope and are listed in order in `index.html`.
 They need Node 22 or newer and Chrome or Edge. Add a folder name to also get screenshots.
 
 - `node tools/test.mjs` plays the whole game so far alone
+- `node tools/village-test.mjs` checks the villagers: portraits, daily paths, stories, courting, weddings
 - `node tools/coop-test.mjs` plays with two linked players, over the internet

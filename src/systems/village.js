@@ -1,30 +1,36 @@
 // Hollow Village: where everybody is, friendship, shops, the request board and fishing. Data in src/data/village.js.
 // Where a villager is follows from the clock alone, so every player in a co-op game sees them in the same place without sending anything.
 const V_SPEED = 26, HUB = 73 * TILE;                          // pixels a game minute; the column where the streets meet
-const spotXY = s => ({ x: s[0] * TILE + 8, y: s[1] * TILE + 12, dir: s[2] || 'down', via: s[3] ? { x: s[3][0] * TILE + 8, y: s[3][1] * TILE + 12 } : null });
-function vSpot(v, name) { return name === 'home' ? spotXY(v.home) : spotXY(v.spots[name]); }
+const spotXY = s => ({ x: s[0] * TILE + 8, y: s[1] * TILE + 12, dir: s[2] || 'down', via: s.slice(3).map(q => ({ x: q[0] * TILE + 8, y: q[1] * TILE + 12 })) });
+// home: their own door. fhome, farm: the farmhouse door and a spot beside it, for whoever has married a farmer (src/systems/romance.js)
+function vSpot(v, name) { return spotXY(name === 'home' ? v.home : name === 'fhome' ? FARM_DOOR : name === 'farm' ? homeSpot(v.id) : v.spots[name]); }
 // From one spot to another along the streets: out to its street, to the crossing column, along it, and in again
 function vPath(a, b) {
-  const p = [a]; if (a.via) p.push(a.via); const A = a.via || a, B = b.via || b;
-  if (A.y !== B.y) p.push({ x: HUB, y: A.y }, { x: HUB, y: B.y }); p.push(B); if (b.via) p.push(b); return p;
+  const A = a.via.at(-1) || a, B = b.via.at(-1) || b; if (a.via.length && b.via.length && A.x === B.x && A.y === B.y) return [a, ...b.via.slice(0, -1), b];   // both on the farm
+  const p = [a, ...a.via]; if (A.y !== B.y) p.push({ x: HUB, y: A.y }, { x: HUB, y: B.y }); p.push(...b.via.slice().reverse(), b); return p;
 }
 const pathLen = p => p.reduce((a, q, i) => i ? a + Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0, 0);
 // What a villager's day looks like today: rain sends them home instead of to the square
 // On a festival everybody spends it in the square, rain or not. Before an evening festival they keep their usual day
-const vDay = (v, wet = S.weather !== 'sun') => { const day = v.day.map(([m, s, out]) => [m, out && wet ? 'home' : s]), f = festivalToday(); return f ? [...day.filter(([m]) => m < f.from - 60), [f.from - 60, 'fest'], [f.to, 'home']] : day; };
+// Every third evening some sit outside the inn. Whoever is married starts and ends the day on the farm, and leaves an hour early for work
+const vDay = (v, wet = S.weather !== 'sun') => {
+  const wed = !!spouseOf(v.id), home = wed ? 'fhome' : 'home', f = festivalToday(); let day = v.day.map(([m, s, out]) => [m, out && wet || s === 'home' ? home : s === 'square' && v.spots.inn && S.day % 3 === 0 ? 'inn' : s]);
+  if (wed) day = [[360, 'farm'], ...day.map(([m, s], i) => [i ? m : Math.max(390, m - 60), s])];
+  return f ? [...day.filter(([m]) => m < f.from - 60), [f.from - 60, 'fest'], [f.to, home]] : day;
+};
 // { x, y, dir, walk, inside } at minute m
 function villagerAt(id, m = S.min + minuteCarry) {
   const v = VILLAGERS[id], day = vDay(v); let i = -1; while (i + 1 < day.length && day[i + 1][0] <= m) i++;
-  if (i < 0) return { ...spotXY(v.home), inside: true };
-  const from = vSpot(v, i ? day[i - 1][1] : 'home'), to = vSpot(v, day[i][1]), path = vPath(from, to);
+  const base = spouseOf(id) ? 'fhome' : 'home', spot = i < 0 ? base : day[i][1]; if (i < 0) return { ...vSpot(v, base), inside: true, spot };
+  const from = vSpot(v, i ? day[i - 1][1] : base), to = vSpot(v, day[i][1]), path = vPath(from, to);
   let d = (m - day[i][0]) * V_SPEED;
-  if (d >= pathLen(path)) return { x: to.x, y: to.y, dir: to.dir, inside: day[i][1] === 'home' };
+  if (d >= pathLen(path)) return { x: to.x, y: to.y, dir: to.dir, inside: spot === 'home' || spot === 'fhome', spot };
   for (let j = 1; j < path.length; j++) {
     const a = path[j - 1], b = path[j], l = Math.hypot(b.x - a.x, b.y - a.y); if (d > l) { d -= l; continue; }
     const t = l ? d / l : 0, dx = b.x - a.x, dy = b.y - a.y;
-    return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), walk: true, dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up' };
+    return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), walk: true, spot, dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up' };
   }
-  return { x: to.x, y: to.y, dir: to.dir };
+  return { x: to.x, y: to.y, dir: to.dir, spot };
 }
 const villagerOut = id => !villagerAt(id).inside;
 // A shop is open while its keeper stands at the spot they work at
@@ -33,13 +39,13 @@ function atWork(id) { const v = VILLAGERS[id], p = villagerAt(id), s = vSpot(v, 
 const workHours = id => { const d = VILLAGERS[id].day, i = d.findIndex(([, s]) => s === VILLAGERS[id].work); return [d[i][0], d[i + 1][0]]; };
 
 // ---- friendship: everyone has their own ----
-function friendOf(id, f = P) { f.friends = f.friends || {}; return f.friends[id] = f.friends[id] || { p: 0, talk: 0, gift: 0, wk: 0, gifts: 0, got: 0, said: '' }; }
+function friendOf(id, f = P) { f.friends = f.friends || {}; return f.friends[id] = f.friends[id] || { p: 0, talk: 0, gift: 0, wk: 0, gifts: 0, got: 0, said: '', seen: 0 }; }
 const hearts = (id, f = P) => Math.floor(((f.friends && f.friends[id] && f.friends[id].p) || 0) / HEART);
 const weekOf = (day = S.day) => Math.floor((day - 1) / 7);
 const isBirthday = id => { const b = VILLAGERS[id].bday; return seasonOf() === b[0] && dayOfSeason() === b[1]; };
 const nearVillager = (id, f = P) => { const p = villagerAt(id); return !p.inside && Math.hypot(p.x - f.x, p.y - f.y) < 40; };
 function addFriend(id, n) {
-  const r = friendOf(id), before = hearts(id); r.p = clamp(r.p + n, 0, HEART * HEARTS); const h = hearts(id);
+  const r = friendOf(id), before = hearts(id); r.p = clamp(r.p + n, 0, HEART * heartCap(id)); const h = hearts(id);
   if (h > before) Hook.toast(`${VILLAGERS[id].name}: ${h} ${h === 1 ? 'heart' : 'hearts'}`, 'good');
   const v = VILLAGERS[id]; if (v.present && !r.got && h >= v.present.at && roomFor(P.inv, v.present.id) >= v.present.n) { r.got = 1; give(v.present.id, v.present.n); r.said = 'present'; }
 }
@@ -49,7 +55,7 @@ function talkTo(id) {
 }
 // What the gift is worth to them: love, like, meh or hate
 function taste(id, item) { const v = VILLAGERS[id]; return v.loves.includes(item) ? 'love' : v.likes.includes(item) ? 'like' : v.hates.includes(item) ? 'hate' : 'meh'; }
-const giftable = id => !!ITEMS[id] && !['tool', 'place', 'rod'].includes(ITEMS[id].kind);
+const giftable = id => !!ITEMS[id] && !['tool', 'place', 'rod', 'love'].includes(ITEMS[id].kind);
 function giveGift(id, i) {
   const s = P.inv[i], r = friendOf(id); if (!s || !giftable(s.id) || !nearVillager(id)) return false;
   if (r.gift === S.day) { Hook.toast(`You already gave ${VILLAGERS[id].name} something today`); return false; }
@@ -61,9 +67,9 @@ function giveGift(id, i) {
 
 // ---- shops ----
 function shopList(shop) {
-  const d = VSHOPS[shop]; if (d.items) return d.items.filter(it => Object.hasOwn(ITEMS, it.id));
-  if (d.next) { const n = (seasonOf() + 1) % 4; return Object.entries(CROPS).filter(([, c]) => c.season === n).map(([id, c]) => ({ id: id + '_seed', price: Math.round(c.seed * 1.25) })); }
-  return [];
+  const d = VSHOPS[shop], own = (d.items || []).filter(it => Object.hasOwn(ITEMS, it.id));
+  if (d.next) { const n = (seasonOf() + 1) % 4; return own.concat(Object.entries(CROPS).filter(([, c]) => c.season === n).map(([id, c]) => ({ id: id + '_seed', price: Math.round(c.seed * 1.25) }))); }
+  return own;
 }
 function shopBuy(shop, id, n) {
   const k = shopKeeper(shop); if (!k || !atWork(k) || !nearVillager(k)) { Hook.toast('The shop is closed'); return false; }

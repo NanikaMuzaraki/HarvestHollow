@@ -31,5 +31,8 @@ const GOALS = [
   { id: 'bottom', text: 'Reach the bottom of the mine: floor 40', hint: 'Better tools and a better sword help. Rowan forges them from bars', max: 40, now: s => s.deep || 0, reward: 1000 },
   { id: 'house', text: 'Have Finn build a kitchen in the farmhouse', hint: 'At his workshop in the village, with coins and wood', max: 1, now: s => Math.min(1, s.house || 0), reward: 300 },
   { id: 'cook', text: 'Cook a dish', hint: 'At the farmhouse door, once it has a kitchen. A fried egg needs one egg', max: 1, now: s => s.stats.cooked || 0, reward: 150 },
-  { id: 'ribbon', text: 'Win a ribbon at a festival', hint: 'One a season, in the village square. The morning before, you hear about it', max: 1, now: s => s.stats.ribbons || 0, reward: 300 }
+  { id: 'ribbon', text: 'Win a ribbon at a festival', hint: 'One a season, in the village square. The morning before, you hear about it', max: 1, now: s => s.stats.ribbons || 0, reward: 300 },
+  { id: 'scene', text: 'Hear a villager\'s story', hint: 'A heart over somebody\'s head means they want to tell you something. It starts at 2 or 3 hearts', max: 1, now: s => s.stats.scenes || 0, reward: 200 },
+  { id: 'date', text: 'Give somebody a bouquet', hint: 'Mira sells them. Six people in the village can be courted, from 8 hearts', max: 1, now: s => s.stats.dates || 0, reward: 300 },
+  { id: 'wed', text: 'Get married', hint: 'Silas has a pendant in his sea chest. 10 hearts, and a farmhouse with the bigger bedroom', max: 1, now: s => s.stats.weddings || 0, reward: 1000 }
 ];

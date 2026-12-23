@@ -22,8 +22,8 @@ const Game = {
   exportFile(s) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([s === S ? farmJSON() : JSON.stringify(s)], { type: 'application/json' })); a.href = u; a.download = `harvest-hollow-${SEASONS[seasonOf(s.day)].toLowerCase()}-${dayOfSeason(s.day)}-year-${yearOf(s.day)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); },
   importFile(text) { const s = readSave(text); if (!s) return UI.toast('That is not a Harvest Hollow farm', 'bad'); if (Net.status !== 'off') return; saveSlot = 'farm'; S = s; takeSeat(homePid); minuteCarry = 0; saveGame(); this.start(); UI.toast('Farm loaded', 'good'); },
   // ---- night and morning ----
-  morning(rep) { Mine.reset(); Mine.hp = MAX_HP; FX.list = []; In.keys.clear(); In.down = false; saveGame(); UI.dirty = true; $('#fade').classList.add('on'); Snd.play('night'); UI.open('morning', rep); },
-  awake() { $('#fade').classList.remove('on'); View.camera(P.x, P.y, 0); Snd.play('morning'); },
+  morning(rep) { Mine.reset(); Mine.hp = MAX_HP; FX.list = []; In.keys.clear(); In.down = false; saveGame(); UI.dirty = true; const w = (rep.weddings || []).find(q => q.pid === myPid); this.vow = w ? w.id : ''; $('#fade').classList.add('on'); Snd.play('night'); UI.open('morning', rep); },
+  awake() { $('#fade').classList.remove('on'); View.camera(P.x, P.y, 0); Snd.play('morning'); if (this.vow) { const id = this.vow; this.vow = ''; UI.open('wedding', id); } },
   // ---- the loop ----
   world(dt) {                                                 // the farm itself. Only alone or as the leader
     if (Co.guest()) { minuteCarry = Math.min(9.99, minuteCarry + dt / SEC_PER_MIN); return; }

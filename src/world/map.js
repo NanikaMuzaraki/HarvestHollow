@@ -18,11 +18,23 @@ const PLACE = {
   hazel: { x: 59, y: 8, w: 5, h: 4, door: [61, 12] }, clinic: { x: 65, y: 8, w: 5, h: 4, door: [67, 12] }, flowers: { x: 86, y: 8, w: 5, h: 4, door: [88, 12] },
   lumber: { x: 92, y: 7, w: 5, h: 5, door: [94, 12] }, forge: { x: 59, y: 22, w: 5, h: 4, door: [61, 26] }, tackle: { x: 86, y: 22, w: 5, h: 4, door: [88, 26] },
   board: { x: 79, y: 11, w: 2, h: 1 }, fountain: { x: 77, y: 15, w: 2, h: 2 }, dock: { x: 89, y: 32, w: 2, h: 2 }, villageSign: { x: 57, y: 18 },
-  lamps: [{ x: 71, y: 16 }, { x: 84, y: 16 }, { x: 71, y: 23 }, { x: 84, y: 22 }],
+  lamps: [{ x: 71, y: 16 }, { x: 84, y: 16 }, { x: 71, y: 23 }, { x: 84, y: 22 }, { x: 71, y: 37 }, { x: 59, y: 43 }, { x: 84, y: 43 }, { x: 92, y: 43 }, { x: 71, y: 44 }, { x: 74, y: 49 }],
+  // South of the river: the inn, the library, the bakery, Silas's cottage, and the park with the lake
+  inn: { x: 61, y: 36, w: 7, h: 5, door: [64, 41] }, library: { x: 78, y: 37, w: 5, h: 4, door: [80, 41] }, bakery: { x: 86, y: 37, w: 5, h: 4, door: [88, 41] }, cottage: { x: 93, y: 37, w: 5, h: 4, door: [95, 41] },
+  vbridge: { x: 72, y: 32, w: 2, h: 5 }, southSign: { x: 74, y: 37 }, lake: { x: 85, y: 51.5, rx: 6.5, ry: 2.8 }, cat: { x: 90, y: 43 },
   // The forest. cave: the mine entrance, entered from the tile in front (door)
   forestSign: { x: 28, y: 44 }, cave: { x: 43, y: 64, w: 5, h: 3, door: [45, 67] }, forestPond: { x: 11, y: 59, rx: 4.3, ry: 3 }
 };
-const VILLAGE_HOUSES = ['hazel', 'clinic', 'flowers', 'lumber', 'forge', 'tackle'];
+const VILLAGE_HOUSES = ['hazel', 'clinic', 'flowers', 'lumber', 'forge', 'tackle', 'inn', 'library', 'bakery', 'cottage'];
+// Things that stand about in the village. w and h in tiles; all of them block the way. How they look is in src/art/southbank.js
+const PROPS = [
+  { t: 'bench', x: 75, y: 14, w: 2 }, { t: 'bench', x: 80, y: 16, w: 2 }, { t: 'cart', x: 82, y: 14, w: 2 }, { t: 'bed', x: 75, y: 21, w: 2 }, { t: 'bed', x: 79, y: 21, w: 2 },
+  { t: 'wash', x: 65, y: 15, w: 3 }, { t: 'bed', x: 59, y: 14, w: 2 }, { t: 'bed', x: 62, y: 14, w: 2 }, { t: 'patch', x: 66, y: 22, w: 3, h: 2 }, { t: 'well', x: 68, y: 16, w: 2 },
+  { t: 'bed', x: 86, y: 14, w: 2 }, { t: 'bed', x: 89, y: 14, w: 2 }, { t: 'logs', x: 93, y: 14, w: 2 }, { t: 'logs', x: 96, y: 15, w: 2 }, { t: 'barrel', x: 64, y: 25 }, { t: 'crates', x: 57, y: 24, w: 2 },
+  { t: 'rack', x: 92, y: 24, w: 2 }, { t: 'boat', x: 94, y: 29, w: 3 }, { t: 'barrel', x: 91, y: 25 }, { t: 'hay', x: 96, y: 23, w: 2 },
+  { t: 'table', x: 61, y: 43, w: 2 }, { t: 'table', x: 65, y: 43, w: 2 }, { t: 'barrel', x: 60, y: 40 }, { t: 'barrel', x: 68, y: 40 }, { t: 'bed', x: 76, y: 40, w: 2 }, { t: 'crates', x: 84, y: 40, w: 2 },
+  { t: 'pavilion', x: 62, y: 47, w: 5, h: 2 }, { t: 'bench', x: 78, y: 45, w: 2 }, { t: 'bench', x: 87, y: 45, w: 2 }, { t: 'bed', x: 69, y: 45, w: 2 }, { t: 'bed', x: 75, y: 45, w: 2 }, { t: 'bed', x: 69, y: 50, w: 2 }, { t: 'table', x: 75, y: 51, w: 2 }, { t: 'boat', x: 94, y: 52, w: 3 }
+];
 const inRect = (r, x, y) => x >= r.x && y >= r.y && x < r.x + (r.w || 1) && y < r.y + (r.h || 1);
 
 const TERRAIN = new Uint8Array(MW * MH);     // what the ground is
@@ -44,14 +56,20 @@ const FOREST_OPEN = [];                      // forest tiles where wild things c
   for (let y = 17; y <= 27; y++) for (let x = 5; x <= 14; x++) { const u = (x - 9.3) / 4.1, v = (y - 21.8) / 3.4; if (u * u + v * v < 1) TERRAIN[at(x, y)] = WATER; }
   for (let x = 0; x < MW; x++) { const near = x >= 24 && x <= 29, b = near ? 0 : Math.round(Math.sin(x * .28) * .8 + (x > 38 ? 1 : 0)); for (let y = 31 + b; y <= 33 + b; y++) TERRAIN[at(x, y)] = WATER; }
   const block = r => { for (let y = r.y; y < r.y + (r.h || 1); y++) for (let x = r.x; x < r.x + (r.w || 1); x++) BLOCKED[at(x, y)] = 1; };
-  [PLACE.house, PLACE.bin, PLACE.coop, PLACE.barn, PLACE.stall, PLACE.bridgeSign, PLACE.roadSign, PLACE.board, PLACE.fountain, PLACE.villageSign, ...PLACE.lamps, ...VILLAGE_HOUSES.map(h => PLACE[h]), PLACE.forestSign, PLACE.cave].forEach(block);
+  [PLACE.house, PLACE.bin, PLACE.coop, PLACE.barn, PLACE.stall, PLACE.bridgeSign, PLACE.roadSign, PLACE.board, PLACE.fountain, PLACE.villageSign, ...PLACE.lamps, ...VILLAGE_HOUSES.map(h => PLACE[h]), PLACE.forestSign, PLACE.cave, PLACE.southSign, ...PROPS].forEach(block);
   // Forest grass that cannot be reached from the path becomes woods, so nothing grows where nobody can get
   const seen = new Uint8Array(MW * MH), todo = [[26, FARM_H + 3]];
   while (todo.length) {
     const [x, y] = todo.pop(); if (x < 0 || y < FARM_H || x >= MW || y >= MH) continue; const k = at(x, y);
     if (seen[k] || BLOCKED[k] || TERRAIN[k] === WOODS || TERRAIN[k] === WATER) continue; seen[k] = 1; todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }
-  for (let y = FARM_H; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (TERRAIN[k] === GRASS && !BLOCKED[k]) { if (!seen[k]) TERRAIN[k] = WOODS; else if (!near(x, y, 0) || hash2(x, y, 3) < .5) FOREST_OPEN.push(k); } }
+  for (let y = FARM_H; y < MH; y++) for (let x = 0; x < FARM_W + 3; x++) { const k = at(x, y); if (TERRAIN[k] === GRASS && !BLOCKED[k]) { if (!seen[k]) TERRAIN[k] = WOODS; else if (!near(x, y, 0) || hash2(x, y, 3) < .5) FOREST_OPEN.push(k); } }
+  // ---- the south bank: a street, and the park below it with a wavy edge of trees ----
+  set(72, 27, 73, 31, ROAD); set(72, 36, 73, 43, ROAD);
+  for (let y = FARM_H; y < 58; y++) for (let x = 56; x < MW - 3; x++) if (y < 44 || y < 54.5 + noise2(x * .3, 3, 12) * 3 && x > 56 + noise2(y * .3, 9, 12) * 2 && x < 101 - noise2(y * .3, 5, 12) * 3) TERRAIN[at(x, y)] = GRASS;
+  set(57, 41, 98, 42, ROAD); set(72, 43, 73, 45, ROAD); set(68, 46, 77, 48, PAVE); set(71, 44, 74, 50, PAVE); set(78, 46, 90, 47, ROAD);
+  const lk = PLACE.lake; for (let y = 48; y < 56; y++) for (let x = 76; x < 94; x++) { const u = (x - lk.x) / lk.rx, v = (y - lk.y) / lk.ry; if (u * u + v * v < 1) TERRAIN[at(x, y)] = WATER; }
+  for (const [x, y] of [[58, 46], [59, 51], [66, 52], [95, 45], [97, 47], [93, 49], [97, 50], [57, 38]]) { BLOCKED[at(x, y)] = 1; SCENERY.push({ x, y, ox: 0, oy: 0, kind: 'tree', v: (x + y) % 3 }); }
   for (const [yd, gate] of [[PLACE.yard, PLACE.gate], [PLACE.field, PLACE.fieldGate]]) for (let y = yd.y; y < yd.y + yd.h; y++) for (let x = yd.x; x < yd.x + yd.w; x++) {
     if ((x === yd.x || x === yd.x + yd.w - 1 || y === yd.y || y === yd.y + yd.h - 1) && !(x === gate.x && y === gate.y)) { BLOCKED[at(x, y)] = 1; FENCES.push({ x, y }); }
   }
@@ -63,8 +81,8 @@ const FOREST_OPEN = [];                      // forest tiles where wild things c
 const inYard = (x, y) => inRect(PLACE.yard, x, y);
 const inField = (x, y) => inRect(PLACE.field, x, y);              // the cows' pasture, fenced like the hens' yard
 const onBridge = (x, y) => inRect(PLACE.bridge, x, y);
-const isWater = (x, y) => inMap(x, y) && TERRAIN[at(x, y)] === WATER && !(S.bridge && onBridge(x, y)) && !inRect(PLACE.dock, x, y);
-const inPond = (x, y) => x < 17 && ((y > 15 && y < 29) || y > FARM_H);  // the farm pond and the forest pond; all other water is the river
+const isWater = (x, y) => inMap(x, y) && TERRAIN[at(x, y)] === WATER && !(S.bridge && onBridge(x, y)) && !inRect(PLACE.dock, x, y) && !inRect(PLACE.vbridge, x, y);
+const inPond = (x, y) => (x < 17 && y > 15 && y < 29) || y > FARM_H;  // the farm pond, the forest pond and the lake in the park; all other water is the river
 const inForest = (x, y) => y >= FARM_H;
 // Can this tile hold soil or a placed object?
 const openGround = (x, y) => inMap(x, y) && x < FARM_W && y < FARM_H && TERRAIN[at(x, y)] === GRASS && !BLOCKED[at(x, y)] && !inYard(x, y) && !inField(x, y);

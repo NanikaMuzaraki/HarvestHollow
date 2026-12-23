@@ -34,6 +34,10 @@ const COMMANDS = {
   gift: (id, i) => Object.hasOwn(VILLAGERS, id) && int(i, INV_SLOTS) && giveGift(id, i),
   vbuy: (shop, id, n) => Object.hasOwn(VSHOPS, shop) && int(n, 100) && n > 0 && shopBuy(shop, id, n),
   deliver: i => int(i, 3) && finishRequest(i),
+  // friendship and more. n: which scene, a: which answer
+  scene: (id, n, a) => Object.hasOwn(SCENES, id) && int(n, 9) && int(a, 3) && watchScene(id, n, a),
+  bouquet: id => Object.hasOwn(VILLAGERS, id) && giveBouquet(id),
+  propose: id => Object.hasOwn(VILLAGERS, id) && propose(id),
   fish: (x, y, id, q) => tileOK(x, y) && (id === '' || Object.hasOwn(FISH, id)) && landFish(x, y, id, q),
   // the mine. floor: 1 to MINE_BOTTOM; k: a tile of that floor
   mine: floor => enterMine(floor),

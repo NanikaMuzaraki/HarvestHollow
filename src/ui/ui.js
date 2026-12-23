@@ -32,6 +32,7 @@ const UI = {
     if (!Game.on) return false;
     const t = { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear', Escape: 'settings' }[c]; if (t && !e.repeat) { this.book(t); return true; } return !!t;
   },
+  focusFirst() { this.draw(); const f = $('#panel [data-first]'); if (f) f.focus({ preventScroll: true }); },
   book(tab) { this.tab = tab; this.open('book'); },
   open(name, arg = null) { if (this.panel !== name) Snd.play('click'); this.panel = name; this.arg = arg; this.from = -1; this.trying = null; this.html = ''; this.enter = true; In.keys.clear(); In.down = false; this.draw(); const f = $('#panel [data-first]') || $('#panel .close'); if (f) f.focus({ preventScroll: true }); },
   close() { const was = this.panel; if (was === 'book') keepOutfit(); this.panel = null; this.from = -1; this.html = ''; const p = $('#panel'); p.hidden = true; p.innerHTML = ''; this.dirty = true; if (was === 'morning') Game.awake(); },

@@ -5,7 +5,7 @@ let bad = 0; const check = (name, ok, more = '') => { if (!ok) bad++; console.lo
 const b = await launch();
 const until = async (p, x, ms = 5000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.eval(x)) return true; await sleep(80); } return false; };
 const tap = async (p, sel) => { const r = await p.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); if (!r) throw new Error('Cannot click ' + sel); await p.click(...r); await sleep(120); };
-const stand = async (p, x, y, dir) => { await p.eval(`P.x = ${x} * TILE + 8; P.y = ${y} * TILE + 12; P.dir = '${dir}'; View.camera(P.x, P.y, 0)`); await sleep(80); };
+const stand = async (p, x, y, dir) => { await p.eval(`P.x = ${x} * TILE + 8; P.y = ${y} * TILE + 12; P.dir = '${dir}'; View.camera(P.x, P.y, 0)`); await sleep(250); };   // long enough for the leader to hear where they are
 // Everything both should agree on. Clock and position are left out: they move all the time
 const farm = `JSON.stringify([S.id, S.day, S.coins, S.weather, S.next, S.coop, S.barn, S.bridge, S.goals, S.stats, S.bin, Object.entries(S.soil).sort(), Object.entries(S.objs).sort(), Object.entries(S.farmers).sort().map(([k, f]) => [k, f.name, f.look, f.inv, f.energy, f.water, f.tools])].map(v => v), (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)`;
 const agree = async (p, q) => { for (let i = 0; i < 40; i++) { const [x, y] = await Promise.all([p.eval(farm), q.eval(farm)]); if (x === y) return true; await sleep(100); } return false; };
@@ -61,6 +61,14 @@ try {
   check('a rock the visitor breaks is gone for everyone', await until(h, `(S.dug[1] || []).includes(${rk}) && S.farmers['${birch}'].mined === 1`) && await until(g, `(S.dug[1] || []).includes(${rk})`), rt);
   if (shots) await g.shot(join(shots, 'coop-mine.png'));
   await g.eval('Mine.leave()'); check('and back up', await until(h, `[...Co.mates.values()].every(m => !m.z)`));
+
+  // ---- stories, courting and a wedding ----
+  await h.eval(`S.min = 720; S.weather = 'sun'; S.house = 2; (f => { f.friends.luna = { p: 1000, talk: 0, gift: 0, wk: 0, gifts: 0, got: 1, said: '', seen: 0 }; f.dating = { luna: 1 }; addTo(f.inv, 'pendant', 1); })(S.farmers['${birch}']); Co.dirty = true`); await until(g, `countOf('pendant') === 1`);
+  await stand(g, 80, 42, 'up'); await g.key('KeyE'); await sleep(300); await tap(g, '[data-do=scene]'); await tap(g, '[data-do=more]'); await tap(g, '[data-do=more]'); await tap(g, '[data-do=answer]');
+  check('a visitor hears a story of their own', await until(h, `S.farmers['${birch}'].friends.luna.seen === 1 && !P.friends.luna`)); await g.key('Escape'); await g.key('KeyE'); await sleep(300); await tap(g, '[data-do=propose]');
+  check('a visitor gets engaged, and only they do', await until(h, `S.farmers['${birch}'].promise?.id === 'luna' && !P.promise`) && await until(g, `P.promise?.id === 'luna'`)); await g.key('Escape');
+  await h.eval(`(f => { f.promise = null; f.spouse = 'luna'; })(S.farmers['${birch}']); Co.dirty = true`); await until(g, `P.spouse === 'luna'`);
+  check('both see her at the farmhouse in the morning', await h.eval(`villagerAt('luna', 380).spot === 'farm' && villagerAt('luna', 380).x`) === await g.eval(`villagerAt('luna', 380).x`)); check('the leader cannot court her now', await h.eval(`promisedTo('luna') || spouseOf('luna') ? 1 : 0`) === 1);
 
   // ---- the kitchen and a festival ----
   await h.eval(`S.house = 1; S.min = 700; addTo(S.farmers['${birch}'].inv, 'egg', 1); Co.dirty = true`); await until(g, `S.house === 1 && countOf('egg') >= 1`);

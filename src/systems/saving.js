@@ -42,7 +42,10 @@ function readSave(text) {
     if (['up', 'down', 'left', 'right'].includes(f.dir)) g.dir = f.dir;
     for (const k of ['fish', 'mined', 'slain']) g[k] = Math.max(0, Math.floor(+f[k]) || 0); g.armed = flag(f.armed);
     g.fest = {}; if (isObj(f.fest)) for (const q of FESTIVALS) if (Number.isInteger(f.fest[q.id]) && f.fest[q.id] > 0) g.fest[q.id] = f.fest[q.id];
-    for (const v of Object.keys(isObj(f.friends) ? f.friends : {})) { const r = f.friends[v]; if (!Object.hasOwn(VILLAGERS, v) || !isObj(r)) continue; const n = k => Math.max(0, Math.floor(+r[k]) || 0); g.friends[v] = { p: clamp(n('p'), 0, HEART * HEARTS), talk: n('talk'), gift: n('gift'), wk: n('wk'), gifts: clamp(n('gifts'), 0, 2), got: r.got ? 1 : 0, said: ['love', 'like', 'meh', 'hate', 'present'].includes(r.said) ? r.said : '' }; }
+    for (const v of Object.keys(isObj(f.friends) ? f.friends : {})) { const r = f.friends[v]; if (!Object.hasOwn(VILLAGERS, v) || !isObj(r)) continue; const n = k => Math.max(0, Math.floor(+r[k]) || 0); g.friends[v] = { p: clamp(n('p'), 0, HEART * heartRow(v)), talk: n('talk'), gift: n('gift'), wk: n('wk'), gifts: clamp(n('gifts'), 0, 2), got: r.got ? 1 : 0, said: ['love', 'like', 'meh', 'hate', 'present', 'bouquet', 'yes'].includes(r.said) ? r.said : '', seen: clamp(n('seen'), 0, SCENES[v].length) }; }
+    const free = id => DATEABLE.includes(id) && !Object.values(out.farmers).some(q => q.spouse === id || (q.promise && q.promise.id === id));
+    if (isObj(f.dating)) for (const id of DATEABLE) if (f.dating[id]) g.dating[id] = 1;
+    if (free(f.spouse)) { g.spouse = f.spouse; g.wed = Math.max(0, Math.floor(+f.wed) || 0); } else if (isObj(f.promise) && free(f.promise.id) && Number.isInteger(f.promise.day)) g.promise = { id: f.promise.id, day: f.promise.day };
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;
   }
   for (const k in out.objs) {
