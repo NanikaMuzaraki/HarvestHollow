@@ -1,15 +1,15 @@
 // Cutscenes: the bus on the first morning, the talks of the story, and the last lantern. While one plays nobody can walk, and alone the clock stands still.
 // A scene is a list of steps, done in order:
-//   { say: [who, mood, text] }   { ask: [[what you say, who, mood, answer], ...], then: i => ... }   { name: 1 } asks for your name
+//   { say: [who, mood, text] }   { ask: [[what you say, who, mood, answer], ...], then: i => ... }
 //   { walk: { who: [x, y, dir] }, go: 1 } tiles; with go the next step starts at once   { join: 1 } waits until everybody has arrived
 //   { wait: seconds }   { card: text } words on black   { fade: 0 or 1 }   { run: f }   { page: [paragraphs] } a letter on paper   { bus: distance } drives there (src/world/station.js)
 //   { feel: [who, '!' or '?' or 'heart' or 'dots' or 'note'] } a small sign over somebody's head   { pan: [x, y, seconds] } moves the view slowly
 // Actors are drawn from Cut.cast; 'you' is the farmer of this screen.
 const CUT_SPEED = 76;
 const Cut = {
-  on: false, steps: [], i: 0, cur: null, cast: {}, bus: null, cam: null, black: 0, blackTo: 0, hide: false, crowd: false, dim: false, sky: 0, next: '', t: 0, shown: 0, text: '', then: null, ride: 0, feels: [], bag: 0, glide: null, reach: 0,
-  play(steps, over) { Object.assign(this, { on: true, steps, i: 0, cur: null, cast: {}, bus: null, cam: null, hide: false, crowd: false, dim: false, sky: 0, ride: 0, feels: [], bag: 0, glide: null, over }); In.keys.clear(); In.down = false; UI.close(); document.body.classList.add('cutscene'); $('#cut').hidden = false; this.box(''); },
-  stop() { if (!this.on) return; const f = this.over; Object.assign(this, { on: false, steps: [], cur: null, cast: {}, bus: null, cam: null, hide: false, crowd: false, dim: false, black: 0, blackTo: 0, over: null, goose: 0, table: 0, skippable: false, hour: 0, ride: 0, feels: [], bag: 0, glide: null }); this.place(''); if (P) delete P.to; document.body.classList.remove('cutscene'); $('#cut').hidden = true; $('#cut').innerHTML = ''; $('#cutfade').style.opacity = 0; In.keys.clear(); if (f) f(); View.camera(P.x, P.y, 0); UI.dirty = true; },
+  on: false, steps: [], i: 0, cur: null, cast: {}, bus: null, cam: null, black: 0, blackTo: 0, hide: false, crowd: false, dim: false, sky: 0, next: '', t: 0, shown: 0, text: '', then: null, ride: 0, feels: [], bag: 0, glide: null, reach: 0, dawn: 0,
+  play(steps, over) { Object.assign(this, { on: true, steps, i: 0, cur: null, cast: {}, bus: null, cam: null, hide: false, crowd: false, dim: false, sky: 0, dawn: 0, ride: 0, feels: [], bag: 0, glide: null, over }); In.keys.clear(); In.down = false; UI.close(); document.body.classList.add('cutscene'); $('#cut').hidden = false; this.box(''); },
+  stop() { if (!this.on) return; const f = this.over; Object.assign(this, { on: false, steps: [], cur: null, cast: {}, bus: null, cam: null, hide: false, crowd: false, dim: false, black: 0, blackTo: 0, over: null, goose: 0, table: 0, skippable: false, hour: 0, dawn: 0, ride: 0, feels: [], bag: 0, glide: null }); this.place(''); if (P) delete P.to; document.body.classList.remove('cutscene'); $('#cut').hidden = true; $('#cut').innerHTML = ''; $('#cutfade').style.opacity = 0; In.keys.clear(); if (f) f(); View.camera(P.x, P.y, 0); UI.dirty = true; },
   who(id) { return id === 'you' ? P : this.cast[id]; },
   put(id, x, y, dir) { this.cast[id] = { x: x * TILE + 8, y: y * TILE + 12, dir, walk: false, step: 0 }; },
   // ---- the box with words ----
@@ -50,7 +50,7 @@ const Cut = {
   over_(s) { return s.say || s.page ? false : s.ask ? false : s.wait ? this.t >= s.wait : s.card ? this.t >= (s.for || 3.4) : s.join || (s.walk && !s.go) ? !this.moving() : 'fade' in s ? Math.abs(this.black - this.blackTo) < .02 : s.go ? true : 'bus' in s ? !this.bus || this.bus.d >= s.bus : s.pan ? !this.glide : true; },
   update(dt) {
     if (!this.on) { if (this.next && !UI.panel) { const n = this.next; this.next = ''; if (!Mine.floor) this[n](); } return; }
-    this.t += dt; this.black += clamp(this.blackTo - this.black, -dt * 1.6, dt * 1.6); $('#cutfade').style.opacity = this.black; if (this.sky) this.sky += dt;
+    this.t += dt; this.black += clamp(this.blackTo - this.black, -dt * 1.6, dt * 1.6); $('#cutfade').style.opacity = this.black; if (this.sky) this.sky += dt; this.dawn = Math.max(0, this.dawn - dt * .008);
     let you = false;
     for (const id of ['you', ...Object.keys(this.cast)]) {
       const a = this.who(id); if (!a || !a.to) { if (a && id !== 'you') a.walk = false; continue; }
@@ -112,7 +112,7 @@ const Cut = {
       { card: 'Three days ago a letter came, in blue ink. So you packed one suitcase, and took the bus that only runs on Tuesdays.', for: 4.2 },
       { run: () => { this.ride = .01; this.place('Over the pass', 'Tuesday, before sunrise'); Snd.play('night'); } }, { fade: 0 }, { wait: 3.2 }, { page: LETTER.map(t => t.replace(/^"|"$/g, '')) }, { wait: 1.6 },
       // ---- the station ----
-      ...cut(() => { this.ride = 0; this.hide = true; this.cam = { x: 116 * T, y: 11 * T }; this.bus = { d: 0, v: 90, to: 0 }; this.put('gus', 123, 19, 'right'); this.goose = 1; }, 'Hollow Valley Station', 'The end of the line, 6 in the morning'),
+      ...cut(() => { this.ride = 0; this.hide = true; this.cam = { x: 116 * T, y: 11 * T }; this.bus = { d: 0, v: 90, to: 0 }; this.dawn = 1; this.put('gus', 124.4, 19, 'right'); this.goose = 1; }, 'Hollow Valley Station', 'The end of the line, 6 in the morning'),
       { bus: Bus.stop, go: 1 }, { pan: [124, 16.6, 4.4] }, { bus: Bus.stop }, { feel: ['gus', '!'] }, { wait: .7 },
       { run: () => { Snd.play('door'); stand(128.4, 17.6, 'down'); this.hide = false; this.bag = 1; } }, { walk: { you: [127.6, 19, 'down'] } }, { wait: .5 }, { run: () => { me.dir = 'left'; } }, { feel: ['you', 'dots'] }, { wait: 1.1 },
       { walk: { gus: [125.4, 19, 'right'] } }, { say: ['gus', 'happy', `There you are! I said to Marjorie, that will be the one. Nobody else ever gets off here.`] },
@@ -121,11 +121,11 @@ const Cut = {
       { ask: [['Lead the way, Gus.', 'gus', 'happy', 'Right you are! Mind the goose, she cuts corners.'], ['Did you know my grandmother well?', 'gus', 'sad', 'Thirty years of blue envelopes. I still look for them in the bag, of a morning. ...Come on, love. This way.']] },
       { walk: { gus: [116, 19, 'left'], you: [118.2, 19, 'left'] }, go: 1 }, { wait: 1.5 },
       // ---- through the village ----
-      ...cut(() => { this.bus = null; this.cam = null; this.put('gus', 88, 19, 'left'); stand(90.2, 19, 'left'); }, 'Hollow Village', 'Still asleep'),
+      ...cut(() => { this.bus = null; this.cam = null; this.dawn = .55; this.put('gus', 88, 19, 'left'); stand(90.2, 19, 'left'); }, 'Hollow Village', 'Still asleep'),
       { walk: { gus: [76.4, 17.6, 'up'], you: [78.6, 17.9, 'left'] }, go: 1 }, { wait: .6 }, { say: ['gus', 'calm', 'This is all of it. There are seventeen of us now. It used to be a lot more, before the hall went dark.'] }, { join: 1 },
       { run: () => { me.dir = 'up'; } }, { pan: [74.5, 10.5, 1.8] }, { feel: ['you', '?'] }, { say: ['gus', 'sad', 'That is the one, up there, with the boards. Your grandmother kept the light in it. I will let Hazel tell you. She does it better, and she would never forgive me.'] },
       // ---- home ----
-      ...cut(() => { this.cam = null; this.put('gus', 33, 19, 'left'); stand(35.2, 19, 'left'); this.put('hazel', 22, 10, 'down'); this.put('finn', 25, 10, 'left'); }, 'Hollow Farm', 'Home'),
+      ...cut(() => { this.cam = null; this.dawn = .2; this.put('gus', 33, 19, 'left'); stand(35.2, 19, 'left'); this.put('hazel', 22, 10, 'down'); this.put('finn', 25, 10, 'left'); }, 'Hollow Farm', 'Home'),
       { walk: { gus: [23, 19, 'up'], you: [24, 19, 'up'] } }, { walk: { gus: [22, 12, 'up'], you: [24, 12, 'up'] } }, { feel: ['finn', '!'] },
       { say: ['finn', 'happy', 'You are HERE! I fixed the roof! Most of it! Do not lean on anything on the left side!'] }, { run: () => { this.bag = { x: 25 * T + 4, y: 12 * T + 12 }; } }, { say: ['hazel', 'calm', 'Hush, Finn. Let them look at it first.'] }, { feel: ['you', 'heart'] }, { wait: 1.2 },
       { say: ['hazel', 'happy', 'Welcome home. I am Hazel. Your grandmother and I sat on that step for forty years, and disagreed about everything.'] },
@@ -133,7 +133,7 @@ const Cut = {
       { ask: [['It is perfect.', 'hazel', 'happy', 'It is a ruin, dear. But I like the way you said that.'], ['What was she keeping, in the village hall?', 'hazel', 'surprised', '...So she did write to you about that. Come and find me at the board in the square. Not today. Today you plant something.']] },
       { say: ['finn', 'calm', 'So: the hoe goes in the ground, the seeds go in the hole, and the water goes on top. I have done it wrong in every other order.'] },
       { say: ['gus', 'happy', 'Elara sells more seeds at her stall by the road, from eight. And if you need anything, just shout. Marjorie will hear. Marjorie hears everything.'] },
-      { walk: { gus: [23, 18, 'down'], hazel: [22, 17, 'down'], finn: [24, 17, 'down'] }, go: 1 }, { wait: 1.6 }, { fade: 1 }, { run: () => { this.cast = {}; } }
+      { run: () => { me.dir = 'down'; } }, { walk: { gus: [23, 18, 'down'], hazel: [22, 17, 'down'], finn: [25.2, 17, 'down'] }, go: 1 }, { wait: 2 }, { fade: 1 }, { run: () => { this.cast = {}; } }
     ], () => { me.x = PLACE.start.x * T + 16; me.y = PLACE.start.y * T + 10; me.dir = 'down'; delete me.to; this.goose = 0; this.skippable = false; Snd.play('morning'); UI.toast('Welcome to Harvest Hollow', 'good'); });
     this.hide = true; this.black = this.blackTo = 1; $('#cutfade').style.opacity = 1;
   },

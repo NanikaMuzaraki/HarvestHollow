@@ -39,7 +39,9 @@ function buildSouthArt() {
 // ---- drawn every frame. put(y, f): draw f in the order of its foot, y ----
 function drawSouth(g, put, img, time, s, lit) {
   const V = View;
-  for (const q of PROPS) { if (q.t === 'archfoot') continue; if (q.t === 'arch') { img(Art.prop.arch[s], q.x * 16 - 5, (q.y + 1) * 16 - 60, (q.y + 1) * 16 - 2); continue; } const a = Art.prop[q.t][s], w = (q.w || 1) * 16, foot = (q.y + (q.h || 1)) * 16; img(a, q.x * 16 + (w - a.width) / 2, foot - a.height + (q.t === 'patch' ? 1 : 0), q.t === 'patch' ? q.y * 16 : foot - 2); }
+  for (const q of PROPS) { if (q.t === 'archfoot') continue; if (q.t === 'arch') { img(Art.prop.arch[s], q.x * 16 - 5, (q.y + 1) * 16 - 60, (q.y + 1) * 16 - 2); continue; } const a = Art.prop[q.t][s], w = (q.w || 1) * 16, foot = (q.y + (q.h || 1)) * 16; img(a, q.x * 16 + (w - a.width) / 2, foot - a.height + (q.t === 'patch' ? 1 : 0), q.t === 'patch' ? q.y * 16 : foot - 2);
+    if (q.t === 'postclock') put(foot - 1.9, () => { const x = V.snap(q.x * 16 + (w - a.width) / 2) + 10, y = V.snap(foot - a.height) + 10; g.fillStyle = INK; for (const [turn, long] of [[S.min / 60, 5.4], [S.min / 720, 3.2]]) for (let r = 0; r <= long; r += .5) g.fillRect(Math.round(x + Math.sin(turn * 6.2832) * r), Math.round(y - Math.cos(turn * 6.2832) * r), 1, 1); });      // it shows the real time
+  }
   // ducks: slow circles on the lake, now and then one dips
   const L = PLACE.lake; if (s !== 3) for (let i = 0; i < 5; i++) {
     const a = time * (.09 + i * .013) * (i % 2 ? 1 : -1) + i * 1.9, x = (L.x + Math.cos(a) * L.rx * (.35 + i * .09)) * 16 + 8, y = (L.y + Math.sin(a) * L.ry * (.35 + i * .08)) * 16 + 8, left = (Math.sin(a) > 0) === !!(i % 2), dip = (time * .3 + i) % 3 < .3;

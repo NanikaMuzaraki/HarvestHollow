@@ -32,7 +32,7 @@ const b = await launch(); try {
   check('it shows the pass, the station, the village and the farm', places.size === 4, [...places]); check('Gus knows the name you chose', !!seen.name); check('nobody is led through a wall', !seen.wall, seen.wall);
   check('nothing else could be done meanwhile, and the clock stood still', !moved, await ev('S.min'));
   check('you stand at the farmhouse with your name, free to walk', await ev(`P.name === 'Juniper' && Math.abs(P.x - PLACE.start.x * 16 - 16) < 2 && !Me.blocked(P.x, P.y) && !document.body.classList.contains('cutscene') && !Cut.ride && !Cut.bag && !Cut.bus`), await ev('[P.name, P.x, P.y]')); await sleep(200); await shot('s7-start');
-  await ev('Game.fresh(true)'); await sleep(200); await ev('Me.key("KeyE")'); const x0 = await ev('P.x'); await ev(`In.keys.add('KeyD')`); await sleep(300); check('walking keys do nothing in it', await ev('P.x') === x0); await p.key('Escape'); await sleep(100); check('it can be skipped', await ev(`!Cut.on && Math.abs(P.x - PLACE.start.x * 16 - 16) < 2`));
+  await ev('Game.fresh(true)'); await sleep(200); await ev('Me.key("KeyE")'); const x0 = await ev('P.x'); await ev(`In.keys.add('KeyD')`); await sleep(300); check('walking keys do nothing in it', await ev('P.x') === x0); await ev('Cut.dawn = 1'); await p.key('Escape'); await sleep(100); check('it can be skipped, also in the dark, and the light comes back', await ev(`!Cut.on && Cut.dawn === 0 && Math.abs(P.x - PLACE.start.x * 16 - 16) < 2`));
   }
   if (only !== 'opening') {
   // ---- the story ----
