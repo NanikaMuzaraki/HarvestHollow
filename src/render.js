@@ -206,10 +206,11 @@ const View = {
     for (const q of PLACE.lamps) img(Art.lamp[lit], q.x * 16 + 3, q.y * 16 - 17, q.y * 16 + 14);
     drawSouth(g, put, img, time, s, lit); let vi = 0;
     for (const id in VILLAGERS) {
-      const i = vi++, p = villagerAt(id); if (Cut.crowd || p.inside || p.x < cx - 20 || p.x > cx + W + 20 || p.y < cy - 10 || p.y > cy + H + 40) continue;
+      const i = vi++, p = villagerAt(id); if (!arrived(id) || Cut.crowd || p.inside || p.x < cx - 20 || p.x > cx + W + 20 || p.y < cy - 10 || p.y > cy + H + 40) continue;
       const who = this.folk[id] || (this.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 });
       const job = busyWith(id, p), tool = job && job !== 'song' ? job : '';
       put(p.y, () => { this.person(who, p.dir, time * 5.5, !!p.walk, p.x, p.y, tool, tool ? swingOf(tool, time, i * .7) : 0, time, i * 1.3); if (Game.on) overHead(g, id, p, time, i); });
+      if (id === 'lavinia' && !p.walk) put(p.y - 1, () => g.drawImage(Art.cat[Math.floor(time * .8) % 2], Math.round(p.x) + 9, Math.round(p.y) - 12));      // Duchess
     }
     if (cowsOut()) S.barn.cows.forEach((c, i) => {                // walk, or graze and chew, now and then swish the tail
       const p = cowPos(i), b = time * .7 + i * 2.3, f = p.walk ? 1 + Math.floor(time * 6) % 2 : b % 6 < 4.2 ? 3 + Math.floor(time * 2.5 + i) % 2 : b % 6 < 4.6 ? 5 : 0;

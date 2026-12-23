@@ -17,6 +17,7 @@ const UI = {
     const tip = e => { const b = e.target.closest && e.target.closest('[data-tip]'), t = $('#tip'); if (t && b) { const [a, c] = b.dataset.tip.split('|'); t.innerHTML = `<b>${esc(a)}</b> ${esc(c)}`; } };
     $('#panel').addEventListener('pointerover', tip); $('#panel').addEventListener('focusin', tip);
     $('#panel').addEventListener('input', e => { const f = e.target.dataset.set; if (f === 'vol') { Snd.vol = e.target.value / 100; keep('harvest-hollow-volume', String(Snd.vol)); Snd.play('click'); } if (f === 'music') { Music.vol = e.target.value / 100; keep('harvest-hollow-music', String(Music.vol)); } if (f === 'code') e.target.value = cleanCode(e.target.value); });
+    $('#panel').addEventListener('keydown', e => { if (e.target.id === 'word' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); CLICKS.hearth(); this.dirty = true; } });
     $('#panel').addEventListener('change', e => { if (e.target.dataset.set === 'name') { setFarmerName(e.target.value); e.target.value = farmerName; if (Net.status === 'in') Net.send('hi', Co.hello()); } });
     $('#cut').addEventListener('click', e => Cut.click(e));
     $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) Game.importFile(await f.text()); });

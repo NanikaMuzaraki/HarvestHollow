@@ -33,10 +33,16 @@ const BUST = {
   ash: { name: 'Ash', skin: 'porcelain', tone: 'silver', eyes: 'ice', hair: 'ponytail', dress: 'cloak', cloth: RAMP.steel, under: RAMP.iron, hold: 'lantern', extra: ['clasp'] },
   gus: { name: 'Gus', old: .8, skin: 'fair', tone: 'white', eyes: 'brown', hair: 'sides', dress: 'post', cloth: RAMP.steel, under: RAMP.white, hold: 'letter', beard: 'tache', extra: ['postcap'], flip: 1 },
   wren: { name: 'Grandma Wren', girl: 1, old: .8, skin: 'warm', tone: 'silver', eyes: 'teal', hair: 'braids', dress: 'shawl', cloth: RAMP.orange, under: RAMP.cream, hold: 'letter', extra: ['straw'] },
+  bram: { name: 'Bram', old: .8, skin: 'tan', tone: 'silver', eyes: 'brown', hair: 'short', dress: 'vest', cloth: RAMP.wood, under: RAMP.cream, hold: 'mug', beard: 'short', extra: ['glasses', 'pocket'], glass: '#dfa635' },
+  nia: { name: 'Nia', girl: 1, skin: 'tan', tone: 'white', eyes: 'amber', hair: 'braids', dress: 'overall', cloth: RAMP.red, under: RAMP.cream, hold: 'hammer', extra: ['band', 'freckles'], flip: 1 },
+  imani: { name: 'Imani', girl: 1, skin: 'dark', tone: 'black', eyes: 'amber', hair: 'curls', dress: 'collar', cloth: RAMP.orange, under: RAMP.white, hold: 'book', extra: ['hoops', 'mole'], lip: ['#6a1c28', '#b04a48', '#e08a78'] },
+  lavinia: { name: 'Lavinia', girl: 1, old: .7, skin: 'fair', tone: 'white', eyes: 'blue', hair: 'wavy', dress: 'cloak', cloth: ['#2c1c44', '#46306a', '#674c90', '#8e74b4', '#bca8d8'], under: RAMP.white, hold: 'cup', extra: ['mole', 'drops', 'clasp'], lip: ['#7a2436', '#b84c58', '#e29a94'], flip: 1 },
+  idris: { name: 'Idris', skin: 'tan', tone: 'black', eyes: 'teal', hair: 'messy', dress: 'vest', cloth: ['#4a1a1c', '#7c2c28', '#ac4636', '#d26a4a', '#f0a070'], under: RAMP.white, hold: 'teapot', beard: 'short', extra: ['hoops', 'gold'] },
+  tobin: { name: 'Tobin', skin: 'deep', tone: 'black', eyes: 'amber', hair: 'ponytail', dress: 'apron', cloth: RAMP.teal, under: RAMP.straw, hold: 'lantern', beard: 'short', extra: ['drops'], flip: 1 },
   thorne: { name: 'Thorne', girl: 1, skin: 'porcelain', tone: 'black', eyes: 'grey', hair: 'bun', dress: 'suit', cloth: RAMP.iron, hold: 'scrolled', extra: ['drops'], lip: ['#5c1628', '#8a2c40', '#c06a74'], stern: 1, flip: 1 }
 };
 // How broad everybody is from the shoulders down, next to the width the clothes are drawn at. Heads and hands keep their size
-const BUILD = { hazel: .84, rowan: 1, mira: .82, theo: .89, finn: .82, clara: .87, luna: .79, jasper: .85, agnes: .96, silas: .9, elara: .87, cassian: .85, vesper: .89, kai: .95, poppy: .82, noor: .87, ash: .8, gus: .95, wren: .84, thorne: .84 };
+const BUILD = { hazel: .84, rowan: 1, mira: .82, theo: .89, finn: .82, clara: .87, luna: .79, jasper: .85, agnes: .96, silas: .9, elara: .87, cassian: .85, vesper: .89, kai: .95, poppy: .82, noor: .87, ash: .8, gus: .95, wren: .84, thorne: .84, bram: .93, nia: .9, imani: .85, lavinia: .84, idris: .94, tobin: .89 };
 for (const id in BUILD) BUST[id].build = BUILD[id];
 const hexMix = (a, b, k) => '#' + hexRGB(a).map((v, i) => Math.round(lerp(v, hexRGB(b)[i], k)).toString(16).padStart(2, '0')).join('');
 // ---- drawing tools ----
@@ -117,7 +123,7 @@ function puffBun(e, R, x, y, r) { const { g } = e; e.shape(`M${x - r} ${y}C${x -
 // ---- clothes. Drawn after the arm on the hip, before the arm that holds something ----
 const FT = 'M116 172C104 182 86 186 78 198C76 224 88 262 98 286C92 304 84 318 78 334H204C198 318 190 302 184 284C194 262 206 226 206 200C198 188 178 184 160 166L138 192Z', MT = 'M112 170C96 182 74 186 66 200C72 232 84 290 86 334H196C198 290 210 232 216 196C206 182 182 176 164 160L138 196Z';
 // ---- fabrics: a print or a knit, painted inside a piece of clothing. PRINT says who wears what
-const PRINT = { mira: 'flower', poppy: 'honey', luna: 'star', hazel: 'knit', wren: 'check', theo: 'knit', silas: 'knit', cassian: 'pin', thorne: 'pin', ash: 'frost', noor: 'dots', elara: 'linen', rowan: 'linen' };
+const PRINT = { mira: 'flower', poppy: 'honey', luna: 'star', hazel: 'knit', wren: 'check', theo: 'knit', silas: 'knit', cassian: 'pin', thorne: 'pin', ash: 'frost', noor: 'dots', elara: 'linen', rowan: 'linen', bram: 'check', nia: 'linen', imani: 'dots', tobin: 'linen' };
 for (const id in PRINT) BUST[id].print = PRINT[id];
 const FABRIC = {
   knit: (e, C) => { const a = hexMix(C[2], C[1], .55), b = hexMix(C[3], C[2], .5); for (let y = 166, r = 0; y < 334; y += 6, r++) for (let x = 60 + (r % 2) * 3.5; x < 222; x += 7) e.K(`M${x} ${y}l2.6 3l2.6 -3`, 1.1, x < 96 ? b : a); },
@@ -254,7 +260,8 @@ const FACE = { soft: [172.4, 167, 124, 7.6, 146.6], round: [173.4, 168.6, 126, 9
 const TRAIT = {
   hazel: { jaw: 'round', brow: .9 }, rowan: { jaw: 'square', lid: .3, brow: 1.5 }, mira: { jaw: 'round', open: 1.06, brow: .9 }, theo: { jaw: 'firm', lid: .22, tilt: -.6, brow: 1.2 }, finn: { jaw: 'firm', open: 1.1, brow: 1.1 }, clara: { jaw: 'heart', tilt: 1.6, brow: 1.1 },
   luna: { jaw: 'soft', lid: .24, tilt: .4 }, jasper: { jaw: 'sharp', lid: .26, tilt: 1.4, brow: 1.1 }, agnes: { jaw: 'round' }, silas: { jaw: 'square', brow: 1.4 }, elara: { jaw: 'heart', open: 1.06 }, cassian: { jaw: 'lean', lid: .16, tilt: .8, brow: 1.1 }, vesper: { jaw: 'sharp', lid: .34, tilt: 2.4 },
-  kai: { jaw: 'lean', lid: .28, tilt: 1.8, brow: 1.2 }, poppy: { jaw: 'round', open: 1.12, tilt: .4, brow: .9 }, noor: { jaw: 'heart', lid: .2, tilt: 2.6, brow: 1.2 }, ash: { jaw: 'sharp', lid: .3, tilt: .6, brow: .85 }, gus: { jaw: 'square', brow: 1.4 }, wren: { jaw: 'soft' }, thorne: { jaw: 'sharp', lid: .36, tilt: 2.8, brow: 1.1 }
+  kai: { jaw: 'lean', lid: .28, tilt: 1.8, brow: 1.2 }, poppy: { jaw: 'round', open: 1.12, tilt: .4, brow: .9 }, noor: { jaw: 'heart', lid: .2, tilt: 2.6, brow: 1.2 }, ash: { jaw: 'sharp', lid: .3, tilt: .6, brow: .85 }, gus: { jaw: 'square', brow: 1.4 }, wren: { jaw: 'soft' }, thorne: { jaw: 'sharp', lid: .36, tilt: 2.8, brow: 1.1 },
+  bram: { jaw: 'firm', lid: .2, brow: 1.4 }, nia: { jaw: 'heart', lid: .2, tilt: 1.8, brow: 1.2 }, imani: { jaw: 'heart', lid: .2, tilt: 2, brow: 1.1 }, lavinia: { jaw: 'soft', lid: .24, tilt: 1.6, brow: .85 }, idris: { jaw: 'square', lid: .16, tilt: 1, brow: 1.5 }, tobin: { jaw: 'firm', lid: .16, tilt: .4, brow: 1.3 }
 };
 for (const id in TRAIT) BUST[id].look = TRAIT[id];
 function browsAhead(e, o, R, mood) {

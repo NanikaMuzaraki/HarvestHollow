@@ -102,7 +102,7 @@ function drawRoom(time) {
     const foot = Y + (y + d.h) * 16 - 2; put(foot, () => { g.fillStyle = 'rgba(30,20,40,.25)'; g.fillRect(px + 1, foot - 1, a.width, 4); g.drawImage(a, px, py); }); if (d.glow && c !== 'off' && c !== 'broken') glows.push([px + d.glow[0], py + d.glow[1], d.glow[2]]);
   }
   let vi = 0; for (const id in VILLAGERS) {
-    const i = vi++, p = villagerAt(id); if (!p.inside || p.room !== name) continue;
+    const i = vi++, p = villagerAt(id); if (!arrived(id) || !p.inside || p.room !== name) continue;
     if (p.asleep) { const n = (time * .5 + i * .3) % 1; put(9e9, () => { g.fillStyle = `rgba(255,251,230,${1 - n})`; const zx = X + 14 + n * 6, zy = Y + 4 - n * 14; g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); }); continue; }
     const who = V.folk[id] || (V.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 }); put(p.y, () => { V.person(who, p.dir, 0, false, p.x, p.y, '', 0, time, i * 1.3); overHead(g, id, p, time, i); });
   }

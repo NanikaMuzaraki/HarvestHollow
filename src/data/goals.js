@@ -33,7 +33,8 @@ const GOALS = [
   { id: 'cook', text: 'Cook a dish', hint: 'At the stove in the farmhouse, once it has a kitchen. A fried egg needs one egg', max: 1, now: s => s.stats.cooked || 0, reward: 150 },
   { id: 'ribbon', text: 'Win a ribbon at a festival', hint: 'One a season, in the village square. The morning before, you hear about it', max: 1, now: s => s.stats.ribbons || 0, reward: 300 },
   { id: 'scene', text: 'Hear a villager\'s story', hint: 'A heart over somebody\'s head means they want to tell you something. It starts at 2 or 3 hearts', max: 1, now: s => s.stats.scenes || 0, reward: 200 },
-  { id: 'date', text: 'Give somebody a bouquet', hint: 'Mira sells them. Twelve people in the village can be courted, from 8 hearts', max: 1, now: s => s.stats.dates || 0, reward: 300 },
+  { id: 'date', text: 'Give somebody a bouquet', hint: 'Mira sells them. Many people in the village can be courted, from 8 hearts. Some of them only arrive later', max: 1, now: s => s.stats.dates || 0, reward: 300 },
   { id: 'wed', text: 'Get married', hint: 'Silas has a pendant in his sea chest. 10 hearts, and a farmhouse with the bigger bedroom', max: 1, now: s => s.stats.weddings || 0, reward: 1000 },
-  { id: 'story', text: 'Light the last lantern', hint: 'The Story page in your bag says what comes next', max: STORY.length, now: s => s.story || 0, reward: 0 }
+  { id: 'story', text: 'Light the last lantern', hint: 'The Story page in your bag says what comes next', max: 15, now: s => s.story || 0, reward: 0 },
+  { id: 'table', text: 'Set the long table', hint: 'The light brings people. The Story page says what comes next', max: STORY.length, now: s => s.story || 0, reward: 0 }
 ];

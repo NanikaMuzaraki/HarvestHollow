@@ -27,6 +27,9 @@ const vDay = (v, wet = S.weather !== 'sun') => {
   if (wed) { const go = Math.max(390, day[0][0] - 60); day = [[360, 'fhome'], ...(go > 430 ? [[400, 'farm']] : []), ...day.map(([m, s], i) => [i ? m : go, s])]; }
   return f ? [...day.filter(([m]) => m < f.from - 60), [f.from - 60, 'fest'], [f.to, home]] : day;
 };
+// Some people only come once the story is that far (from, in src/data/arrivals.js)
+const arrived = (id, n = (S && S.story) || 0) => n >= (VILLAGERS[id].from || 0);
+const folkHere = () => Object.keys(VILLAGERS).filter(id => arrived(id));
 // { x, y, dir, walk, inside } at minute m
 function villagerAt(id, m = S.min + minuteCarry) {
   const v = VILLAGERS[id], day = vDay(v); let i = -1; while (i + 1 < day.length && day[i + 1][0] <= m) i++;
@@ -53,7 +56,7 @@ function friendOf(id, f = P) { f.friends = f.friends || {}; return f.friends[id]
 const hearts = (id, f = P) => Math.floor(((f.friends && f.friends[id] && f.friends[id].p) || 0) / HEART);
 const weekOf = (day = S.day) => Math.floor((day - 1) / 7);
 const isBirthday = id => { const b = VILLAGERS[id].bday; return seasonOf() === b[0] && dayOfSeason() === b[1]; };
-const nearVillager = (id, f = P) => { const p = villagerAt(id); return !p.asleep && Math.hypot(p.x - f.x, p.y - f.y) < 40; };
+const nearVillager = (id, f = P) => { if (!arrived(id)) return false; const p = villagerAt(id); return !p.asleep && Math.hypot(p.x - f.x, p.y - f.y) < 40; };
 function addFriend(id, n) {
   const r = friendOf(id), before = hearts(id); r.p = clamp(r.p + n, 0, HEART * heartCap(id)); const h = hearts(id);
   if (h > before) Hook.toast(`${VILLAGERS[id].name}: ${h} ${h === 1 ? 'heart' : 'hearts'}`, 'good');
@@ -102,7 +105,7 @@ function newRequests(r = Math.random) {
   S.requests = S.requests.filter(q => q.until >= S.day);
   if (S.requests.length >= 3 || r() < .25) return;
   const pool = requestPool().filter(([id]) => !S.requests.some(q => q.id === id)), [id, n] = pool[Math.floor(r() * pool.length)];
-  const fans = Object.keys(VILLAGERS).filter(v => taste(v, id) === 'love' || taste(v, id) === 'like'), who = fans.length ? fans[Math.floor(r() * fans.length)] : pick(Object.keys(VILLAGERS), r);
+  const fans = folkHere().filter(v => taste(v, id) === 'love' || taste(v, id) === 'like'), who = fans.length ? fans[Math.floor(r() * fans.length)] : pick(folkHere(), r);
   S.requests.push({ v: who, id, n, pay: Math.round(itemPrice({ id, q: 0 }) * n * 1.5 + 60), until: S.day + 3 });
 }
 function finishRequest(i) {

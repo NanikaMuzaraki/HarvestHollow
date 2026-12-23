@@ -28,13 +28,21 @@ In the game:
 - Hoe, watering can, axe and pickaxe in four metals, a fishing rod, a wooden sword, an iron sword and a hammer
 - Sixteen crops over four seasons (spring 5, summer 4, autumn 4, winter 3), four quality levels, farming level, weather, day and night, energy, and health in the mine
 - Shipping bin, Elara's seed stall, hens and coop, a barn for six cows, goats or sheep, chests, sprinklers, preserves jar, cheese press, furnace, belts, robots, power
-- The farmhouse in three levels, a kitchen with fifteen dishes, and rooms you can walk into in the farmhouse and all twelve village buildings
-- A main story in 15 parts, with cutscenes
-- Seventeen villagers with daily routines, portraits, stories, friendship, romance and marriage, gifts, birthdays, shops, a request board; eleven fish; twelve kinds of forage; forty mine floors; four festivals
-- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and 36 goals
+- The farmhouse in three levels, a kitchen with fifteen dishes, and rooms you can walk into in the farmhouse and all thirteen village buildings
+- A main story in 21 parts, with cutscenes
+- Twenty-three villagers (seventeen at first, six arrive with the story) with daily routines, portraits, stories, friendship, romance and marriage, gifts, birthdays, shops, a request board; eleven fish; twelve kinds of forage; forty mine floors; four festivals
+- Bag, crafting, journal, machines, wardrobe, friends and settings pages, and 37 goals
 - Saving every night and on demand, a farm file, co-op for 2 to 4 players, keyboard alone, keyboard and mouse, or a controller
 
 ### Last worked on
+
+- **People who come later, chapter 6, two secrets (2026-12-23), pushed.**
+  - **Six new villagers** (`src/data/arrivals.js`). `from` says after how many story parts they are there; `arrived(id)` and `folkHere()` in `src/systems/village.js` must be used wherever all villagers are listed. Bram (from 2), Nia (5), Imani (8), Lavinia (16), Idris (18), Tobin (19). Nia, Imani, Idris and Tobin can be courted. All are relatives of people who were there before.
+  - **The old school** at the east end of the lower street: a clock tower, Bram's workshop, Imani's classroom, four beds.
+  - **Story:** 21 parts now; chapter 6, "The Long Table", ends with a supper in the square (`Cut.feast`). Farms that had finished the story go on with part 16. Earlier parts mention Bram, Nia and Imani. `LATER` holds what people say about those who came.
+  - **Hazel is a secret love.** Bram was her husband; they fell out nineteen years ago and are friends now. Her third scene (`secret`, `takes`, `after` in `SCENES.hazel`) needs: the lantern lit (15 parts), her two scenes, both of Bram's, 5 hearts, after 5 PM, a starstone in the bag. After it `isDateable('hazel')` is true for that farmer. Nothing in the menus mentions it. If she is the one to part from, Luna does the papers.
+  - **Open hearth** (`openHearth` in `src/systems/romance.js`): a secret word in the settings lets one farmer marry several people, up to four on the whole farm, with a place kept for each unmarried farmer in co-op. Everybody at home needs ten hearts first. The word is not written in the code or here, only its sum in `SECRET_WORD`; the comment there says how to change it. `f.spouse` is the first, `f.more` the others: use `partnersOf(f)` and `marriedTo(id)`, never `f.spouse === id`.
+  - `NET_V` is 12. To test the word itself: `HEARTH_WORD='...' node tools/village-test.mjs`; without it the test switches the mode on by hand.
 
 - **Backgrounds and polish (2026-12-23), pushed.**
   - **Everybody's background was checked and made to agree.** The fixed facts: the storm was twenty years ago; Theo was nine; Ash was six when he came in from the snow, shortly before; Rowan came ten years ago, Noor three; Silas tells of eleven ships and the twelfth is the Marigold; seventeen villagers, plus Elara, who is not in `VILLAGERS`; Ash has fourteen lamps, and so has the map. Scenes make sense both before and after the main story. Change a number in one place and it has to change everywhere.
@@ -70,13 +78,15 @@ In the game:
   - **Romance** (rules in `src/systems/romance.js`): Mira, Theo, Finn, Clara, Luna and Jasper. Hearts stop at 8 until a bouquet (Mira, 500 coins), then go to 10. A pendant (Silas, 8,000 coins) at 10 hearts, with farmhouse level 2; the wedding is two mornings later. Whoever you marry lives in the farmhouse, walks to work, and does one chore each night (waters 20 beds, fills troughs, pets the animals, wood, or breakfast). One villager can only marry one farmer. The others stay at five hearts.
   - Three new goals (scene, date, wed). Old saves load.
 
-**Tested automatically:** everything from before (`tools/test.mjs`), and in the new `tools/village-test.mjs`: 44 different portraits, all tastes, shops and scenes name real things, nobody's daily walk crosses water or a wall (married or not, rain or festival dates, minute by minute), every door can be reached, stories count once, heart limits, bouquet, pendant, engagement, wedding, chores, one spouse each, profile, saving, old and broken saves. Co-op: a visitor hears their own story, gets engaged, and both see the spouse at the farmhouse. By eye: both banks by day, evening and winter, the talking, story, wedding and profile pages.
+**Tested automatically:** everything from before (`tools/test.mjs`), and in the new `tools/village-test.mjs`: 104 different portraits, all tastes, shops and scenes name real things, nobody's daily walk crosses water or a wall (married or not, rain or festival dates, minute by minute), every door can be reached, stories count once, heart limits, bouquet, pendant, engagement, wedding, chores, one spouse each, profile, saving, old and broken saves. Co-op: a visitor hears their own story, gets engaged, and both see the spouse at the farmhouse. By eye: both banks by day, evening and winter, the talking, story, wedding and profile pages.
 
 In the new `tools/rooms-test.mjs`: no furniture overlaps or is out of reach in any room, size of house or marriage; in and out of all eleven doors; locks at night; who works indoors in sun and rain; counter, stove, mirror, bookcase, bed; waking up indoors; saving indoors. By eye: all rooms, and the portraits calm, happy and sad.
 
-In the new `tools/story-test.mjs` (two halves can run side by side: `- opening` and `- story`): the opening to its end and skipped, nobody can walk or open menus in it, all 15 parts, the finale, saving, old saves. Co-op: a visitor moves the story on for both, both see the finale. The story test fills in items, coins and counts by itself, so it says nothing about how long the story takes.
+In the new `tools/story-test.mjs` (two halves can run side by side: `- opening` and `- story`): the opening to its end and skipped, nobody can walk or open menus in it, all 21 parts, the finale and the supper, saving, old saves. Co-op: a visitor moves the story on for both, both see the finale. The story test fills in items, coins and counts by itself, so it says nothing about how long the story takes.
 
-**Not tested:** how the music sounds to a person (only its loudness and gaps were measured), prices of wool and goat cheese in real play, the story at a normal pace, a cutscene with a real controller, how fast the richer village runs on a slow computer, two players together inside one room, a whole year of play, the pace of courting in real play, the new pages with a real controller. Prices and points are first guesses.
+Also in `tools/village-test.mjs`: arrivals, every lock on Hazel's secret, her wedding, the secret word, a second wedding, the limit of four, parting from one of two, and broken saves with several spouses.
+
+**Not tested:** several spouses in a shared farm with two real players, chapter 6 at a normal pace, how the music sounds to a person (only its loudness and gaps were measured), prices of wool and goat cheese in real play, the story at a normal pace, a cutscene with a real controller, how fast the richer village runs on a slow computer, two players together inside one room, a whole year of play, the pace of courting in real play, the new pages with a real controller. Prices and points are first guesses.
 
 ### Known problems
 
@@ -88,7 +98,7 @@ In the new `tools/story-test.mjs` (two halves can run side by side: `- opening` 
 2. Play a season or two by hand: pace of money and hearts, whether festivals are too easy, whether cooking is worth it.
 3. The rest of phase 8:
    - Walk-in barn and coop; choosing and moving your own furniture.
-   - More of the village: a school, the beach.
+   - More of the village: the beach.
    - More animation, balancing, save testing.
    - A greenhouse, pigs, a grain mill, something to make from wool.
 

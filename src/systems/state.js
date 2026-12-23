@@ -4,7 +4,7 @@
 const SAVE_V = 2, INV_SLOTS = 30, HOTBAR = 10, MAX_ENERGY = 100, CAN_SIZE = 20;
 let S = null, P = null, myPid = '';
 function newFarmer(name, look, seeds) {
-  const f = { name, look, wear: { ...FIRST_WEAR[look & 3] }, owned: [], dressed: 0, inv: new Array(INV_SLOTS).fill(null), sel: 0, energy: MAX_ENERGY, water: CAN_SIZE, tools: { hoe: 0, can: 0, axe: 0, pickaxe: 0 }, friends: {}, fish: 0, mined: 0, slain: 0, armed: 0, fest: {}, dating: {}, promise: null, spouse: '', wed: 0, x: PLACE.start.x * TILE + 16, y: PLACE.start.y * TILE + 10 + look * 4, dir: 'down' };
+  const f = { name, look, wear: { ...FIRST_WEAR[look & 3] }, owned: [], dressed: 0, inv: new Array(INV_SLOTS).fill(null), sel: 0, energy: MAX_ENERGY, water: CAN_SIZE, tools: { hoe: 0, can: 0, axe: 0, pickaxe: 0 }, friends: {}, fish: 0, mined: 0, slain: 0, armed: 0, fest: {}, dating: {}, promise: null, spouse: '', wed: 0, more: [], open: 0, x: PLACE.start.x * TILE + 16, y: PLACE.start.y * TILE + 10 + look * 4, dir: 'down' };
   ['hoe', 'can', 'axe', 'pickaxe'].forEach((id, i) => { f.inv[i] = { id, n: 1, q: 0 }; });
   f.inv[4] = { id: 'turnip_seed', n: seeds, q: 0 };
   return f;

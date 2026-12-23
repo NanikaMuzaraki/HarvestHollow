@@ -17,6 +17,8 @@ const ROOMS = {
   cottage: { w: 9, h: 6, floor: 'wood', wall: 'steel', work: [4, 2, 'down'], home: [7, 2, 'down'], items: [['wheel', 2, -1], ['window', 4, -1], ['painting', 7, -1, 'sea'], ['bed1', 0, 0, 'steel'], ['seachest', 1, 0], ['shipshelf', 2, 0], ['globe', 4, 0], ['fireplace', 5, 0], ['telescope', 8, 0], ['counter3', 3, 3, 'steel'], ['rugs', 6, 2, 'steel'], ['armchair', 8, 3, 'red'], ['barrel', 0, 3], ['seachest', 0, 5], ['lamp', 8, 5]] },
   // Five beds side by side: the people of src/data/newcomers.js
   lodge: { w: 15, h: 8, floor: 'wood', wall: 'green', home: [13, 2, 'down'], items: [['window', 1, -1], ['painting', 7, -1, 'hill'], ['window', 10, -1], ['painting', 13, -1, 'sea'], ['bed1', 0, 0, 'straw'], ['flowerstand', 1, 0, 'straw'], ['bed1', 3, 0, 'green'], ['fireplace', 4, 0], ['bed1', 6, 0, 'steel'], ['lamp', 7, 0], ['bookcase', 8, 0], ['bed1', 10, 0, 'teal'], ['tallplant', 11, 0], ['bed1', 12, 0, 'red'], ['dresser', 13, 0], ['desk', 0, 4, 'book'], ['rug', 5, 3, 'green'], ['table', 5, 5, 'stew'], ['chair', 4, 5], ['chair', 7, 5], ['sofa', 10, 4, 'red'], ['round', 12, 4, 'tea'], ['plant', 0, 7], ['crates', 13, 7], ['stove', 14, 3]] },
+  // The old school: a clock workshop, a classroom, and four beds along the back wall for the people of src/data/arrivals.js
+  school: { w: 15, h: 8, floor: 'wood', wall: 'orange', home: [1, 2, 'down'], items: [['window', 2, -1], ['plans', 5, -1], ['window', 8, -1], ['painting', 12, -1, 'sea'], ['bed1', 0, 0, 'straw'], ['clock', 1, 0], ['clock', 2, 0], ['bed1', 3, 0, 'red'], ['bookcase', 4, 0], ['bed1', 6, 0, 'orange'], ['dresser', 7, 0], ['bed1', 9, 0, 'teal'], ['tallplant', 10, 0], ['kitchen', 11, 0], ['stove', 13, 0], ['plant', 14, 0], ['workbench', 0, 4], ['clock', 0, 6], ['desk', 8, 3, 'book'], ['globe', 10, 3], ['rugs', 3, 5, 'orange'], ['longtable', 8, 5], ['stool', 8, 6], ['stool', 9, 6], ['stool', 10, 6], ['stool', 11, 6], ['table', 12, 3, 'stew'], ['chair', 14, 3], ['plant', 0, 7], ['lamp', 14, 7]] },
   hall: { w: 15, h: 8, floor: 'wood', wall: 'teal', items: [] }
 };
 const HOOKS = c => [1, 4, 10, 13].map(x => ['hooks', x, -1, c]);
@@ -32,7 +34,7 @@ const HOUSE_ROOMS = [
   { w: 15, h: 8, items: [['window', 1, -1], ['painting', 6, -1, 'hill'], ['window', 11, -1], ['bed', 0, 0, 'red'], ['lamp', 2, 0], ['dresser', 3, 0], ['bookcase', 5, 0], ['fireplace', 7, 0], ['clock', 9, 0], ['kitchen', 10, 0], ['stove', 12, 0], ['oven', 13, 0], ['rug', 5, 2, 'red'], ['sofa', 3, 3, 'teal'], ['armchair', 9, 3, 'teal'], ['table', 11, 3, 'stew'], ['chair', 10, 3], ['chair', 13, 3], ['plant', 0, 7], ['tallplant', 14, 7]] }
 ];
 // What a husband or wife brings along, and where it goes: a corner for each farmer's other half
-const SPOUSE_THINGS = { mira: ['flowerstand', 'blossom'], theo: ['tank'], finn: ['workbench'], clara: ['desk', 'book'], luna: ['bookcase'], jasper: ['piano'], cassian: ['desk', 'book'], vesper: ['piano'], kai: ['crates'], poppy: ['flowerstand', 'straw'], noor: ['flowerstand', 'purple'], ash: ['telescope'] }, SPOUSE_CORNER = [[0, 4], [3, 6], [10, 6], [12, 6]], SPOUSE_SPOT = [[5, 1, 'down'], [3, 1, 'down'], [6, 1, 'down'], [4, 1, 'down']];
+const SPOUSE_THINGS = { mira: ['flowerstand', 'blossom'], theo: ['tank'], finn: ['workbench'], clara: ['desk', 'book'], luna: ['bookcase'], jasper: ['piano'], cassian: ['desk', 'book'], vesper: ['piano'], kai: ['crates'], poppy: ['flowerstand', 'straw'], noor: ['flowerstand', 'purple'], ash: ['telescope'], nia: ['crates'], imani: ['globe'], idris: ['barrel'], tobin: ['flowerstand', 'straw'], hazel: ['desk', 'book'] }, SPOUSE_CORNER = [[0, 4], [3, 6], [10, 6], [12, 6]], SPOUSE_SPOT = [[5, 1, 'down'], [3, 1, 'down'], [6, 1, 'down'], [4, 1, 'down']];
 const spousesHome = () => S && S.farmers ? Object.keys(VILLAGERS).filter(id => spouseOf(id)) : [];
 const ROOM_CACHE = new Map();
 // The room as it is now: where it lies, its furniture, and which tiles are taken
@@ -53,12 +55,12 @@ function roomSolid(x, y) {
 }
 // ---- doors ----
 const doorOf = name => name === 'house' ? [PLACE.door.x, PLACE.door.y + 1] : PLACE[name].door;      // the tile in front
-const lockedUp = name => name === 'hall' ? hallStage() < 1 : name !== 'house' && (S.min >= 1320 || S.min < 360);
+const lockedUp = name => name === 'hall' ? hallStage() < 1 : name === 'school' && !arrived('bram') || name !== 'house' && (S.min >= 1320 || S.min < 360);
 const insideSpot = name => { const r = roomPlan(name); return roomXY(name, [r.dx, r.h - 1, 'up']); };
 const Door = {
   fade: 0,
   through(to) { Object.assign(P, to); this.fade = 1; Me.go = 0; FX.list = []; Snd.play('door'); View.camera(P.x, P.y, 0); UI.dirty = true; },
-  enter(name) { if (lockedUp(name)) { UI.toast(name === 'hall' ? 'Boarded up, and locked. Hazel has the key' : 'The door is locked. Everybody is asleep'); return Snd.play('no'); } this.through(insideSpot(name)); },
+  enter(name) { if (lockedUp(name)) { UI.toast(name === 'hall' ? 'Boarded up, and locked. Hazel has the key' : name === 'school' && !arrived('bram') ? 'Locked. Nobody has taught here for years' : 'The door is locked. Everybody is asleep'); return Snd.play('no'); } this.through(insideSpot(name)); },
   leave() { const n = roomHere(); if (!n) return; const [x, y] = doorOf(n); this.through({ x: x * TILE + 8, y: y * TILE + 10, dir: 'down' }); },
   update(dt) { this.fade = Math.max(0, this.fade - dt * 3.5); const n = roomHere(); if (n && Math.floor((P.y - 3) / TILE) - roomPlan(n).fy >= roomPlan(n).h) this.leave(); }
 };
@@ -78,6 +80,6 @@ function roomTarget(x, y) {
   if (mine) { if (/^bed/.test(t)) return { text: 'Go to bed', act: 'bed' }; if (['stove', 'kitchen', 'oven'].includes(t)) return { text: 'Cook something', act: 'kitchen' }; if (t === 'dresser') return { text: 'Change clothes', act: 'door', go: () => UI.book('wear') }; }
   if (t === 'bookcase') return { text: 'Read a book', act: 'door', go: look('A book from the shelf', BOOKS[Math.floor(hash2(x, y, S.day) * BOOKS.length)]) };
   if (t === 'piano') return { text: 'Play the piano', act: 'door', go: () => Snd.play('piano') }; if (t === 'clock') return { text: 'Look at the clock', act: 'door', go: () => UI.toast(`It is ${clockText(S.min)}`) };
-  if (t === 'greatlantern') return { text: 'Look at the great lantern', act: 'door', go: look('The great lantern', ['The frame is bent and the glass is gone. Somebody took it apart, and could not put it back.', 'Mended, and ready. It only needs a flame, and somebody to light it for.', 'It burns steadily. There are eighteen lanterns on the wall now, and the newest hook has your name under it.'][hallStage() - 1] || '') };
+  if (t === 'greatlantern') return { text: 'Look at the great lantern', act: 'door', go: look('The great lantern', ['The frame is bent and the glass is gone. Somebody took it apart, and could not put it back.', 'Mended, and ready. It only needs a flame, and somebody to light it for.', 'It burns steadily. There is a lantern on every hook now, and one of the hooks has your name under it.'][hallStage() - 1] || '') };
   const l = LOOKS_AT[t]; return l ? { text: l[0], act: 'door', go: look(l[0].replace(/^(Look at|Look through|Smell|Spin) the (.)/, (m, v, c) => 'The ' + c), l[1][0]) } : null;
 }

@@ -23,22 +23,22 @@ const PLACE = {
   inn: { x: 61, y: 36, w: 7, h: 5, door: [64, 41] }, library: { x: 78, y: 37, w: 5, h: 4, door: [80, 41] }, bakery: { x: 86, y: 37, w: 5, h: 4, door: [88, 41] }, cottage: { x: 93, y: 37, w: 5, h: 4, door: [95, 41] },
   vbridge: { x: 72, y: 32, w: 2, h: 5 }, southSign: { x: 74, y: 37 }, lake: { x: 85, y: 51.5, rx: 6.5, ry: 2.8 }, cat: { x: 90, y: 43 },
   // The hall in the middle of it all (hall0: boarded up), and the lodge
-  hall: { x: 71, y: 7, w: 7, h: 5, door: [74, 12] }, hall0: { x: 71, y: 7, w: 7, h: 5 }, lodge: { x: 77, y: 22, w: 5, h: 4, door: [79, 26] },
+  hall: { x: 71, y: 7, w: 7, h: 5, door: [74, 12] }, hall0: { x: 71, y: 7, w: 7, h: 5 }, school: { x: 92, y: 22, w: 5, h: 4, door: [94, 26] }, lodge: { x: 77, y: 22, w: 5, h: 4, door: [79, 26] },
   // The forest. cave: the mine entrance, entered from the tile in front (door)
   forestSign: { x: 28, y: 44 }, cave: { x: 43, y: 64, w: 5, h: 3, door: [45, 67] }, forestPond: { x: 11, y: 59, rx: 4.3, ry: 3 }
 };
-const VILLAGE_HOUSES = ['hazel', 'clinic', 'flowers', 'lumber', 'forge', 'tackle', 'inn', 'library', 'bakery', 'cottage', 'lodge', 'hall'];
+const VILLAGE_HOUSES = ['hazel', 'clinic', 'flowers', 'lumber', 'forge', 'tackle', 'inn', 'library', 'bakery', 'cottage', 'lodge', 'hall', 'school'];
 // Things that stand about in the village. w and h in tiles; all of them block the way. How they look is in src/art/southbank.js
 const PROPS = [
   { t: 'bench', x: 75, y: 14, w: 2 }, { t: 'bench', x: 80, y: 16, w: 2 }, { t: 'cart', x: 82, y: 14, w: 2 }, { t: 'bed', x: 74, y: 21, w: 2 }, { t: 'bed', x: 82, y: 21, w: 2 }, { t: 'busstop', x: 59, y: 18, w: 2 }, { t: 'tripod', x: 68, y: 21 }, { t: 'teacart', x: 82, y: 17, w: 2 }, { t: 'hives', x: 82, y: 45, w: 2 },
   { t: 'wash', x: 65, y: 15, w: 3 }, { t: 'bed', x: 59, y: 14, w: 2 }, { t: 'bed', x: 62, y: 14, w: 2 }, { t: 'patch', x: 66, y: 22, w: 3, h: 2 }, { t: 'well', x: 68, y: 16, w: 2 },
   { t: 'bed', x: 86, y: 14, w: 2 }, { t: 'bed', x: 89, y: 14, w: 2 }, { t: 'logs', x: 93, y: 14, w: 2 }, { t: 'logs', x: 96, y: 15, w: 2 }, { t: 'barrel', x: 64, y: 25 }, { t: 'crates', x: 57, y: 24, w: 2 },
-  { t: 'rack', x: 92, y: 24, w: 2 }, { t: 'boat', x: 94, y: 29, w: 3 }, { t: 'barrel', x: 91, y: 25 }, { t: 'hay', x: 96, y: 23, w: 2 },
+  { t: 'boat', x: 94, y: 29, w: 3 }, { t: 'barrel', x: 91, y: 25 },
   { t: 'table', x: 61, y: 43, w: 2 }, { t: 'table', x: 65, y: 43, w: 2 }, { t: 'barrel', x: 60, y: 40 }, { t: 'barrel', x: 68, y: 40 }, { t: 'bed', x: 76, y: 40, w: 2 }, { t: 'crates', x: 84, y: 40, w: 2 },
   { t: 'pavilion', x: 62, y: 47, w: 5, h: 2 }, { t: 'bench', x: 78, y: 45, w: 2 }, { t: 'bench', x: 87, y: 45, w: 2 }, { t: 'bed', x: 69, y: 45, w: 2 }, { t: 'bed', x: 75, y: 45, w: 2 }, { t: 'bed', x: 69, y: 50, w: 2 }, { t: 'table', x: 75, y: 51, w: 2 }, { t: 'boat', x: 94, y: 52, w: 3 },
   // hedges, garden fences, market stands and the arch on the way to the bridge
   { t: 'hedge', x: 62, y: 18, w: 3 }, { t: 'hedge', x: 66, y: 18, w: 3 }, { t: 'hedge', x: 87, y: 18, w: 3 }, { t: 'hedge', x: 91, y: 18, w: 3 }, { t: 'hedge', x: 95, y: 18, w: 3 },
-  { t: 'picket', x: 65, y: 21, w: 3 }, { t: 'picket', x: 65, y: 24, w: 3 }, { t: 'picket', x: 92, y: 21, w: 3 }, { t: 'picket', x: 95, y: 21, w: 3 }, { t: 'picket', x: 79, y: 43, w: 3 }, { t: 'picket', x: 85, y: 43, w: 3 }, { t: 'picket', x: 94, y: 43, w: 3 },
+  { t: 'picket', x: 65, y: 21, w: 3 }, { t: 'picket', x: 65, y: 24, w: 3 }, { t: 'picket', x: 79, y: 43, w: 3 }, { t: 'picket', x: 85, y: 43, w: 3 }, { t: 'picket', x: 94, y: 43, w: 3 },
   { t: 'stand1', x: 86, y: 17, w: 2 }, { t: 'stand2', x: 90, y: 17, w: 2 }, { t: 'stand3', x: 94, y: 17, w: 2 }, { t: 'arch', x: 71, y: 29 }, { t: 'archfoot', x: 74, y: 29 },
   { t: 'bush', x: 64, y: 11 }, { t: 'bush', x: 70, y: 11 }, { t: 'bush', x: 91, y: 11 }, { t: 'bush', x: 85, y: 25 }, { t: 'bush', x: 83, y: 25 }, { t: 'bush', x: 91, y: 40 }, { t: 'bush', x: 98, y: 40 }, { t: 'bush', x: 60, y: 47 }, { t: 'bush', x: 68, y: 49 }
 ];

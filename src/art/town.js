@@ -2,7 +2,7 @@
 // Darken what is already painted, for shadows on walls
 const dusk = (p, x, y, w, h, k = .28) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const c = p.get(i, j); if (c) p.px(i, j, hexMix(c, INK, k)); } return p; };
 const leafOf = s => [RAMP.leaf, RAMP.leafSummer, RAMP.leafAutumn, RAMP.leafWinter][s];
-const houseExtra = h => h.startsWith('hall') ? 36 : 14;               // how much higher than its footprint and roof a building is painted
+const houseExtra = h => h.startsWith('hall') ? 36 : h === 'school' ? 27 : 14;               // how much higher than its footprint and roof a building is painted
 const WALLS = {
   plank: (p, x, y, w, h, r) => { plank(p, x, y, w, h, r); },
   timber: (p, x, y, w, h, r) => {                                       // plaster between dark beams
@@ -37,6 +37,7 @@ vhouseArt = (w, h, o, s, lit) => { const E = o.extra; return paint(w * 16 + 4, h
   const W = w * 16 + 4, B = h * 16 + 28 + E, top = 30 + E + (h > 4 ? 22 : 14), dx = W >> 1, Wd = RAMP.wood, R = o.roof, leaf = leafOf(s), big = w > 5, sh = o.shut;
   // the tower of the hall, behind the roof
   if (o.tower) { p.rect(dx - 11, 17, 22, E, RAMP.white[2]).rect(dx - 11, 17, 2, E, RAMP.white[3]).rect(dx + 8, 17, 3, E, RAMP.white[0]); for (let y = 20; y < E + 12; y += 4) p.rect(dx - 9, y, 17, 1, RAMP.white[1]); p.rect(dx - 7, 19, 14, 15, lit ? '#ffc85a' : INK).rect(dx - 6, 18, 12, 1, lit ? '#ffc85a' : INK).blob(dx, 26, 4.4, 5, RAMP.gold).rect(dx - 1, 31, 3, 2, RAMP.gold[0]).rect(dx - 13, 34, 26, 2, Wd[2]); for (let y = 0; y < 17; y++) { const q = 1 + Math.round(y * .8); p.rect(dx - q, 1 + y, q * 2, 1, y % 4 === 3 ? R[1] : R[2]).rect(dx - q, 1 + y, Math.max(1, q >> 1), 1, y % 4 === 3 ? R[2] : R[3]); } p.rect(dx - 15, 16, 30, 2, Wd[3]).rect(dx - 15, 18, 30, 1, Wd[0]).rect(dx - 1, 0, 2, 3, RAMP.gold[3]); if (s === 3) p.rect(dx - 5, 4, 10, 3, '#f4fbfb').rect(dx - 8, 8, 16, 2, '#f4fbfb'); }
+  if (o.clock) { const f = lit ? '#ffe9a8' : RAMP.white[4]; p.rect(dx - 7, 19, 14, 15, RAMP.white[2]).blob(dx, 26, 8, 8, RAMP.gold).blob(dx, 26, 6.6, 6.6, [f, f, f, f]); for (let i = 0; i < 12; i += 3) p.px(dx - .5 + Math.cos(i * Math.PI / 6) * 5.4, 25.5 + Math.sin(i * Math.PI / 6) * 5.4, INK); p.rect(dx - 1, 22, 1, 4, INK).rect(dx - 1, 25, 4, 1, INK); }
   WALLS[o.style](p, 5, top, W - 10, B - top - 3, o.wall);
   // stones at the foot
   for (let x = 4, i = 0; x < W - 4; i++) { const l = Math.min(5 + Math.floor(hash2(i, w, 3) * 5), W - 4 - x), c = RAMP.rock; p.rect(x, B - 6, l, 6, c[hash2(i, w, 4) > .5 ? 2 : 1]).rect(x, B - 6, l, 1, c[3]).rect(x + l - 1, B - 6, 1, 6, c[0]); x += l; }
@@ -61,7 +62,7 @@ vhouseArt = (w, h, o, s, lit) => { const E = o.extra; return paint(w * 16 + 4, h
   else shrub(p, W - 7, B - 5, 6.5, 6, s, o.bloom || RAMP.blossom);
   if (o.net) { for (let y = 0; y < 20; y += 3) for (let x = 0; x < 15; x += 3) p.px(5 + x + (y % 2), B - 26 + y, RAMP.cream[3]).px(6 + x, B - 25 + y, RAMP.cream[1]); p.blob(8, B - 5, 4, 4, RAMP.red).rect(5, B - 6, 7, 2, RAMP.white[3]); } else shrub(p, 7, B - 5, 6.5, 6, s, o.bloom || RAMP.blossom);
 }); };
-{ const K = RAMP, look = { hazel: { style: 'timber', shut: K.purple, ivy: -1, chimney: 1, bloom: K.purple }, clinic: { style: 'brick', shut: K.teal, roof: K.steel, bloom: K.white, flowers: 1 }, flowers: { style: 'plank', shut: K.green, ivy: 2, bloom: K.red }, lumber: { style: 'log' }, forge: { style: 'brick', roof: K.iron, shut: K.iron }, tackle: { style: 'plank', shut: K.teal }, inn: { style: 'timber', shut: K.red, ivy: 1, bloom: K.straw, flowers: 1 }, library: { style: 'stone', shut: K.purple, ivy: 1, bloom: K.purple }, bakery: { style: 'timber', wall: K.blossom, shut: K.orange, flowers: 1, roof: K.copper, bloom: K.straw }, cottage: { style: 'plank', shut: K.steel, chimney: 1 }, lodge: { style: 'log', wall: K.straw, shut: K.green, bloom: K.red }, hall: { style: 'timber', shut: K.teal, tower: 1, bloom: K.straw }, hall0: { style: 'timber', tower: 1 } };
+{ const K = RAMP, look = { hazel: { style: 'timber', shut: K.purple, ivy: -1, chimney: 1, bloom: K.purple }, clinic: { style: 'brick', shut: K.teal, roof: K.steel, bloom: K.white, flowers: 1 }, flowers: { style: 'plank', shut: K.green, ivy: 2, bloom: K.red }, lumber: { style: 'log' }, forge: { style: 'brick', roof: K.iron, shut: K.iron }, tackle: { style: 'plank', shut: K.teal }, inn: { style: 'timber', shut: K.red, ivy: 1, bloom: K.straw, flowers: 1 }, library: { style: 'stone', shut: K.purple, ivy: 1, bloom: K.purple }, bakery: { style: 'timber', wall: K.blossom, shut: K.orange, flowers: 1, roof: K.copper, bloom: K.straw }, cottage: { style: 'plank', shut: K.steel, chimney: 1 }, lodge: { style: 'log', wall: K.straw, shut: K.green, bloom: K.red }, hall: { style: 'timber', shut: K.teal, tower: 1, bloom: K.straw }, hall0: { style: 'timber', tower: 1 }, school: { style: 'brick', wall: K.orange, shut: K.green, tower: 1, clock: 1, flowers: 1, bloom: K.straw } };
   for (const h in look) Object.assign(HOUSE_LOOK[h], look[h], { extra: houseExtra(h) }); delete HOUSE_LOOK.lodge.awning; }
 
 // ---- the fountain: two bowls, falling water, flowers round the foot ----

@@ -38,6 +38,7 @@ const COMMANDS = {
   scene: (id, n, a) => Object.hasOwn(SCENES, id) && int(n, 9) && int(a, 3) && watchScene(id, n, a),
   tale: (n, a) => int(n, STORY.length) && int(a, 3) && tellStory(n, a),
   bouquet: id => Object.hasOwn(VILLAGERS, id) && giveBouquet(id),
+  hearth: w => typeof w === 'string' && w.length <= 40 && openHearth(w),
   part: id => Object.hasOwn(VILLAGERS, id) && partWays(id),
   propose: id => Object.hasOwn(VILLAGERS, id) && propose(id),
   fish: (x, y, id, q) => tileOK(x, y) && (id === '' || Object.hasOwn(FISH, id)) && landFish(x, y, id, q),
