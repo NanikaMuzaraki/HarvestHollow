@@ -87,7 +87,7 @@ const UI = {
     $('#hotbar').dataset.lb = Pad.active ? Pad.name('lb') : ''; $('#hotbar').dataset.rb = Pad.active ? Pad.name('rb') : '';
     this.put('#hotbar', P.inv.slice(0, HOTBAR).map((q, i) => slotHTML(q, 'hot', i, i === P.sel ? 'on' : '').replace('</button>', `<u>${(i + 1) % 10}</u></button>`)).join(''));
     const sp = storyPart(), g = currentGoal(), n = g && Math.min(g.now(S), g.max); this.put('#goal', (g ? `<b>${esc(g.text)}</b>${g.max > 1 ? `<em>${n}/${g.max}</em>` : ''}<p>${esc(g.hint)}</p>` : '') + (sp ? `<p class="tale"><img class="px" src="${Art.url.lantern}" alt="Story:"> ${esc(sp.task)}${sp.stat ? ` (${storyStat(sp)}/${sp.stat[2]})` : ''}</p>` : '')); $('#goal').hidden = !g && !sp;
-    const inn = Me.inBed(); $('#bedbar').hidden = !inn; if (inn) this.put('#bedbar', `<b>Tucked in</b><span>${Object.keys(S.beds).length} of ${Co.present().length} farmers are in bed. The night starts when everyone is.</span><button data-do="getup">Get up again</button>`);
+    const inn = Me.inBed(); $('#bedbar').hidden = !inn; if (inn) this.put('#bedbar', `<b>Tucked in${P.spouse && villagerAt(P.spouse).asleep ? ` beside ${VILLAGERS[P.spouse].name}` : ''}</b><span>${Object.keys(S.beds).length} of ${Co.present().length} farmers are in bed. The night starts when everyone is.</span><button data-do="getup">Get up again</button>`);
     this.put('#party', Net.status === 'in' ? [myPid, ...[...Co.mates.values()].map(m => m.pid)].filter(p => S.farmers[p]).map(p => `<span><i style="background:${LOOKS[S.farmers[p].look & 3].tag}"></i>${esc(S.farmers[p].name)}${p in S.beds ? ' (in bed)' : ''}</span>`).join('') : '');
   },
   names() {                                                    // name tags over the other farmers

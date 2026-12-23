@@ -28,7 +28,7 @@ const Co = {
     let m = this.mates.get(id);
     if (!m || !m.pid) {
       const used = this.present(); let pid = p.pid; while (used.includes(pid)) pid += 'b';
-      if (!S.farmers[pid]) { const looks = Object.values(S.farmers).map(f => f.look), look = [0, 1, 2, 3].find(l => !looks.includes(l)); S.farmers[pid] = newFarmer(p.name, look === undefined ? used.length % 4 : look, 5); putOn(S.farmers[pid], p.hi && p.hi.outfit); }
+      if (!S.farmers[pid]) { const looks = Object.values(S.farmers).map(f => f.look), look = [0, 1, 2, 3].find(l => !looks.includes(l)); S.farmers[pid] = newFarmer(p.name, look === undefined ? used.length % 4 : look, 5); putOn(S.farmers[pid], p.hi && p.hi.outfit); const i = settle(S.farmers[pid], S, used); S.farmers[pid].name = p.name; UI.toast(`${homeTitle(i)} is ready, ${['', 'in the north-east', 'in the south-east', 'by the pond'][i]}`, 'good'); }
       S.farmers[pid].name = p.name; m = this.mate(id); m.pid = pid; this.dirty = true;
     }
     this.flush(); Net.send('go', { s: JSON.stringify(S), pid: m.pid, rev: this.rev, c: minuteCarry }, id);
@@ -97,7 +97,7 @@ const Co = {
   event([what, ...a]) {
     if (what === 'sfx') { const [name, x, y] = a; if (x == null || (!Mine.floor && Math.hypot(P.x - x, P.y - y) < 190)) Snd.play(String(name)); }
     else if (what === 'fx') { if (!Mine.floor) FX.make(...a); } else if (what === 'toast') UI.toast(String(a[0]), a[1]); else if (what === 'gain') { if (ITEMS[a[0].id]) UI.gain(a[0]); }
-    else if (what === 'goal') UI.goal(a[0]); else if (what === 'cut') { if (['finale', 'feast'].includes(a[0])) Cut.next = a[0]; } else if (what === 'day') { Object.assign(P, morningSpot(Object.keys(S.farmers).indexOf(myPid))); Game.morning(a[0]); }
+    else if (what === 'goal') UI.goal(a[0]); else if (what === 'cut') { if (['finale', 'feast'].includes(a[0])) Cut.next = a[0]; } else if (what === 'day') { Object.assign(P, morningSpot(P)); Game.morning(a[0]); }
   },
   move(dt) {                                                  // glide the others towards where they last said they were
     for (const m of this.mates.values()) { const t = 1 - Math.exp(-dt * 14); m.x = lerp(m.x, m.tx, t); m.y = lerp(m.y, m.ty, t); const was = Math.floor(m.step) % 4; m.step += m.walk ? dt * STRIDE : 0; if (!m.walk) m.step = 0; else if (was !== 2 && Math.floor(m.step) % 4 === 2 && (m.z || 0) === Mine.floor && Math.hypot(m.x - P.x, m.y - P.y) < 200) footfall(m.x, m.y); m.swing = Math.max(0, m.swing - dt); }

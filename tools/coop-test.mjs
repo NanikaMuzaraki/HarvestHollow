@@ -10,7 +10,7 @@ const stand = async (p, x, y, dir) => { await p.eval(`P.x = ${x} * TILE + 8; P.y
 const farm = `JSON.stringify([S.id, S.day, S.coins, S.weather, S.next, S.coop, S.barn, S.bridge, S.goals, S.stats, S.bin, Object.entries(S.soil).sort(), Object.entries(S.objs).sort(), Object.entries(S.farmers).sort().map(([k, f]) => [k, f.name, f.look, f.inv, f.energy, f.water, f.tools])].map(v => v), (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)`;
 const agree = async (p, q) => { for (let i = 0; i < 40; i++) { const [x, y] = await Promise.all([p.eval(farm), q.eval(farm)]); if (x === y) return true; await sleep(100); } return false; };
 const join2 = async (p, code) => { await tap(p, '#menu [data-do=friends]'); await p.eval(`document.querySelector('#code').value = '${code}'`); await tap(p, '[data-do=join]'); return until(p, 'Game.on', 45000); };
-const bed = async p => { await stand(p, 2, 79, 'left'); await p.key('KeyE'); await sleep(80); await tap(p, '[data-do=sleep]'); };
+const bed = async p => { const [x, y] = await p.eval(`(m => [Math.floor(m.x / TILE), Math.floor((m.y - 3) / TILE)])(morningSpot(P))`); await stand(p, x, y, 'left'); await p.key('KeyE'); await sleep(80); await tap(p, '[data-do=sleep]'); };
 try {
   const h = await b.page(url, 1100, 620, true), g = await b.page(url, 1100, 620, true);
   check('two different players', await h.eval('homePid') !== await g.eval('homePid'));
@@ -20,6 +20,7 @@ try {
   let t = Date.now(); if (!await join2(g, code)) throw new Error('Birch could not join: ' + await g.eval('Net.note')); console.log(`     joined after ${((Date.now() - t) / 1000).toFixed(1)} s`);
   check('the visitor is not the leader', await g.eval('Co.guest()') && await h.eval('Net.isHost')); check('both have the same farm', await agree(h, g)); check('the visitor arrives in their own clothes', await h.eval(`(f => f.wear.hat === 'cat' && f.wear.hair === 'mint' && f.wear.extra === 'glasses' && f.owned.includes('hat.cat'))(S.farmers[[...Co.mates.values()][0].pid])`) && await g.eval(`P.wear.hat === 'cat'`));
   await g.key('KeyO'); await tap(g, '[data-part=hat][data-id=bow]'); await g.eval(`S.coins = 300; UI.dirty = true`); await sleep(150); await tap(g, '[data-do=buyWear]'); check('a visitor buys with the shared coins, and the leader sees it', await until(h, `S.coins === 150 && Object.values(S.farmers).some(f => f.wear.hat === 'bow')`), await h.eval('S.coins')); await g.key('Escape'); await h.eval(`S.coins = 300; Co.dirty = true`); await until(g, 'S.coins === 300');
+  check('the visitor has a house of their own, and starts at its door', await g.eval(`P.home === 1 && homeStands(1) && !homeStands(2)`) && await h.eval(`P.home === 0 && homeStands(1) && homeWall(46, 10) && Object.values(S.farmers)[1].home === 1`)); if (shots) await g.shot(join(shots, 'coop-house.png'));
   check('two farmers with different looks', await h.eval(`(f => f.length === 2 && f[0].look !== f[1].look)(Object.values(S.farmers))`));
 
   // ---- both work ----
@@ -63,20 +64,20 @@ try {
   await g.eval('Mine.leave()'); check('and back up', await until(h, `[...Co.mates.values()].every(m => !m.z)`));
 
   // ---- stories, courting and a wedding ----
-  await h.eval(`S.min = 720; S.weather = 'sun'; S.house = 2; (f => { f.friends.luna = { p: 1000, talk: 0, gift: 0, wk: 0, gifts: 0, got: 1, said: '', seen: 0 }; f.dating = { luna: 1 }; addTo(f.inv, 'pendant', 1); })(S.farmers['${birch}']); Co.dirty = true`); await until(g, `countOf('pendant') === 1`);
+  await h.eval(`S.min = 720; S.weather = 'sun'; S.cabins[0] = 2; (f => { f.friends.luna = { p: 1000, talk: 0, gift: 0, wk: 0, gifts: 0, got: 1, said: '', seen: 0 }; f.dating = { luna: 1 }; addTo(f.inv, 'pendant', 1); })(S.farmers['${birch}']); Co.dirty = true`); await until(g, `countOf('pendant') === 1`);
   await stand(g, ...await g.eval(`(() => { const r = roomPlan('library'); return [r.ox + r.work[0], r.fy + r.work[1] + 2]; })()`), 'up'); await g.key('KeyE'); await sleep(300); await tap(g, '[data-do=scene]'); await tap(g, '[data-do=more]'); await tap(g, '[data-do=more]'); await tap(g, '[data-do=answer]');
   check('a visitor hears a story of their own', await until(h, `S.farmers['${birch}'].friends.luna.seen === 1 && !P.friends.luna`)); await g.key('Escape'); await g.key('KeyE'); await sleep(300); await tap(g, '[data-do=propose]');
   check('a visitor gets engaged, and only they do', await until(h, `S.farmers['${birch}'].promise?.id === 'luna' && !P.promise`) && await until(g, `P.promise?.id === 'luna'`)); await g.key('Escape');
   await h.eval(`(f => { f.promise = null; f.spouse = 'luna'; })(S.farmers['${birch}']); Co.dirty = true`); await until(g, `P.spouse === 'luna'`);
-  check('both see her at the farmhouse in the morning', await h.eval(`villagerAt('luna', 480).spot === 'farm' && villagerAt('luna', 480).x`) === await g.eval(`villagerAt('luna', 480).x`)); check('the leader cannot court her now', await h.eval(`promisedTo('luna') || spouseOf('luna') ? 1 : 0`) === 1);
+  check('both see her at the visitor\'s house in the morning', await h.eval(`villagerAt('luna', 480).spot === 'farm' && villagerAt('luna', 480).x`) === await g.eval(`villagerAt('luna', 480).x`)); check('the leader cannot court her now', await h.eval(`promisedTo('luna') || spouseOf('luna') ? 1 : 0`) === 1);
   await h.eval(`S.coins += 4000; Co.dirty = true`); await sleep(400); const purse = await h.eval('S.coins'); await g.eval(`(() => { const v = villagerAt('hazel'); P.x = v.x; P.y = v.y + 12; View.camera(P.x, P.y, 0); })()`); await until(h, `nearVillager('hazel', S.farmers['${birch}'])`); await g.eval(`run('part', 'luna')`);
   check('a visitor separates, and the farm pays Hazel', await until(h, `S.farmers['${birch}'].spouse === '' && S.coins === ${purse} - PART_COST`) && await until(g, `P.spouse === ''`));
   const herd = await h.eval('S.barn.cows.length'); await g.eval(`run('buycow', 'sheep')`); check('a visitor buys a sheep for the farm', await until(h, `S.barn.cows.length === ${herd} + 1 && S.barn.cows[${herd}].kind === 'sheep'`) && await until(g, `S.barn.cows[${herd}]?.kind === 'sheep'`));
 
   // ---- the kitchen and a festival ----
-  await h.eval(`S.house = 1; S.min = 700; addTo(S.farmers['${birch}'].inv, 'egg', 1); Co.dirty = true`); await until(g, `S.house === 1 && countOf('egg') >= 1`);
-  await stand(g, 2, 79, 'left'); await until(h, `Math.abs(S.farmers['${birch}'].y - (79 * TILE + 12)) < 4`);
-  await g.eval(`run('cook', 'fried_egg')`); check('a visitor cooks in the farmhouse kitchen', await until(h, `countOf('fried_egg', S.farmers['${birch}'].inv) === 1 && S.stats.cooked === 1`) && await until(g, `countOf('fried_egg') === 1`));
+  await h.eval(`S.cabins[0] = 1; S.min = 700; addTo(S.farmers['${birch}'].inv, 'egg', 1); Co.dirty = true`); await until(g, `S.cabins[0] === 1 && countOf('egg') >= 1`);
+  await g.eval(`Object.assign(P, bedSide(1)); View.camera(P.x, P.y, 0)`); await sleep(250); await until(h, `roomHere(S.farmers['${birch}']) === 'house1'`);
+  await g.eval(`run('cook', 'fried_egg')`); check('a visitor cooks in their own kitchen', await until(h, `countOf('fried_egg', S.farmers['${birch}'].inv) === 1 && S.stats.cooked === 1`) && await until(g, `countOf('fried_egg') === 1`));
   const d0 = await h.eval('S.day'); await h.eval(`S.day = 12; S.min = 700; addTo(S.farmers['${birch}'].inv, 'morel', 1); Co.dirty = true`); await until(g, `S.day === 12 && countOf('morel') >= 1`);
   check('both see the festival crowd in the same place', await g.eval(`!!festivalNow() && Math.floor(villagerAt('hazel').x / TILE) === 78`) && await h.eval(`Math.floor(villagerAt('hazel').x / TILE) === 78`));
   await stand(g, 78, 19, 'up'); await until(h, `Math.abs(S.farmers['${birch}'].x - (78 * TILE + 8)) < 4`);
@@ -97,7 +98,7 @@ try {
   // ---- nights ----
   await bed(h); await sleep(500); check('one in bed does not end the day', await h.eval('S.day') === 1 && await h.eval('Me.inBed()') && await g.eval(`Object.keys(S.beds).length`) === 1); if (shots) await h.shot(join(shots, 'coop-bed.png'));
   await bed(g); check('the night starts when both are in bed', await until(h, `S.day === 2 && UI.panel === 'morning'`) && await until(g, `S.day === 2 && UI.panel === 'morning'`)); await sleep(500);
-  for (const p of [h, g]) await tap(p, '#panel [data-do=close]'); check('the crops grew for both', await g.eval('soilAt(20, 12).crop.age') === 1 && await agree(h, g));
+  check('each wakes up in their own house', await h.eval(`roomHere() === 'house'`) && await g.eval(`roomHere() === 'house1'`)); for (const p of [h, g]) await tap(p, '#panel [data-do=close]'); check('the crops grew for both', await g.eval('soilAt(20, 12).crop.age') === 1 && await agree(h, g));
 
   // ---- a reload and coming back ----
   const seeds = await g.eval(`countOf('turnip_seed')`); await g.eval('location.reload()'); check('the leader notices someone leaving', await until(h, 'Net.people.size === 0', 20000)); await sleep(1500);

@@ -192,9 +192,9 @@ const View = {
       }
     }
     for (const f of FENCES) img(Art.fence[f.k], f.x * 16, f.y * 16 - 10, f.y * 16 + 13);
-    const Q = PLACE.house, C = PLACE.coop, K = PLACE.stall, N = PLACE.bin, B = PLACE.barn;
+    const C = PLACE.coop, K = PLACE.stall, N = PLACE.bin, B = PLACE.barn;
     img(S.barn.built ? Art.barn[s][lit] : Art.barnRuin, B.x * 16 - 2, B.y * 16 - 33, B.y * 16 + 46);
-    img(Art.house[clamp(S.house || 0, 0, 2)][s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
+    HOME_AT.forEach((Q, i) => { if (homeStands(i)) img(Art.homes[i][homeLv(i)][s][lit], Q.x * 16 - 2, Q.y * 16 - 32, Q.y * 16 + 62); }); img(S.coop.built ? Art.coop[s][lit] : Art.ruin, C.x * 16 - 2, C.y * 16 - 17, C.y * 16 + 46); img(Art.bin, N.x * 16 - 1, N.y * 16 - 9, N.y * 16 + 14);
     img(Art.stallBack, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 1); if (shopOpen()) img(Art.elaras[time % 5.1 < .14 ? 2 : time % 2 < 1 ? 0 : 1], K.x * 16 + 14, K.y * 16 - 22, K.y * 16 + 2); img(Art.stall, K.x * 16 - 4, K.y * 16 - 41, K.y * 16 + 14);
     for (const q of [PLACE.bridgeSign, PLACE.roadSign, PLACE.villageSign, PLACE.forestSign, PLACE.southSign]) img(Art.sign, q.x * 16 - 1, q.y * 16 - 7, q.y * 16 + 13);
     const Cv = PLACE.cave; img(Art.cave, Cv.x * 16 - 2, Cv.y * 16 - 32, (Cv.y + Cv.h) * 16);
@@ -285,7 +285,7 @@ const View = {
     if (night) {
       d.globalCompositeOperation = 'lighter';
       const glow = (x, y, r, a) => { x -= this.cx; y -= this.cy; if (x < -r || y < -r || x > W + r || y > H + r) return; const q = d.createRadialGradient(x, y, 2, x, y, r); q.addColorStop(0, `rgba(255,190,110,${a})`); q.addColorStop(1, 'rgba(255,150,80,0)'); d.fillStyle = q; d.fillRect(x - r, y - r, r * 2, r * 2); };
-      const h = PLACE.house, c = PLACE.coop; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
+      const c = PLACE.coop; HOME_AT.forEach((h, i) => { if (!homeStands(i)) return; glow(h.x * 16 + 17, h.y * 16 + 46, 46, .8); glow(h.x * 16 + 71, h.y * 16 + 46, 58, .85); glow(h.x * 16 + 40, h.y * 16 + 50, 50, .8); }); if (S.coop.built) glow(c.x * 16 + 38, c.y * 16 + 40, 44, .7); const b = PLACE.barn; if (S.barn.built) { glow(b.x * 16 + 14, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 65, b.y * 16 + 26, 34, .6); glow(b.x * 16 + 40, b.y * 16, 30, .55); }
       if (hallLit()) { const q = PLACE.hall; glow((q.x + 3.5) * 16, (q.y + 4) * 16, 170, 1); }
       for (const h of VILLAGE_HOUSES) { if (h === 'hall' && !hallLit()) continue; const r = PLACE[h]; glow(r.x * 16 + 16, (r.y + r.h) * 16 - 16, 30, .6); glow((r.x + r.w) * 16 - 18, (r.y + r.h) * 16 - 16, 30, .6); }
       for (const q of PLACE.lamps) glow(q.x * 16 + 8, q.y * 16 - 10, 46, .75);

@@ -4,12 +4,13 @@
 const isKind = (k, id) => k === 'fish' ? Object.hasOwn(FISH, id) : k === 'forage' ? FORAGE.flat().includes(id) : k === id;
 const haveFor = (k, f = P) => f.inv.reduce((a, s) => a + (s && isKind(k, s.id) ? s.n : 0), 0);
 const dishKnown = (id, f = P) => { const d = DISHES[id]; return !d.from || hearts(d.from[0], f) >= d.from[1]; };
-const canCook = (id, f = P) => { const d = DISHES[id]; return (S.house || 0) >= d.lvl && dishKnown(id, f) && Object.entries(d.needs).every(([k, n]) => haveFor(k, f) >= n); };
-const nearHome = (f = P) => roomHere(f) === 'house';
+const canCook = (id, f = P) => { const d = DISHES[id]; return stoveLv(f) >= d.lvl && dishKnown(id, f) && Object.entries(d.needs).every(([k, n]) => haveFor(k, f) >= n); };
+const nearHome = (f = P) => HOMES.includes(roomHere(f));
+const stoveLv = (f = P) => nearHome(f) ? homeLv(HOMES.indexOf(roomHere(f))) : myLv(f);      // the kitchen you stand in, or your own
 function takeKind(k, n) { for (let i = 0; i < P.inv.length && n > 0; i++) { const s = P.inv[i]; if (s && isKind(k, s.id)) { const m = Math.min(n, s.n); s.n -= m; n -= m; if (!s.n) P.inv[i] = null; } } }
 function cook(id) {
   const d = DISHES[id]; if (!d || !nearHome()) return false;
-  if ((S.house || 0) < d.lvl) { Hook.toast(d.lvl === 1 ? 'The farmhouse has no kitchen yet. Finn can build one' : 'That needs an oven. Finn can build one'); return false; }
+  if (stoveLv() < d.lvl) { Hook.toast(d.lvl === 1 ? 'This house has no kitchen yet. Finn can build one' : 'That needs an oven. Finn can build one'); return false; }
   if (!dishKnown(id)) { Hook.toast(`${VILLAGERS[d.from[0]].name} knows how to make that`); return false; }
   if (!canCook(id)) { Hook.toast('You do not have everything for that'); return false; }
   if (!roomFor(P.inv, id)) { Hook.toast('Your bag is full'); return false; }
@@ -19,10 +20,10 @@ function cook(id) {
 
 // ---- the farmhouse: Finn builds the next level at his workshop, at once ----
 function buildHouse() {
-  const lv = S.house || 0, next = HOUSE_LEVELS[lv + 1]; if (!next) return false;
+  const i = homeOf(P), lv = homeLv(i), next = HOUSE_LEVELS[lv + 1]; if (!next) return false;
   if (!atWork('finn') || !nearVillager('finn')) { const [a, b] = workHours('finn'); Hook.toast(`Finn builds from his workshop, ${clockText(a)} to ${clockText(b)}`); return false; }
   if (!canPay(next.cost)) { Hook.toast('Not enough'); return false; }
-  pay(next.cost); S.house = lv + 1; Hook.sfx('build'); Hook.toast(`Finn and his crew get to work. When you get home, the farmhouse has ${next.name.toLowerCase()}`, 'good'); checkGoals(); return true;
+  pay(next.cost); if (i) S.cabins[i - 1] = lv + 1; else S.house = lv + 1; Hook.sfx('build'); Hook.toast(`Finn and his crew get to work. When you get home, ${i ? 'your house' : 'the farmhouse'} has ${next.name.toLowerCase()}`, 'good'); checkGoals(); return true;
 }
 
 // ---- festivals ----

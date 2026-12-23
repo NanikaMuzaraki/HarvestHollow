@@ -20,8 +20,8 @@ const windowAt = (p, x, y, w, h, lit) => {
   p.rect(x - 1, y - 1, w + 2, h + 2, W[1]).rect(x, y, w, h, g[2]).rect(x, y, w, 2, g[1]).line(x + 1, y + h - 2, x + w - 3, y + 2, g[3]).rect(x + (w >> 1), y, 1, h, W[1]).rect(x, y + (h >> 1), w, 1, W[1]).rect(x - 2, y + h + 1, w + 4, 2, W[3]);
 };
 const snowCap = (p, x0, x1, y, s) => { for (let x = x0; x < x1; x++) p.rect(x, y, 1, 5 + Math.floor(hash2(x >> 2, s, 4) * 5), '#f4fbfb'); };
-const houseArt = (season, lit, lvl = 0) => paint(100, 98, p => {          // lvl: 1 a kitchen (a stovepipe), 2 an oven and more rooms (a dormer, porch lamps)          // six tiles wide, bottom row 96
-  const c = RAMP.cream, W = RAMP.wood, R = RAMP.red, K = RAMP.teal;
+const houseArt = (season, lit, lvl = 0, roofs = RAMP.red, door = RAMP.teal) => paint(100, 98, p => {          // lvl: 1 a kitchen (a stovepipe), 2 an oven and more rooms (a dormer, porch lamps)          // six tiles wide, bottom row 96
+  const c = RAMP.cream, W = RAMP.wood, R = roofs, K = door;
   plank(p, 5, 54, 90, 38, c); p.rect(5, 54, 3, 38, W[2]).rect(92, 54, 3, 38, W[1]).rect(5, 54, 90, 4, c[0]);
   for (let x = 4; x < 96; x += 8) p.box(x, 91, 8, 5, RAMP.rock);
   p.box(70, 4, 11, 24, RAMP.rock).rect(68, 3, 15, 3, RAMP.rock[3]).rect(68, 5, 15, 1, RAMP.rock[1]);
@@ -211,7 +211,7 @@ function buildArt() {
   for (let s = 0; s < 4; s++) { Art.tree[s] = [0, 1, 2].map(v => treeArt(s, v)); Art.pine[s] = [0, 1, 2].map(v => pineArt(s, v)); Art.sapling[s] = saplingArt(s); Art.weed[s] = [0, 1, 2].map(v => weedArt(s, v)); }
   Art.rock = [0, 1].map(rockArt); Art.twig = [0, 1].map(twigArt); Art.hen = [0, 1, 2].map(v => [0, 1, 2].map(f => henArt(v, f)));
   for (const id in CROPS) Art.crop[id] = [0, 1, 2, 3, 4, 5].map(n => cropArt(id, n));
-  Art.house = [0, 1, 2].map(l => [0, 1, 2, 3].map(s => [houseArt(s, 0, l), houseArt(s, 1, l)])); Art.coop = [0, 1, 2, 3].map(s => [coopArt(s, 0), coopArt(s, 1)]);
+  const homes = (...c) => [0, 1, 2].map(l => [0, 1, 2, 3].map(s => [houseArt(s, 0, l, ...c), houseArt(s, 1, l, ...c)])); Art.homes = [homes(), homes(RAMP.steel, RAMP.red), homes(RAMP.green, RAMP.orange), homes(RAMP.purple, RAMP.green)]; Art.coop = [0, 1, 2, 3].map(s => [coopArt(s, 0), coopArt(s, 1)]);
   Art.ruin = ruinArt(); Art.stallBack = stallArt(true); Art.stall = stallArt(false); Art.bin = binArt(); Art.sign = signArt(); Art.bridge = [bridgeArt(false), bridgeArt(true)];
   Art.chest = chestArt(); Art.jar = [0, 1, 2].map(jarArt); Art.press = [0, 1, 2].map(pressArt); Art.cow = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => cowArt(v, f))); Art.goat = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => goatArt(v, f))); Art.sheep = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(f => sheepArt(v, f)));
   Art.barn = [0, 1, 2, 3].map(s => [barnArt(s, 0), barnArt(s, 1)]); Art.barnRuin = barnRuinArt(); Art.belt = [0, 1, 2, 3].map(beltArt); Art.sprinkler2 = sprinklerPlus(RAMP.straw, 0); Art.sprinkler3 = sprinklerPlus(RAMP.steel, 1); Art.tower = towerArt(); Art.harvester = [0, 1].flatMap(l => [0, 1].map(f => harvesterArt(f, l))); Art.planter = [0, 1].flatMap(l => [0, 1].map(f => planterArt(f, l)));

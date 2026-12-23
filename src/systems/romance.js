@@ -39,17 +39,17 @@ function propose(id) {
   const v = VILLAGERS[id]; if (!seeing(id) || !nearVillager(id) || !countOf('pendant') || P.promise || (P.spouse && !P.open)) return false;
   if (spouseOf(id) || promisedTo(id)) { Hook.toast(`${v.name} is spoken for`); return false; }
   if (hearts(id) < DATE_HEARTS) { Hook.toast(`Not yet. At ${DATE_HEARTS} hearts, ${v.name} would say yes`); return false; }
-  if ((S.house || 0) < 2) { Hook.toast('The farmhouse is too small for two. Finn can build a bigger bedroom'); return false; }
+  if (myLv() < 2) { Hook.toast('Your house is too small for two. Finn can build a bigger bedroom'); return false; }
   const no = homeSays(); if (no) { Hook.toast(no); return false; }
   takeFrom(P.inv, 'pendant', 1); P.promise = { id, day: weddingDay() }; friendOf(id).said = 'yes'; friendOf(id).gift = S.day;
   Hook.sfx('goal'); Hook.toast(`${v.name} said yes! The wedding is on ${SEASONS[seasonOf(P.promise.day)].toLowerCase()} ${dayOfSeason(P.promise.day)}`, 'good'); return true;
 }
-// ---- more than one: only for a farmer who has said the secret word (Settings). Everybody at home has to be sure (ten hearts), and the farmhouse has room for four
+// ---- more than one: only for a farmer who has said the secret word (Settings). Everybody at home has to be sure (ten hearts), and each house has room for four
 const HOME_ROOM = 4;
-// Why another wedding cannot be yet, or ''. In a shared farm a place is kept for every farmer who has nobody yet
+// Why another wedding cannot be yet, or ''. If farmers share a house, a place is kept for each of them who has nobody yet
 function homeSays() {
   if (!P.spouse) return ''; const unsure = partnersOf().find(id => hearts(id) < DATE_HEARTS); if (unsure) return `${VILLAGERS[unsure].name} has to be sure as well. At ${DATE_HEARTS} hearts, everybody at home says yes`;
-  const all = Object.values(S.farmers), used = all.reduce((n, f) => n + partnersOf(f).length, 0), kept = all.filter(f => f !== P && !f.spouse).length; return used + kept >= HOME_ROOM ? 'There is no room left in the farmhouse' : '';
+  const all = atHome(homeOf(P)), used = all.reduce((n, f) => n + partnersOf(f).length, 0), kept = all.filter(f => f !== P && !f.spouse).length; return used + kept >= HOME_ROOM ? 'There is no room left in your house' : '';
 }
 // The word itself is not written here, only what it comes to. For another one: secretSum('the new word') in the browser's console, and put the number here. Case, spaces and signs do not matter
 const secretSum = w => { let h = 2166136261; for (const c of String(w).toLowerCase().replace(/[^a-z0-9]/g, '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }, SECRET_WORD = 2962011031;
@@ -88,7 +88,7 @@ function homeNight(r = Math.random) {
   return out;
 }
 const hayRoom = () => (S.coop.built && S.coop.hens.length && S.coop.hay < TROUGH) || (S.barn.built && S.barn.cows.length && S.barn.hay < TROUGH);
-// Where a married villager stands in the morning, one place for each farmer's other half, and the way from there to the village street
-const FARM_SPOTS = [[27, 9, 'down'], [28, 14, 'down'], [31, 14, 'down'], [34, 14, 'down']];
-function homeSpot(id) { const l = Object.keys(VILLAGERS).filter(q => spouseOf(q)), s = FARM_SPOTS[Math.max(0, l.indexOf(id)) % 4]; return [s[0], s[1], s[2], [23, s[1]], [23, 19]]; }
-const FARM_DOOR = [23, 9, 'down', [23, 19]];
+// Where a married villager stands in the morning, beside the house they share, and the way from there to the village street (HOME_AT)
+const homeWith = id => homeOf(spouseOf(id));
+function homeSpot(id) { const i = homeWith(id), h = HOME_AT[i], s = h.spots[Math.max(0, spousesHome(i).indexOf(id)) % 4], x = h.via[0][0]; return [s[0], s[1], 'down', [x, s[1]], ...(h.via.length > 1 ? h.via.slice(1) : h.via)]; }
+const homeStep = id => { const i = homeWith(id); return [...homeFront(i), 'down', ...HOME_AT[i].via]; };

@@ -4,7 +4,7 @@
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'harvest-hollow-coop-1';
-const PARTY_MAX = 4, NET_V = 12; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PARTY_MAX = 4, NET_V = 13; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');

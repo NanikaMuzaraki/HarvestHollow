@@ -90,20 +90,40 @@ function shellArt(r) {
   if (SHELL.size > 30) SHELL.clear(); SHELL.set(r.key, c); return c;
 }
 const shadeHex = (h, k) => '#' + hexRGB(h).map(v => Math.round(clamp(v * k, 0, 255)).toString(16).padStart(2, '0')).join('');
+// Who lies in which bed of a house: [wear, look, bed, place]. bed: 0 the big one, then the others; place: 0 left, 1 right
+function sleepersIn(i) {
+  const live = atHome(i), out = [], two = live.length < 2; live.forEach((f, n) => { if (n < 2 && Object.keys(S.beds).some(id => S.farmers[id] === f)) out.push([f.wear, f.look, 0, n]); });
+  live.flatMap(f => partnersOf(f)).forEach((id, n) => { const p = villagerAt(id); if (p.asleep && p.room === HOMES[i]) out.push([VILLAGERS[id].wear, 0, two ? n : n + 1, two && !n ? 1 : 0]); });
+  return out;
+}
+// Somebody tucked in: the head on the pillow, eyes closed, and the blanket up to the chin
+function tuckIn(g, bed, px, py, who) {
+  const w = bed.width; g.save(); g.beginPath(); g.rect(px + 3, py + 2, w - 6, 34); g.clip();
+  for (const [wear, look, side] of who) g.drawImage(personArt({ ...wear, hat: 'none', extra: ['beard', 'freckles'].includes(wear.extra) ? wear.extra : 'none' }, look).down[STAND + 2], 0, 0, 20, 16, px + (w > 20 ? side ? 12 : 0 : -1), py + 7, 20, 16);
+  g.drawImage(bed, 2, 21, w - 4, 15, px + 2, py + 21, w - 4, 15); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(px + 2, py + 20, w - 4, 2);
+  for (const [, , side] of who) { const x = px + (w > 20 ? side ? 18 : 4 : 4); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, py + 23, 9, 11); g.fillStyle = 'rgba(30,20,50,.16)'; g.fillRect(x + 9, py + 23, 1, 11); } g.restore();
+}
+// For the morning page: the two of you, asleep. Empty for somebody who lives alone
+function nightURL() {
+  const id = P.spouse; if (!id || P.wed >= S.day || myLv() < 2) return ''; const c = document.createElement('canvas'), bed = furnArt('bed', HOME_AT[homeOf(P)].tint); c.width = 40; c.height = 42; const g = c.getContext('2d');
+  g.fillStyle = '#6d4530'; g.fillRect(0, 0, 40, 42); g.fillStyle = '#5b3828'; for (let y = 6; y < 42; y += 7) g.fillRect(0, y, 40, 1); g.drawImage(bed, 4, 1); tuckIn(g, bed, 4, 1, [[P.wear, P.look, 0], [VILLAGERS[id].wear, 0, 1]]);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#c3bce6'; g.fillRect(0, 0, 40, 42); return c.toDataURL();
+}
 // A whole room with whoever is in it
 function drawRoom(time) {
   const V = View, g = V.g, z = V.zoom, name = roomHere(), r = roomPlan(name), night = S.min >= 1140 || S.min < 370, X = r.ox * 16, Y = r.fy * 16, L = [], put = (y, f) => L.push([y, f]);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#17121f'; g.fillRect(0, 0, V.cv.width, V.cv.height); g.setTransform(z, 0, 0, z, -V.cx * z, -V.cy * z); g.imageSmoothingEnabled = false; g.drawImage(shellArt(r), X - 16, Y - 32);
+  const hi = HOMES.indexOf(name), abed = hi >= 0 ? sleepersIn(hi) : []; let bedNo = 0;
   const frame = d => d.frames ? Math.floor(time * (d.frames > 3 ? 1.4 : d.frames === 2 ? 1 : 7)) % d.frames : 0, glows = [];
   for (const [t, x, y, c] of r.items) {
     const d = FURN[t], a = furnArt(t, c, t === 'window' ? +night : frame(d));
     if (y < 0) { g.drawImage(a, X + x * 16 + 8 - (a.width >> 1), Y - 29 + (t === 'window' ? 0 : 3)); if (t === 'window' && !night && S.weather === 'sun') { g.fillStyle = 'rgba(255,240,190,.16)'; g.beginPath(); g.moveTo(X + x * 16 - 2, Y + 2); g.lineTo(X + x * 16 + 18, Y + 2); g.lineTo(X + x * 16 + 34, Y + 44); g.lineTo(X + x * 16 + 8, Y + 44); g.fill(); } continue; }
     const px = X + x * 16 + (d.w * 16 - a.width) / 2, py = Y + (y + d.h) * 16 - a.height + 1; if (d.flat) { g.drawImage(a, px, py); continue; }
-    const foot = Y + (y + d.h) * 16 - 2; put(foot, () => { g.fillStyle = 'rgba(30,20,40,.25)'; g.fillRect(px + 1, foot - 1, a.width, 4); g.drawImage(a, px, py); }); if (d.glow && c !== 'off' && c !== 'broken') glows.push([px + d.glow[0], py + d.glow[1], d.glow[2]]);
+    const foot = Y + (y + d.h) * 16 - 2; if (hi >= 0 && /^bed/.test(t)) { const n = bedNo++, who = abed.filter(q => q[2] === n).map(q => [q[0], q[1], q[3]]); if (who.length) { put(foot + .5, () => tuckIn(g, a, px, py, who)); who.forEach(([, , side], k) => { const u = (time * .5 + n * .3 + k * .45) % 1; put(9e9, () => { g.fillStyle = `rgba(255,251,230,${1 - u})`; const zx = px + (a.width > 20 && side ? 23 : 9) + u * 6, zy = py + 6 - u * 14; g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); }); }); } } put(foot, () => { g.fillStyle = 'rgba(30,20,40,.25)'; g.fillRect(px + 1, foot - 1, a.width, 4); g.drawImage(a, px, py); }); if (d.glow && c !== 'off' && c !== 'broken') glows.push([px + d.glow[0], py + d.glow[1], d.glow[2]]);
   }
   let vi = 0; for (const id in VILLAGERS) {
     const i = vi++, p = villagerAt(id); if (!arrived(id) || !p.inside || p.room !== name) continue;
-    if (p.asleep) { const n = (time * .5 + i * .3) % 1; put(9e9, () => { g.fillStyle = `rgba(255,251,230,${1 - n})`; const zx = X + 14 + n * 6, zy = Y + 4 - n * 14; g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); }); continue; }
+    if (p.asleep && hi >= 0) continue; if (p.asleep) { const n = (time * .5 + i * .3) % 1; put(9e9, () => { g.fillStyle = `rgba(255,251,230,${1 - n})`; const zx = X + 14 + n * 6, zy = Y + 4 - n * 14; g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); }); continue; }
     const who = V.folk[id] || (V.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 }); put(p.y, () => { V.person(who, p.dir, 0, false, p.x, p.y, '', 0, time, i * 1.3); overHead(g, id, p, time, i); });
   }
   if (Cut.on) Cut.draw(g, put, time);

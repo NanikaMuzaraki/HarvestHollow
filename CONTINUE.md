@@ -18,7 +18,7 @@ Claude's chat history stays on the old computer, so this file and `docs/PLAN.md`
 
 ## Where the game is now
 
-**Phases 1 to 7 are done, and the first part of phase 8 (8a): the south bank of the village, four new villagers, portraits, stories, romance and marriage. The buildings can now be entered, with furnished rooms, and the portraits were repainted.** **Also done: a main story, an opening on the bus, seven new villagers, a repainted village, new portraits, music, goats and sheep, a way to separate, light outdoors and a new font.** All of it is pushed. All six automatic tests pass (alone, the village, the rooms, the story, the newest things, two players). Nobody has played it by hand for a longer time.
+**Phases 1 to 7 are done, and the first part of phase 8 (8a): the south bank of the village, four new villagers, portraits, stories, romance and marriage. The buildings can now be entered, with furnished rooms, and the portraits were repainted.** **Also done: a main story, an opening on the bus, seven new villagers, a repainted village, new portraits, music, goats and sheep, a way to separate, light outdoors and a new font.** All seven automatic tests pass (alone, the village, the rooms, the story, the newest things, two players, four players). All of it is pushed. Nobody has played it by hand for a longer time.
 
 The goal the user set: a big game in the spirit of Stardew Valley, in size and depth, with its own world, characters, art and minigames (nothing copied).
 
@@ -36,13 +36,21 @@ In the game:
 
 ### Last worked on
 
+- **A house for every farmer (2026-12-23), pushed.** On a shared farm everybody has their own house, up to four (`src/world/homes.js`).
+  - The owner keeps the farmhouse. A friend who joins gets the next house, in the north-east, the south-east or by the pond, each with its own roof colour. The place is cleared first; machines and planted beds move to the nearest free tile. A farm with one farmer looks as before.
+  - Own bed, own level (Finn builds on the house of whoever asks, paid from the shared coins: `S.house` for the farmhouse, `S.cabins` for the others), own husband or wife at home, up to four per house with the secret word. Anybody can visit and cook in any house, but sleep only in their own.
+  - Husband or wife and farmer share the double bed: at night you see both tucked in (`sleepersIn`, `tuckIn` in `src/art/rooms.js`), and a small picture of it on the morning page, since the day ends at once when you play alone. With several at home, the others have beds of their own (`MORE_BEDS`).
+  - `f.home` says which house. Shared farms from before: each visitor gets a house as big as the farmhouse was. A fifth farmer moves in with somebody who is away.
+  - `NET_V` is 13, so everybody who plays together has to refresh. New test: `tools/four-test.mjs`, four real players.
+
 - **People who come later, chapter 6, two secrets (2026-12-23), pushed.**
   - **Six new villagers** (`src/data/arrivals.js`). `from` says after how many story parts they are there; `arrived(id)` and `folkHere()` in `src/systems/village.js` must be used wherever all villagers are listed. Bram (from 2), Nia (5), Imani (8), Lavinia (16), Idris (18), Tobin (19). Nia, Imani, Idris and Tobin can be courted. All are relatives of people who were there before.
   - **The old school** at the east end of the lower street: a clock tower, Bram's workshop, Imani's classroom, four beds.
   - **Story:** 21 parts now; chapter 6, "The Long Table", ends with a supper in the square (`Cut.feast`). Farms that had finished the story go on with part 16. Earlier parts mention Bram, Nia and Imani. `LATER` holds what people say about those who came.
   - **Hazel is a secret love.** Bram was her husband; they fell out nineteen years ago and are friends now. Her third scene (`secret`, `takes`, `after` in `SCENES.hazel`) needs: the lantern lit (15 parts), her two scenes, both of Bram's, 5 hearts, after 5 PM, a starstone in the bag. After it `isDateable('hazel')` is true for that farmer. Nothing in the menus mentions it. If she is the one to part from, Luna does the papers.
   - **Open hearth** (`openHearth` in `src/systems/romance.js`): a secret word in the settings lets one farmer marry several people, up to four on the whole farm, with a place kept for each unmarried farmer in co-op. Everybody at home needs ten hearts first. The word is not written in the code or here, only its sum in `SECRET_WORD`; the comment there says how to change it. `f.spouse` is the first, `f.more` the others: use `partnersOf(f)` and `marriedTo(id)`, never `f.spouse === id`.
-  - `NET_V` is 12. To test the word itself: `HEARTH_WORD='...' node tools/village-test.mjs`; without it the test switches the mode on by hand.
+  - **Portrait fixes afterwards, pushed.** Tobin was redrawn (hair style `coils`, no beard). Braids (`plait`) are flat strands crossing over each other and grow out of the hair, for Nia, Elara, Wren and the farmer. Lavinia has no mole and wears a shawl. Arms no longer go through clothes: `DRAPE` paints a shawl or cloak again over the front sleeve, open coats get their lower sleeve painted in front of the coat, short sleeves stay inside the shoulder, and the lantern's glow no longer washes out the arm. All seven test runs passed afterwards; both picture sheets are up to date.
+  - To test the word itself: `HEARTH_WORD='...' node tools/village-test.mjs`; without it the test switches the mode on by hand.
 
 - **Backgrounds and polish (2026-12-23), pushed.**
   - **Everybody's background was checked and made to agree.** The fixed facts: the storm was twenty years ago; Theo was nine; Ash was six when he came in from the snow, shortly before; Rowan came ten years ago, Noor three; Silas tells of eleven ships and the twelfth is the Marigold; seventeen villagers, plus Elara, who is not in `VILLAGERS`; Ash has fourteen lamps, and so has the map. Scenes make sense both before and after the main story. Change a number in one place and it has to change everywhere.

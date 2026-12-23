@@ -76,7 +76,8 @@ function interactAt(x, y) {
       return { text: `Look at ${MACHINES[o.t].name.toLowerCase()}`, act: 'machine', k };
     }
   }
-  if (x === PLACE.door.x && y === PLACE.door.y) return { text: 'Go inside', act: 'door', go: () => Door.enter('house') };
+  const hd = homeDoor(x, y); if (hd >= 0) return { text: hd === homeOf(P) ? 'Go inside' : `Visit ${homeTitle(hd).replace(/^The/, 'the')}`, act: 'door', go: () => Door.enter(HOMES[hd]) };
+  for (let i = 1; i < 4; i++) if (inRect(HOME_AT[i], x, y) && homeStands(i)) return { text: homeTitle(i) };
   if (inRect(PLACE.bin, x, y)) return { text: 'Open shipping bin', act: 'bin' };
   if (inRect(PLACE.stall, x, y)) return shopOpen() ? { text: 'Talk to Elara', act: 'shop' } : { text: 'Closed. Elara is here from 8 AM to 6 PM' };
   if (inRect(PLACE.coop, x, y)) return { text: S.coop.built ? 'Look in the coop' : 'Look at the ruined coop', act: 'coop' };

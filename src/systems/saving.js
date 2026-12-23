@@ -23,6 +23,7 @@ function readSave(text) {
     .map(q => ({ v: q.v, id: q.id, n: Math.floor(q.n), pay: Math.floor(Math.min(q.pay, 1e5)), until: Math.floor(+q.until) || 0 }));
   const flag = v => v ? 1 : 0, love = v => clamp(+v || 0, 0, 100);
   out.house = clamp(Math.floor(+d.house) || 0, 0, HOUSE_LEVELS.length - 1);
+  const lvl = v => clamp(Math.floor(+v) || 0, 0, HOUSE_LEVELS.length - 1), old = !Array.isArray(d.cabins); out.cabins = [0, 1, 2].map(i => old ? 0 : lvl(d.cabins[i]));
   out.story = clamp(Math.floor(+d.story) || 0, 0, STORY.length);
   out.deep = clamp(Math.floor(+d.deep) || 0, 0, MINE_BOTTOM); out.chests = Object.fromEntries(Object.keys(MINE_CHESTS).filter(f => isObj(d.chests) && d.chests[f]).map(f => [f, 1]));
   out.dug = {}; if (isObj(d.dug)) for (const f in d.dug) { const n = +f; if (Number.isInteger(n) && n >= 1 && n <= MINE_BOTTOM && Array.isArray(d.dug[f])) out.dug[n] = d.dug[f].filter(k => Number.isInteger(k) && k >= 0 && k < MINE_W * MINE_H).slice(0, MINE_W * MINE_H); }
@@ -36,7 +37,7 @@ function readSave(text) {
   const clean = (box, size) => Array.from({ length: size }, (_, i) => slot(box && box[i]));
   out.bin = clean(out.bin, 30); out.farmers = {};
   for (const [id, f] of Object.entries(d.farmers)) {
-    const g = newFarmer(cleanText(f.name, 14) || 'Farmer', f.look & 3, 0); g.inv = clean(f.inv, INV_SLOTS);
+    const g = newFarmer(cleanText(f.name, 14) || 'Farmer', f.look & 3, 0); g.home = clamp(Math.floor(+f.home) || 0, 0, 3); g.inv = clean(f.inv, INV_SLOTS);
     g.owned = cleanOwned(f.owned); g.wear = cleanWear(f.wear, g.look, g.owned); g.dressed = f.dressed ? 1 : 0;
     for (const k of ['x', 'y', 'energy', 'water']) if (Number.isFinite(f[k])) g[k] = f[k];
     for (const t of TOOLS) g.tools[t] = clamp((f.tools && f.tools[t]) | 0, 0, TOOL_LEVELS.length - 1); g.water = clamp(Math.floor(g.water), 0, canSize(g));
@@ -47,7 +48,7 @@ function readSave(text) {
     const free = id => isDateable(id, g) && ![g, ...Object.values(out.farmers)].some(q => marriedTo(id, q) || (q.promise && q.promise.id === id));
     if (isObj(f.dating)) for (const id of DATEABLE) if (f.dating[id] && isDateable(id, g)) g.dating[id] = 1;
     if (free(f.spouse)) { g.spouse = f.spouse; g.wed = Math.max(0, Math.floor(+f.wed) || 0); }
-    g.open = flag(f.open); if (g.open && g.spouse && Array.isArray(f.more)) for (const q of f.more.slice(0, HOME_ROOM - 1)) if (isObj(q) && free(q.id) && Object.values(out.farmers).reduce((n, o) => n + partnersOf(o).length, partnersOf(g).length) < HOME_ROOM) g.more.push({ id: q.id, day: Math.max(0, Math.floor(+q.day) || 0) });
+    g.open = flag(f.open); if (g.open && g.spouse && Array.isArray(f.more)) for (const q of f.more.slice(0, HOME_ROOM - 1)) if (isObj(q) && free(q.id) && Object.values(out.farmers).reduce((n, o) => n + (homeOf(o) === homeOf(g) ? partnersOf(o).length : 0), partnersOf(g).length) < HOME_ROOM) g.more.push({ id: q.id, day: Math.max(0, Math.floor(+q.day) || 0) });
     if (!g.spouse || g.open) if (isObj(f.promise) && free(f.promise.id) && Number.isInteger(f.promise.day)) g.promise = { id: f.promise.id, day: f.promise.day };
     g.sel = clamp(f.sel | 0, 0, HOTBAR - 1); out.farmers[id] = g;
   }
@@ -60,6 +61,8 @@ function readSave(text) {
   }
   for (const k in out.soil) { const c = out.soil[k].crop; if (c && !Object.hasOwn(CROPS, c.id)) out.soil[k].crop = null; }
   clearField(out);
+  // On a shared farm from before everybody had a house, each visitor gets one as big as the farmhouse they shared
+  if (old) { const own = out.farmers[d.owner] ? d.owner : Object.keys(out.farmers)[0]; for (const id in out.farmers) if (id !== own) { const f = out.farmers[id], i = settle(f, out); out.cabins[i - 1] = out.house; } }
   for (const k in out.objs) { const o = out.objs[k]; if (o.lv) o.lv = MACHINES[o.t] && MACHINES[o.t].lv ? 1 : undefined; if (o.lv === undefined) delete o.lv; }
   // A farm from before engineering gets the experience its machines would have earned
   out.eng = Number.isFinite(d.eng) ? Math.max(0, d.eng) : (out.stats.made || 0) * 2 + Object.values(out.objs).filter(o => MACHINES[o.t] && o.t !== 'chest').length * 3;

@@ -2,13 +2,13 @@
 // Where a villager is follows from the clock alone, so every player in a co-op game sees them in the same place without sending anything.
 const V_SPEED = 26, HUB = 73 * TILE;                          // pixels a game minute; the column where the streets meet
 const spotXY = s => ({ x: s[0] * TILE + 8, y: s[1] * TILE + 12, dir: s[2] || 'down', via: s.slice(3).map(q => ({ x: q[0] * TILE + 8, y: q[1] * TILE + 12 })) });
-// home: their own door. fhome, farm: the farmhouse door and a spot beside it, for whoever has married a farmer (src/systems/romance.js)
+// home: their own door. fhome, farm: the door of the house they share with a farmer and a spot beside it, for whoever has married a farmer (src/systems/romance.js)
 // room: where they are once through the door. Some work indoors always, the others only when it is wet
 const deskOf = v => v.desk || (HOUSE_OWNER[OWNER_HOUSE[v.id]] === v.id && ROOMS[OWNER_HOUSE[v.id]].work ? [OWNER_HOUSE[v.id], ROOMS[OWNER_HOUSE[v.id]].work] : null);
 function vSpot(v, name) {
-  const s = spotXY(name === 'home' ? v.home : name === 'fhome' ? FARM_DOOR : name === 'farm' ? homeSpot(v.id) : v.spots[name]), h = OWNER_HOUSE[v.id];
+  const s = spotXY(name === 'home' ? v.home : name === 'fhome' ? homeStep(v.id) : name === 'farm' ? homeSpot(v.id) : v.spots[name]), h = OWNER_HOUSE[v.id];
   const desk = name === v.work && (INDOOR_WORK.includes(v.id) || S.weather !== 'sun') && deskOf(v); if (desk && v.desk) return { ...spotXY([...PLACE[desk[0]].door, 'down']), room: desk };
-  if (name === 'home') s.room = [h, v.nook || ROOMS[h].home]; else if (name === 'fhome') s.room = ['house', SPOUSE_SPOT[Math.max(0, spousesHome().indexOf(v.id)) % 4]];
+  if (name === 'home') s.room = [h, v.nook || ROOMS[h].home]; else if (name === 'fhome') s.room = [HOMES[homeWith(v.id)], SPOUSE_SPOT[Math.max(0, spousesHome(homeWith(v.id)).indexOf(v.id)) % 4]];
   else if (desk) s.room = desk;
   return s;
 }

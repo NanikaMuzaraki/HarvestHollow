@@ -1,6 +1,6 @@
 // The insides of the buildings. Every room lies on the same map, on rows below the forest where nobody can walk to, so walking, talking, saving and
 // co-op work indoors like everywhere else. Going through a door only moves the farmer. Furniture is drawn in src/art/rooms.js.
-const ROOM_Y = OUT_H + 2, ROOM_NAMES = ['house', ...VILLAGE_HOUSES];
+const ROOM_Y = OUT_H + 2, ROOM_NAMES = ['house', ...VILLAGE_HOUSES, ...HOMES.slice(1)];
 const roomSlot = i => ({ ox: i % 6 * 17 + 1, oy: ROOM_Y + Math.floor(i / 6) * 14 });    // two rows of wall, the floor, one row for the way out
 const indoors = (x, y) => y >= OUT_H;
 // w, h: the floor in tiles. items: [what, x, y, colour or kind]; on the wall when y is -1. work: behind the counter. home: where the owner is off work
@@ -35,13 +35,16 @@ const HOUSE_ROOMS = [
 ];
 // What a husband or wife brings along, and where it goes: a corner for each farmer's other half
 const SPOUSE_THINGS = { mira: ['flowerstand', 'blossom'], theo: ['tank'], finn: ['workbench'], clara: ['desk', 'book'], luna: ['bookcase'], jasper: ['piano'], cassian: ['desk', 'book'], vesper: ['piano'], kai: ['crates'], poppy: ['flowerstand', 'straw'], noor: ['flowerstand', 'purple'], ash: ['telescope'], nia: ['crates'], imani: ['globe'], idris: ['barrel'], tobin: ['flowerstand', 'straw'], hazel: ['desk', 'book'] }, SPOUSE_CORNER = [[0, 4], [3, 6], [10, 6], [12, 6]], SPOUSE_SPOT = [[5, 1, 'down'], [3, 1, 'down'], [6, 1, 'down'], [4, 1, 'down']];
-const spousesHome = () => S && S.farmers ? Object.keys(VILLAGERS).filter(id => spouseOf(id)) : [];
+// The farmer and their husband or wife share the double bed. Anybody else who lives here has a bed of their own
+const MORE_BEDS = [[14, 2], [0, 2], [14, 4]], ownBeds = i => Math.max(0, spousesHome(i).length - (atHome(i).length < 2 ? 1 : 0));
+const spousesHome = (i = 0) => S && S.farmers ? Object.keys(VILLAGERS).filter(id => { const f = spouseOf(id); return f && homeOf(f) === i; }) : [];
 const ROOM_CACHE = new Map();
 // The room as it is now: where it lies, its furniture, and which tiles are taken
 function roomPlan(name) {
-  const lv = clamp((S && S.house) || 0, 0, 2), pairs = name === 'house' ? spousesHome() : [], st = name === 'hall' ? Math.max(1, hallStage() - (Cut.dim ? 1 : 0)) : 0, key = name + (name === 'house' ? lv + pairs.join() : st || ''); let r = ROOM_CACHE.get(key); if (r) return r;
-  const d = name === 'house' ? { floor: 'wood', wall: 'cream', ...HOUSE_ROOMS[lv] } : st ? { ...ROOMS.hall, wall: st > 1 ? 'teal' : 'iron', items: HALL_ITEMS[st - 1] } : ROOMS[name], { ox, oy } = roomSlot(ROOM_NAMES.indexOf(name)), items = d.items.slice();
-  if (lv === 2) pairs.slice(0, 4).forEach((id, i) => { const [t, c] = SPOUSE_THINGS[id]; items.push([t, ...SPOUSE_CORNER[i], c]); });
+  const hi = HOMES.indexOf(name), mine = hi >= 0, lv = mine && S ? homeLv(hi) : 0, pairs = mine ? spousesHome(hi) : [], beds = lv === 2 && S ? Math.min(MORE_BEDS.length, ownBeds(hi)) : 0, st = name === 'hall' ? Math.max(1, hallStage() - (Cut.dim ? 1 : 0)) : 0, key = name + ':' + (mine ? lv + pairs.join() + beds : st || ''); let r = ROOM_CACHE.get(key); if (r) return r;
+  const d = mine ? { floor: 'wood', wall: 'cream', ...HOUSE_ROOMS[lv] } : st ? { ...ROOMS.hall, wall: st > 1 ? 'teal' : 'iron', items: HALL_ITEMS[st - 1] } : ROOMS[name], { ox, oy } = roomSlot(ROOM_NAMES.indexOf(name)), items = hi > 0 ? d.items.map(it => it[3] === 'red' ? [...it.slice(0, 3), HOME_AT[hi].tint] : it) : d.items.slice();
+  if (mine && lv === 2) pairs.slice(0, 4).forEach((id, i) => { const [t, c] = SPOUSE_THINGS[id]; items.push([t, ...SPOUSE_CORNER[i], c]); });
+  MORE_BEDS.slice(0, beds).forEach(q => items.push(['bed1', ...q, HOME_AT[hi].tint]));
   r = { ...d, name, key, ox, oy, fy: oy + 2, dx: d.w >> 1, items, taken: new Map() };
   for (const it of items) { const f = FURN[it[0]]; if (it[2] < 0 || f.flat) continue; for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) r.taken.set(it[1] + x + ',' + (it[2] + y), it); }
   if (ROOM_CACHE.size > 60) ROOM_CACHE.clear(); ROOM_CACHE.set(key, r); return r;
@@ -54,15 +57,15 @@ function roomSolid(x, y) {
   if (a === r.dx && b === r.h) return false; return a < 0 || b < 0 || a >= r.w || b >= r.h || r.taken.has(a + ',' + b);
 }
 // ---- doors ----
-const doorOf = name => name === 'house' ? [PLACE.door.x, PLACE.door.y + 1] : PLACE[name].door;      // the tile in front
-const lockedUp = name => name === 'hall' ? hallStage() < 1 : name === 'school' && !arrived('bram') || name !== 'house' && (S.min >= 1320 || S.min < 360);
+const doorOf = name => HOMES.includes(name) ? homeFront(HOMES.indexOf(name)) : PLACE[name].door;      // the tile in front
+const lockedUp = name => name === 'hall' ? hallStage() < 1 : name === 'school' && !arrived('bram') || !HOMES.includes(name) && (S.min >= 1320 || S.min < 360);
 const insideSpot = name => { const r = roomPlan(name); return roomXY(name, [r.dx, r.h - 1, 'up']); };
 const Door = {
   fade: 0,
   through(to) { Object.assign(P, to); this.fade = 1; Me.go = 0; FX.list = []; Snd.play('door'); View.camera(P.x, P.y, 0); UI.dirty = true; },
   enter(name) { if (lockedUp(name)) { UI.toast(name === 'hall' ? 'Boarded up, and locked. Hazel has the key' : name === 'school' && !arrived('bram') ? 'Locked. Nobody has taught here for years' : 'The door is locked. Everybody is asleep'); return Snd.play('no'); } this.through(insideSpot(name)); },
   leave() { const n = roomHere(); if (!n) return; const [x, y] = doorOf(n); this.through({ x: x * TILE + 8, y: y * TILE + 10, dir: 'down' }); },
-  update(dt) { this.fade = Math.max(0, this.fade - dt * 3.5); const n = roomHere(); if (n && Math.floor((P.y - 3) / TILE) - roomPlan(n).fy >= roomPlan(n).h) this.leave(); }
+  update(dt) { this.fade = Math.max(0, this.fade - dt * 3.5); outOfWalls(); const n = roomHere(); if (n && Math.floor((P.y - 3) / TILE) - roomPlan(n).fy >= roomPlan(n).h) this.leave(); }
 };
 // ---- what E does with the furniture ----
 const BOOKS = ['"Soils of the Valley". Chapter nine is entirely about gravel.', '"One Hundred Soups". Somebody has crossed out number forty and written "never again".', '"The Heron and Other Neighbours", with pencil notes in the margins.', '"A Short History of Hollow Village". It is quite long.', '"Knots, for Beginners". Two of the pages are tied together.', '"Stars You Can See From Here". One page has a new star drawn in.'];
@@ -74,10 +77,10 @@ const LOOKS_AT = {
 };
 const look = (title, text) => () => UI.open('look', [title, text]);
 function roomTarget(x, y) {
-  const n = roomName(x, y); if (!n) return null; const r = roomPlan(n), a = x - r.ox, b = y - r.fy, mine = n === 'house'; if (a === r.dx && b === r.h) return { text: 'Go outside', act: 'door', go: () => Door.leave() };
+  const n = roomName(x, y); if (!n) return null; const r = roomPlan(n), a = x - r.ox, b = y - r.fy, hi = HOMES.indexOf(n), mine = hi >= 0; if (a === r.dx && b === r.h) return { text: 'Go outside', act: 'door', go: () => Door.leave() };
   const it = r.taken.get(a + ',' + b); if (!it) return null; const t = it[0], who = mine ? '' : HOUSE_OWNER[n];
   if (/^counter|^display/.test(t)) return who && atWork(who) && villagerAt(who).inside ? { text: `Talk to ${VILLAGERS[who].name}`, act: 'villager', k: who } : { text: 'Nobody is at the counter' };
-  if (mine) { if (/^bed/.test(t)) return { text: 'Go to bed', act: 'bed' }; if (['stove', 'kitchen', 'oven'].includes(t)) return { text: 'Cook something', act: 'kitchen' }; if (t === 'dresser') return { text: 'Change clothes', act: 'door', go: () => UI.book('wear') }; }
+  if (mine) { if (/^bed/.test(t)) return hi === homeOf(P) ? { text: 'Go to bed', act: 'bed' } : { text: 'This is not your bed. Yours is in your own house' }; if (['stove', 'kitchen', 'oven'].includes(t)) return { text: 'Cook something', act: 'kitchen' }; if (t === 'dresser') return { text: 'Change clothes', act: 'door', go: () => UI.book('wear') }; }
   if (t === 'bookcase') return { text: 'Read a book', act: 'door', go: look('A book from the shelf', BOOKS[Math.floor(hash2(x, y, S.day) * BOOKS.length)]) };
   if (t === 'piano') return { text: 'Play the piano', act: 'door', go: () => Snd.play('piano') }; if (t === 'clock') return { text: 'Look at the clock', act: 'door', go: () => UI.toast(`It is ${clockText(S.min)}`) };
   if (t === 'greatlantern') return { text: 'Look at the great lantern', act: 'door', go: look('The great lantern', ['The frame is bent and the glass is gone. Somebody took it apart, and could not put it back.', 'Mended, and ready. It only needs a flame, and somebody to light it for.', 'It burns steadily. There is a lantern on every hook now, and one of the hooks has your name under it.'][hallStage() - 1] || '') };

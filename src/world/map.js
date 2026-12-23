@@ -92,12 +92,12 @@ const isWater = (x, y) => inMap(x, y) && TERRAIN[at(x, y)] === WATER && !(S.brid
 const inPond = (x, y) => (x < 17 && y > 15 && y < 29) || y > FARM_H;  // the farm pond, the forest pond and the lake in the park; all other water is the river
 const inForest = (x, y) => y >= FARM_H;
 // Can this tile hold soil or a placed object?
-const openGround = (x, y) => inMap(x, y) && x < FARM_W && y < FARM_H && TERRAIN[at(x, y)] === GRASS && !BLOCKED[at(x, y)] && !inYard(x, y) && !inField(x, y);
+const openGround = (x, y) => inMap(x, y) && x < FARM_W && y < FARM_H && TERRAIN[at(x, y)] === GRASS && !BLOCKED[at(x, y)] && !inYard(x, y) && !inField(x, y) && !homeLand(x, y);
 const objAt = (x, y) => S.objs[at(x, y)];
 const soilAt = (x, y) => S.soil[at(x, y)];
 function solidAt(x, y) {
   if (inMap(x, y) && y >= OUT_H) return roomSolid(x, y);
-  if (!inMap(x, y) || BLOCKED[at(x, y)] || isWater(x, y)) return true;
+  if (!inMap(x, y) || BLOCKED[at(x, y)] || isWater(x, y) || homeWall(x, y)) return true;
   const o = objAt(x, y); if (!o) return false;
   return o.t === 'tree' || o.t === 'rock' || !!(MACHINES[o.t] && MACHINES[o.t].solid);
 }

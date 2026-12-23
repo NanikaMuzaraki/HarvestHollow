@@ -69,7 +69,7 @@ Object.assign(VILLAGERS, {
   },
   tobin: {
     name: 'Tobin', role: 'Glassblower', bday: [3, 24], from: 19,
-    wear: { hat: 'none', extra: 'beard', style: 'long', hair: 'black', skin: 'deep', shirt: 'teal', pants: 'black', tint: 'teal' },
+    wear: { hat: 'none', extra: 'freckles', style: 'curly', hair: 'black', skin: 'deep', shirt: 'teal', pants: 'black', tint: 'teal' },
     work: 'glass', home: [61, 26], nook: [8, 3, 'up'], desk: ['forge', [4, 2, 'left']], spots: { glass: [65, 27, 'up'], square: [72, 20, 'right'] }, day: [[570, 'glass'], [1080, 'square', 1], [1230, 'home']],
     loves: ['quartz', 'frostberry', 'melon', 'starstone'], likes: ['jade', 'ruby', 'milk', 'raspberry', 'honey', 'corn', 'cranberry', 'snowdrop', 'bread'], hates: ['wood', 'eel', 'slime', 'hay'],
     lines: [

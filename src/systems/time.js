@@ -26,9 +26,9 @@ function endDay(here, r = Math.random) {
   for (let i = 0; i < S.bin.length; i++) { const s = S.bin[i]; if (s) { const v = itemPrice(s) * s.n; rep.sold.push({ ...s, v }); rep.total += v; S.stats.shipped += s.n; S.bin[i] = null; } }
   if (down.length) { rep.lost = Math.min(300, Math.floor(S.coins * .1)); S.coins -= rep.lost; }
   S.earned += rep.total; S.coins += rep.total;
-  Object.entries(S.farmers).forEach(([id, f], i) => {
-    f.energy = Math.round(MAX_ENERGY * (down.includes(id) ? .5 : S.beds[id] > 1440 && (S.house || 0) < 2 ? .75 : 1));      // the bigger bedroom: late nights no longer tire
-    Object.assign(f, morningSpot(i));
+  Object.entries(S.farmers).forEach(([id, f]) => {
+    f.energy = Math.round(MAX_ENERGY * (down.includes(id) ? .5 : S.beds[id] > 1440 && myLv(f) < 2 ? .75 : 1));      // the bigger bedroom: late nights no longer tire
+    Object.assign(f, morningSpot(f));
   });
   S.beds = {}; S.day++; S.min = DAY_START; minuteCarry = 0; S.stats.nights++;
   S.weather = S.next; S.next = rollWeather(S.day + 1, r);
@@ -36,4 +36,4 @@ function endDay(here, r = Math.random) {
   rep.newSeason = seasonOf() !== rep.oldSeason; checkGoals();
   return rep;
 }
-const morningSpot = i => roomXY('house', [((S.house || 0) > 1 ? 2 : 1) + i % 2, 1 + (i % 4 >> 1), 'down']);      // beside the bed
+const bedSide = (n, i = 0) => roomXY(HOMES[n], [(homeLv(n) > 1 ? 2 : 1) + i % 2, 1 + (i % 4 >> 1), 'down']), morningSpot = f => bedSide(homeOf(f), Math.max(0, atHome(homeOf(f)).indexOf(f)));      // beside the bed in their own house

@@ -43,7 +43,7 @@ Touch a controller and the screen switches to controller buttons, and menus are 
 - Go inside the farmhouse and all thirteen village buildings, each with its own furniture. Village doors are locked at night
 - Arrive on the bus, then follow the main story: 21 parts in six chapters about your grandmother, the dark Lantern Hall, and the people its light brings home
 - Hear the villagers' stories: a heart over somebody's head means they have something to tell you. Everyone has a painted portrait that shows their mood
-- Court one of sixteen villagers with a bouquet, marry with a pendant, and live together on the farm. They help out before you are up. In co-op every farmer has their own love life. The valley keeps a secret or two that the menus do not mention
+- Court one of sixteen villagers with a bouquet, marry with a pendant, and live together on the farm. They help out before you are up. In co-op every farmer has their own love life, and their own house on the farm. The valley keeps a secret or two that the menus do not mention
 - Buy a rod from Theo and fish the pond and the river: eleven kinds, by season, weather and time of day
 - Dress your farmer in the wardrobe: hats, hair, colours and extras. Some cost coins, and what you buy stays yours, also on a friend's farm
 
@@ -74,3 +74,4 @@ They need Node 22 or newer and Chrome or Edge. Add a folder name to also get scr
 - `node tools/story-test.mjs` plays the opening and the whole story
 - `node tools/life-test.mjs` checks goats and sheep, separating, music and light
 - `node tools/coop-test.mjs` plays with two linked players, over the internet
+- `node tools/four-test.mjs` lets four players share a farm, each in their own house
