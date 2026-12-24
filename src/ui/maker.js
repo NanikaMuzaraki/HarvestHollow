@@ -14,28 +14,18 @@ const Maker = {
   dice() {
     this.change(() => { for (const [part] of MAKER_ROWS) this.wear[part] = pick(this.items(part))[0]; if (Math.random() < .55) this.wear.hat = Math.random() < .5 ? 'none' : 'straw'; if (Math.random() < .6) this.wear.extra = 'none'; if (this.wear.face === 'soft' && this.wear.extra === 'beard') this.wear.extra = 'freckles'; });
   },
-  rename(v) { this.name = v; const c = $('.maker figcaption'); if (c) c.textContent = cleanName(v) || 'Farmer'; },
+  rename(v) { this.name = v; const c = $('.maker .stand .tag'); if (c) c.textContent = cleanName(v) || 'Farmer'; },
   idea() { const l = NAME_IDEAS.filter(n => n !== this.name); this.name = pick(l); const f = $('#makername'); if (f) f.value = this.name; Snd.play('click'); },
   done() {
     setFarmerName(this.name || 'Farmer'); keep(WEAR_KEY, JSON.stringify({ wear: this.wear, owned: this.owned })); if (this.visit) { UI.open('friends'); return; } Game.fresh(true);
   },
   html() {
     const w = this.wear, look = (part, id) => wearURL({ ...w, hat: part === 'style' ? 'none' : w.hat, [part]: id }, 'down');
-    const row = ([part, title]) => { const d = WEAR[part]; return `<h3>${title}</h3><div class="wears">${this.items(part).map(([id, q]) => { const on = w[part] === id, a = `data-do="make" data-part="${part}" data-id="${id}" aria-pressed="${on}" title="${q.name}"`, c = on ? 'on' : ''; return d.swatch ? `<button ${a} class="swatch ${c}" aria-label="${q.name}" style="--c:${WEAR_COLOUR[part](id)}"></button>` : d.words ? `<button ${a} class="word ${c}">${q.name}</button>` : part === 'style' ? `<button ${a} class="wear hairdo ${c}"><span class="head">${HAIRDO.has(id) ? `<img src="${HAIRDO.get(id)}" alt="">` : `<img class="px" data-hairdo="${id}" src="${look(part, id)}" alt="">`}</span><small>${q.name}</small></button>` : `<button ${a} class="wear ${c}"><span class="head"><img class="px" src="${look(part, id)}" alt=""></span><small>${q.name}</small></button>`; }).join('')}</div>`; };
-    return `${X}<h2>${this.visit ? 'How you look' : 'Who is taking over the farm?'}</h2><div class="make"><div class="you"><figure class="frame"><img src="${youURL(w, 'calm')}" alt="Your farmer"><figcaption>${esc(cleanName(this.name) || 'Farmer')}</figcaption></figure>
-      <div class="stand"><div class="glass"><img class="px" src="${wearURL(w, TURNS[this.turn])}" alt=""></div><div class="tools">${btn('makeTurn', 'Turn').replace('btn', 'btn quiet')}${btn('makeDice', 'Surprise me').replace('btn', 'btn quiet')}${btn('makeUndo', 'Undo', this.past.length > 0).replace('btn', 'btn quiet')}</div></div></div>
+    const row = ([part, title]) => { const d = WEAR[part]; return `<h3>${title}</h3><div class="wears">${this.items(part).map(([id, q]) => { const on = w[part] === id, a = `data-do="make" data-part="${part}" data-id="${id}" aria-pressed="${on}" title="${q.name}"`, c = on ? 'on' : ''; return d.swatch ? `<button ${a} class="swatch ${c}" aria-label="${q.name}" style="--c:${WEAR_COLOUR[part](id)}"></button>` : d.words ? `<button ${a} class="word ${c}">${q.name}</button>` : `<button ${a} class="wear ${c}"><span class="head"><img class="px" src="${look(part, id)}" alt=""></span><small>${q.name}</small></button>`; }).join('')}</div>`; };
+    return `${X}<h2>${this.visit ? 'How you look' : 'Who is taking over the farm?'}</h2><div class="make"><div class="you"><div class="stand"><div class="glass"><img class="px" src="${wearURL(w, TURNS[this.turn])}" alt="Your farmer"></div><p class="tag">${esc(cleanName(this.name) || 'Farmer')}</p><div class="tools">${btn('makeTurn', 'Turn').replace('btn', 'btn quiet')}${btn('makeDice', 'Surprise me').replace('btn', 'btn quiet')}${btn('makeUndo', 'Undo', this.past.length > 0).replace('btn', 'btn quiet')}</div></div></div>
       <div class="scroll"><h3>Name</h3><div class="name"><input id="makername" data-set="maker" maxlength="14" value="${esc(this.name)}" placeholder="Farmer" aria-label="Your name" autocomplete="off" spellcheck="false">${btn('makeName', 'Suggest one').replace('btn', 'btn quiet')}</div>${MAKER_ROWS.map(row).join('')}</div></div>
       <div class="off"><p>${this.visit ? 'Your friends will see you like this.' : 'You can change your clothes and hair later, at any dresser or in the Wardrobe.'}</p>${btn('begin', this.visit ? 'Done' : 'Catch the bus')}</div>`;
   }
 };
-PANELS.maker = () => { if (!Maker.wear) return null; setTimeout(paintHairdos, 30); return Maker.html(); };
-// The hair buttons show a painted head. Painting one takes a moment, so they are painted once, in one plain look (only the hair matters there),
-// one a frame after the page opens; until then the button shows the little farmer
-const HAIRDO = new Map();
-function paintHairdos() {
-  const img = document.querySelector('#panel img[data-hairdo]'); if (!img) return; const id = img.dataset.hairdo;
-  if (!HAIRDO.has(id)) HAIRDO.set(id, youURL({ ...cleanWear({}, 0, []), hat: 'none', extra: 'none', style: id }, 'calm'));
-  for (const m of document.querySelectorAll(`#panel img[data-hairdo="${id}"]`)) { m.src = HAIRDO.get(id); m.classList.remove('px'); m.removeAttribute('data-hairdo'); }
-  requestAnimationFrame(paintHairdos);
-}
+PANELS.maker = () => { if (!Maker.wear) return null; return Maker.html(); };
 Object.assign(CLICKS, { make: d => Maker.set(d.part, d.id), makeTurn: () => { Maker.turn = (Maker.turn + 1) % 4; }, makeDice: () => Maker.dice(), makeUndo: () => Maker.undo(), makeName: () => Maker.idea(), begin: () => Maker.done(), makeVisitor: () => Maker.open(true) });

@@ -234,6 +234,7 @@ const View = {
       const who = this.folk[id] || (this.folk[id] = { wear: cleanWear(VILLAGERS[id].wear), look: 0 });
       const job = busyWith(id, p), tool = job && job !== 'song' ? job : '';
       put(p.y, () => { this.person(who, p.dir, time * 5.5, !!p.walk, p.x, p.y, tool, tool ? swingOf(tool, time, i * .7) : 0, time, i * 1.3); if (Game.on) overHead(g, id, p, time, i); });
+      if (id === 'gus' && !Cut.on) { Goose.follow(Goose.w, p, time, null); Goose.draw(Goose.w, g, put, time); }        // Marjorie
       if (id === 'lavinia' && !p.walk) put(p.y - 1, () => g.drawImage(Art.cat[Math.floor(time * .8) % 2], Math.round(p.x) + 9, Math.round(p.y) - 12));      // Duchess
     }
     if (cowsOut()) S.barn.cows.forEach((c, i) => {                // walk, or graze and chew, now and then swish the tail

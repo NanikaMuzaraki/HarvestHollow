@@ -92,3 +92,11 @@ body.cutscene::before, body.cutscene::after { content: ''; position: fixed; left
 /* A painted portrait (art/portraits) is shrunk smoothly; the drawn ones keep their sharp pixels */
 .frame img.painted { image-rendering: auto; }
 .frame.page img { width: 312px; height: 416px; } @media (max-width: 760px), (max-height: 620px) { .frame.page img { width: 156px; height: 208px; } }
+/* No portrait of the farmer: the maker and the wardrobe show the little pixel farmer, large; in a talk your answers take the full width */
+.make .stand { grid-template-columns: auto; justify-items: center; gap: .5rem; } .make .stand .glass { width: 15rem; height: 19rem; } .make .stand .glass img { width: 11rem; }
+.make .stand .tag { font-size: 1.3rem; margin: 0; } .make .tools { grid-template-columns: repeat(3, auto); }
+@media (max-width: 1000px), (max-height: 800px) { .make .stand .glass { width: 11rem; height: 14rem; } .make .stand .glass img { width: 8rem; } }
+@media (max-height: 640px) and (min-width: 621px) { .make .stand .glass { display: grid; width: 8rem; height: 10rem; } .make .stand .glass img { width: 5.5rem; } }
+@media (max-width: 620px) { .make .stand .glass { width: 7rem; height: 8.6rem; } .make .stand .glass img { width: 5rem; } .make .tools { grid-template-columns: auto; } }
+.closet .glass { grid-template-columns: 1fr; justify-items: center; padding: .8rem 0; } .closet .glass img { width: 8rem; }
+#cut .talk.solo { grid-template-columns: 1fr; } #cut .who { font-size: 1rem; opacity: .7; margin: 0 0 -.3rem; }
