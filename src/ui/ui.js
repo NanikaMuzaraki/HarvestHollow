@@ -26,13 +26,13 @@ const UI = {
   key(e) {
     const c = e.code;
     if (this.panel) {
-      if (c === 'Escape' || (Game.on && this.panel === 'book' && { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear' }[c] === this.tab)) { this.close(); return true; }
+      if (c === 'Escape' || (Game.on && this.panel === 'book' && { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyN: 'map', KeyM: 'machines', KeyO: 'wear' }[c] === this.tab)) { this.close(); return true; }
       if (c === 'KeyE' && ['chest', 'bin', 'shop', 'machine', 'coop', 'barn'].includes(this.panel)) { this.close(); return true; }
-      const t = { KeyI: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear' }[c]; if (t && this.panel === 'book' && Game.on) { this.book(t); return true; }
+      const t = { KeyI: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyN: 'map', KeyM: 'machines', KeyO: 'wear' }[c]; if (t && this.panel === 'book' && Game.on) { this.book(t); return true; }
       return false;
     }
     if (!Game.on) return false;
-    const t = { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyM: 'machines', KeyO: 'wear', Escape: 'settings' }[c]; if (t && !e.repeat) { this.book(t); return true; } return !!t;
+    const t = { KeyI: 'bag', Tab: 'bag', KeyC: 'craft', KeyJ: 'journal', KeyN: 'map', KeyM: 'machines', KeyO: 'wear', Escape: 'settings' }[c]; if (t && !e.repeat) { this.book(t); return true; } return !!t;
   },
   focusFirst() { this.draw(); const f = $('#panel [data-first]'); if (f) f.focus({ preventScroll: true }); },
   book(tab) { this.tab = tab; this.open('book'); },
@@ -80,7 +80,7 @@ const UI = {
   },
   hud() {
     const w = S.weather === 'sun' && (S.min >= 1140 || S.min < 360) ? 'moon' : S.weather;
-    this.put('#clock', `<div class="date"><span>${Mine.floor ? `Mine, floor ${Mine.floor}` : `${SEASONS[seasonOf()]} ${dayOfSeason()}`}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag ${Pad.key('back', 'I')}</button><button data-do="book" data-tab="journal">Journal ${Pad.active ? '' : '<kbd>J</kbd>'}</button><button data-do="book" data-tab="settings">Menu ${Pad.key('start', 'Esc')}</button></div>`);
+    this.put('#clock', `<div class="date"><span>${Mine.floor ? `Mine, floor ${Mine.floor}` : `${SEASONS[seasonOf()]} ${dayOfSeason()}`}</span>${icon(w)}</div><div class="time">${clockText(S.min)}</div><div class="coins">${icon('coins')}<span>${fmt(S.coins)}</span></div><div class="keys"><button data-do="book" data-tab="bag">Bag ${Pad.key('back', 'I')}</button><button data-do="book" data-tab="journal">Journal ${Pad.active ? '' : '<kbd>J</kbd>'}</button><button data-do="book" data-tab="map">Map ${Pad.active ? '' : '<kbd>N</kbd>'}</button><button data-do="book" data-tab="settings">Menu ${Pad.key('start', 'Esc')}</button></div>`);
     const hp = Math.round(Mine.hp); $('#health').hidden = !Mine.floor && hp >= MAX_HP; this.put('#health', `<div class="tube"><i style="height:${hp}%" class="${hp < 30 ? 'low' : ''}"></i></div><span>${hp}</span>`); $('#health').title = 'Health';
     this.put('#energy', `<div class="tube"><i style="height:${P.energy}%" class="${P.energy < 20 ? 'low' : ''}"></i></div><span>${P.energy}</span>`); $('#energy').title = 'Energy';
     const s = held(); this.put('#held', s ? `${esc(itemName(s))}${s.id === 'can' ? ` <em>${P.water}/${canSize()}</em>` : ITEMS[s.id].eat ? ` <em>${Pad.key('y', 'F')} eat</em>` : ''}` : '');

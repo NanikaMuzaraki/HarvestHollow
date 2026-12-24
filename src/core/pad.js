@@ -12,7 +12,7 @@ const PAD_NAMES = {
   ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', start: 'Options', back: 'Share' },
   nin: { a: 'B', b: 'A', x: 'Y', y: 'X', lb: 'L', rb: 'R', start: '+', back: '−' }
 };
-const BOOK_TABS = ['bag', 'craft', 'journal', 'story', 'machines', 'wear', 'friends', 'settings'];
+const BOOK_TABS = ['bag', 'craft', 'journal', 'story', 'map', 'machines', 'wear', 'friends', 'settings'];
 const Pad = {
   active: false, kind: 'xbox', prev: [], dir: '', wait: 0, space: false,
   init() {
