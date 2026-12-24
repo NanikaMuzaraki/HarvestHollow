@@ -36,3 +36,5 @@ body.pad #hotbar::after { content: attr(data-rb); }
 #health { position: absolute; right: 4.7rem; bottom: .8rem; display: grid; justify-items: center; color: var(--cream); font-size: .95rem; background: var(--sign-2); padding: 7px 7px 3px; clip-path: var(--notch); min-width: 2.7rem; }
 #health .tube i { background: #cc4a3a; box-shadow: inset 4px 0 0 #e8754a; } #health .tube i.low { background: #9e3034; animation: pulse .8s infinite alternate; }
 @keyframes pulse { to { opacity: .55; } }
+/* While a page is open, the goal and the names step aside and the clock keeps only date, time and coins, so nothing is cut in half behind the page */
+#goal, #party { transition: opacity .15s; } body.paging #goal, body.paging #party { opacity: 0; visibility: hidden; } body.paging #clock .keys { display: none; }

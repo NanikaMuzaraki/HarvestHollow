@@ -25,7 +25,7 @@ try {
   check('an evening outside the inn every third day', await ev(`(() => { S.day = 6; const a = villagerAt('clara', 1150).spot; S.day = 5; const b = villagerAt('clara', 1150).spot; S.day = 4; return a === 'inn' && b === 'square'; })()`));
 
   // ---- talking and stories ----
-  await ask('library'); check('E talks to Luna, with her portrait', await ev(`UI.panel === 'villager' && S.met.luna === 1 && document.querySelector('.frame img').src === portraitURL('luna', 'calm') && !document.querySelector('[data-do=scene]')`)); await p.key('Escape');
+  await ask('library'); check('E talks to Luna, with her portrait', await ev(`UI.panel === 'villager' && S.met.luna === 1 && document.querySelector('.frame img').getAttribute('src') === (pictureOf('luna', 'calm') || portraitURL('luna', 'calm')) && !document.querySelector('[data-do=scene]')`)); await p.key('Escape');
   await ev(`friendOf('luna').p = 310`); await ask('library'); await shot('v1-luna'); await tap('[data-do=scene]'); check('her first story starts', await ev(`UI.panel === 'scene' && !!document.querySelector('[data-do=more]')`));
   await tap('[data-do=more]'); await p.key('Enter'); await sleep(100); await shot('v2-scene'); const f0 = await ev(`friendOf('luna').p`); await tap('[data-do=answer][data-i="1"]');
   check('an answer counts once and she replies', await ev(`friendOf('luna').p === ${f0} + 40 && friendOf('luna').seen === 1 && S.goals.scene === 1 && document.querySelector('.words').textContent.includes('owl')`)); await ev(`run('scene', 'luna', 0, 1)`); check('not twice', await ev(`friendOf('luna').p`) === f0 + 40); await p.key('Escape');
@@ -34,7 +34,7 @@ try {
   await ev(`friendOf('luna').p = 790; friendOf('luna').seen = 3; addFriend('luna', 60); friendOf('rowan').p = 490; addFriend('rowan', 60)`); check('friendship stops at eight hearts without a bouquet, and at five for the rest', await ev(`friendOf('luna').p === 800 && friendOf('rowan').p === 500`));
   await talk(88, 13, 'up'); await tap('[data-do=vbuy][data-id=bouquet]'); check('Mira sells a bouquet', await ev(`countOf('bouquet') === 1`)); await p.key('Escape');
   await ev(`run('bouquet', 'luna')`); check('not from across the village', await ev(`!P.dating.luna && countOf('bouquet') === 1`));
-  await ask('library'); await tap('[data-do=bouquet]'); await shot('v3-together'); check('the bouquet makes you a couple', await ev(`P.dating.luna === 1 && countOf('bouquet') === 0 && S.goals.date === 1 && document.querySelector('.frame img').src === portraitURL('luna', 'surprised')`)); await p.key('Escape');
+  await ask('library'); await tap('[data-do=bouquet]'); await shot('v3-together'); check('the bouquet makes you a couple', await ev(`P.dating.luna === 1 && countOf('bouquet') === 0 && S.goals.date === 1 && document.querySelector('.frame img').getAttribute('src') === (pictureOf('luna', 'surprised') || portraitURL('luna', 'surprised'))`)); await p.key('Escape');
   await ev(`friendOf('luna').p = 1000; S.min = 840`); await ask('cottage'); await tap('[data-do=vbuy][data-id=pendant]'); check('Silas sells the pendant', await ev(`countOf('pendant') === 1`)); await p.key('Escape');
   await counter('library'); await ev(`run('propose', 'luna')`); check('no wedding in a small farmhouse', await ev(`!P.promise && countOf('pendant') === 1`));
   await ev('S.house = 2'); await p.key('KeyE'); await sleep(100); await tap('[data-do=propose]'); check('she says yes', await ev(`P.promise.id === 'luna' && P.promise.day === 6 && countOf('pendant') === 0`)); await p.key('Escape');

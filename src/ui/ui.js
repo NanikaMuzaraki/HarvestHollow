@@ -73,7 +73,7 @@ const UI = {
   // ---- HUD ----
   put(sel, html) { if (this.hudHTML[sel] !== html) { this.hudHTML[sel] = html; $(sel).innerHTML = html; } },
   frame() {
-    document.body.classList.toggle('playing', Game.on); if (this.dirty) { this.dirty = false; if (Game.on) this.hud(); this.draw(); if (!Game.on) this.titleMenu(); }
+    document.body.classList.toggle('playing', Game.on); document.body.classList.toggle('paging', !!this.panel); if (this.dirty) { this.dirty = false; if (Game.on) this.hud(); this.draw(); if (!Game.on) this.titleMenu(); }
     if (!Game.on) return;
     const a = !this.panel && !Cut.on && !Me.inBed() && Me.target(false); this.put('#prompt', a ? (a.act ? Pad.key('x', 'E') : '') + `<span>${esc(a.text)}</span>` : ''); $('#prompt').hidden = !a;
     this.names();

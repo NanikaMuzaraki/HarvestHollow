@@ -104,12 +104,18 @@ const View = {
     this.size(); addEventListener('resize', () => this.size());
   },
   size() {
-    const r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; this.zoom = Math.max(2, Math.round(Math.min(W / 440, H / 250)), Math.ceil(W / (MW * TILE)), Math.ceil(H / (OUT_H * TILE)));
-    // The canvas has every screen pixel, and art pixels are drawn zoom times as big. So the camera and anything that moves can stop between
-    // two art pixels (in steps of one screen pixel) and glide, while every art pixel stays a sharp square
-    this.w = Math.ceil(W / this.zoom); this.h = Math.ceil(H / this.zoom); this.css = this.zoom / r;
-    this.cv.width = this.dark.width = this.w * this.zoom; this.cv.height = this.dark.height = this.h * this.zoom; this.cv.style.width = this.w * this.css + 'px'; this.cv.style.height = this.h * this.css + 'px';
+    const r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; this.base = Math.max(2, Math.round(Math.min(W / 440, H / 250)), Math.ceil(W / (MW * TILE)), Math.ceil(H / (OUT_H * TILE)));
+    this.zoom = 0; this.setZoom(this.want || this.base);
   },
+  // The canvas has every screen pixel, and art pixels are drawn zoom times as big. So the camera and anything that moves can stop between
+  // two art pixels (in steps of one screen pixel) and glide, while every art pixel stays a sharp square
+  setZoom(z) {
+    z = Math.max(this.base, z); if (z === this.zoom) return false; const r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; this.zoom = z;
+    this.w = Math.ceil(W / z); this.h = Math.ceil(H / z); this.css = z / r;
+    this.cv.width = this.dark.width = this.w * z; this.cv.height = this.dark.height = this.h * z; this.cv.style.width = this.w * this.css + 'px'; this.cv.style.height = this.h * this.css + 'px'; return true;
+  },
+  // Indoors the picture is drawn bigger, so a small room fills more of the screen: up to two steps closer, and the whole room still in view
+  roomZoom(r) { const d = devicePixelRatio || 1; return clamp(Math.floor(Math.min(innerWidth * d / ((r.w + 2) * TILE), innerHeight * d / ((r.h + 5) * TILE))), this.base, this.base + 2); },
   toTile(mx, my) { return { x: Math.floor((mx / this.css + this.cx) / TILE), y: Math.floor((my / this.css + this.cy) / TILE) }; },
   screen(x, y) { return [(x - this.cx) * this.css, (y - this.cy) * this.css]; },
   snap(v) { return Math.round(v * this.zoom) / this.zoom; },     // the nearest screen pixel, in art pixels
@@ -117,10 +123,11 @@ const View = {
   camera(x, y, dt, ax = 0, ay = 0) {
     const k = dt ? 1 - Math.exp(-dt * 3) : 1; this.lx = lerp(this.lx, ax * 18, k); this.ly = lerp(this.ly, ay * 12, k);
     const bw = (Mine.floor ? MINE_W : MW) * TILE, bh = (Mine.floor ? MINE_H : OUT_H) * TILE, fit = (v, room) => room < 0 ? room / 2 : clamp(v, 0, room);   // a cave smaller than the screen sits in the middle
-    let tx = fit(x + this.lx - this.w / 2, bw - this.w), ty = fit(y + this.ly - 10 - this.h / 2, bh - this.h);
     const rn = Mine.floor ? '' : roomName(Math.floor(x / TILE), Math.floor((y - 3) / TILE));      // indoors the room is the whole world
+    this.want = rn ? this.roomZoom(roomPlan(rn)) : this.base; const jump = this.setZoom(this.want);
+    let tx = fit(x + this.lx - this.w / 2, bw - this.w), ty = fit(y + this.ly - 10 - this.h / 2, bh - this.h);
     if (rn) { const r = roomPlan(rn), X = r.ox * TILE - 16, Y = r.oy * TILE - 24, w = (r.w + 2) * TILE, h = (r.h + 5) * TILE; tx = X + fit(x - X - this.w / 2, w - this.w); ty = Y + fit(y - Y - this.h / 2, h - this.h); }
-    const t = dt ? 1 - Math.exp(-dt * 7) : 1;
+    const t = dt && !jump ? 1 - Math.exp(-dt * 7) : 1;                                     // a new zoom: straight there, behind the door's fade
     this.fx = lerp(this.fx, tx, t); this.fy = lerp(this.fy, ty, t); this.kick = Math.max(0, this.kick - (dt || 1) * 9);
     const sh = this.kick > .05 ? Math.sin(performance.now() / 22) * this.kick : 0;
     this.cx = this.snap(this.fx + sh); this.cy = this.snap(this.fy + sh * .5);

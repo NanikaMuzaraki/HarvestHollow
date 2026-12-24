@@ -1,0 +1,6 @@
+
+# Original portrait pictures (large); the game uses the small versions in art/portraits
+art/portraits-in/**/*.png
+art/portraits-in/**/*.jpg
+art/portraits-in/**/*.jpeg
+art/portraits-in/**/*.webp
