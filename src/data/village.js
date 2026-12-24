@@ -9,11 +9,11 @@ const VILLAGERS = {
     work: 'board', home: [61, 12], spots: { board: [78, 12, 'down'], square: [75, 18, 'right'] }, day: [[510, 'board'], [1020, 'square', 1], [1170, 'home']],
     loves: ['cauliflower', 'cheese', 'pumpkin_jar', 'starstone'], likes: ['egg', 'milk', 'turnip_jar', 'potato_jar', 'cranberry_jar', 'perch', 'jade', 'hazelnut', 'snowdrop'], hates: ['hay', 'stone', 'minnow'],
     lines: [
-      ['The board by the fountain is where people ask for help. Have a look now and then.', 'This village was busier once. A farm that works again might change that.', 'Do not let me keep you. Crops do not wait.'],
+      ['The board by the fountain is where people ask for help. Have a look now and then.', 'This village was busier once. A farm that works again might change that.', 'Don\'t let me keep you. Crops don\'t wait.'],
       ['Your grandmother grew cauliflower the size of a lamb. I still remember the smell of that field.', 'Rowan grumbles, but he has repaired every gate in this village for free.', 'When the bridge to the south fell, half the village stopped walking that way. Funny how small things close a place.'],
-      ['I am glad you came. I had stopped expecting anybody to.', 'Sit with me in the square some evening. The fountain sounds different at night.', 'You have made this old village feel younger.']
+      ['I\'m glad you came. I had stopped expecting anybody to.', 'Sit with me in the square some evening. The fountain sounds different at night.', 'You\'ve made this old village feel younger.']
     ],
-    rain: 'Rain on the board makes the paper curl. I pin the notes twice.', love: 'Oh! You remembered. Thank you, truly.', like: 'How thoughtful. Thank you.', meh: 'Thank you, dear.', hate: 'Ah. Well. It is the thought.',
+    rain: 'Rain on the board makes the paper curl. I pin the notes twice.', love: 'Oh! You remembered. Thank you, truly.', like: 'How thoughtful. Thank you.', meh: 'Thank you, dear.', hate: 'Ah. Well. It\'s the thought.',
     present: { at: 4, id: 'chest', n: 2, text: 'Take these chests. They belonged to your grandmother, and they belong on a farm.' }
   },
   rowan: {
@@ -22,11 +22,11 @@ const VILLAGERS = {
     work: 'forge', home: [61, 26], spots: { forge: [61, 26, 'down'] }, day: [[480, 'forge'], [1080, 'home']],
     loves: ['corn', 'cheese', 'eel', 'gold_bar', 'ruby'], likes: ['potato', 'egg', 'milk', 'trout', 'pike', 'stone', 'copper_bar', 'iron_bar', 'quartz'], hates: ['turnip', 'cranberry', 'hay', 'slime'],
     lines: [
-      ['Tools. Bring me bars from the furnace and coins, and I make them better. That is all.', 'The forge is hot. Stand back.', 'Hm.'],
-      ['A good hoe lasts a lifetime. A bad one lasts until Tuesday.', 'Copper first. Steel when you have earned it. The mine will give us better, one day.', 'You keep coming back. Most people do not.'],
-      ['I made the gate at your farm, years ago. Glad somebody uses it again.', 'Sit. The fire is warm. You do not have to talk.', 'You are all right, farmer.']
+      ['Tools. Bring me bars from the furnace and coins, and I make them better. That\'s all.', 'The forge is hot. Stand back.', 'Hm.'],
+      ['A good hoe lasts a lifetime. A bad one lasts until Tuesday.', 'Copper first. Steel when you have earned it. The mine will give us better, one day.', 'You keep coming back. Most people don\'t.'],
+      ['I made the gate at your farm, years ago. Glad somebody uses it again.', 'Sit. The fire is warm. You don\'t have to talk.', 'You\'re all right, farmer.']
     ],
-    rain: 'Rain. Good for the fire, bad for my knees.', love: 'This. Yes. Thank you.', like: 'Good. Thanks.', meh: 'Thanks.', hate: 'I do not eat that.',
+    rain: 'Rain. Good for the fire, bad for my knees.', love: 'This. Yes. Thank you.', like: 'Good. Thanks.', meh: 'Thanks.', hate: 'I don\'t eat that.',
     present: { at: 4, id: 'stone', n: 60, text: 'Leftovers from the forge yard. Better on your farm than in my way.' }
   },
   mira: {
@@ -35,11 +35,11 @@ const VILLAGERS = {
     work: 'shop', home: [88, 12], spots: { shop: [88, 12, 'down'], square: [80, 18, 'left'] }, day: [[540, 'shop'], [1020, 'square', 1], [1200, 'home']],
     loves: ['tomato', 'cranberry', 'cranberry_jar', 'sunfish', 'primrose', 'holly'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'corn', 'pumpkin', 'chamomile', 'snowdrop', 'raspberry'], hates: ['stone', 'catfish', 'eel', 'slime'],
     lines: [
-      ['Hello! I sell seeds for the season that comes next, so you can be ready on the first day.', 'Every flower in my window was a seed somebody believed in.', 'You smell like soil. That is a compliment here!'],
-      ['I am trying to grow a blue rose. Do not tell Hazel, she says it is impossible.', 'If you ever have spare tomatoes, I will trade you a smile for each.', 'The square looks so much nicer with people in it.'],
-      ['You are my favourite customer. Do not tell the others!', 'I planted something for you behind the shop. It is a secret until it blooms.', 'Sometimes I think the whole village is a garden, and we are all just growing.']
+      ['Hello! I sell seeds for the season that comes next, so you can be ready on the first day.', 'Every flower in my window was a seed somebody believed in.', 'You smell like soil. That\'s a compliment here!'],
+      ['I\'m trying to grow a blue rose. Don\'t tell Hazel, she says it\'s impossible.', 'If you ever have spare tomatoes, I\'ll trade you a smile for each.', 'The square looks so much nicer with people in it.'],
+      ['You\'re my favourite customer. Don\'t tell the others!', 'I planted something for you behind the shop. It\'s a secret until it blooms.', 'Sometimes I think the whole village is a garden, and we\'re all just growing.']
     ],
-    rain: 'Rain! My flowers are having the best day.', love: 'For me? I love it! I love it!', like: 'Aww, thank you!', meh: 'That is kind of you.', hate: 'Oh... um. Thank you?',
+    rain: 'Rain! My flowers are having the best day.', love: 'For me? I love it! I love it!', like: 'Aww, thank you!', meh: 'That\'s kind of you.', hate: 'Oh... um. Thank you?',
     present: { at: 4, id: 'cauliflower_seed', n: 10, text: 'Cauliflower seeds from my own garden. Grow me something huge!' }
   },
   theo: {
@@ -49,10 +49,10 @@ const VILLAGERS = {
     loves: ['bass', 'goldfish', 'pumpkin'], likes: ['milk', 'corn', 'trout', 'carp', 'perch', 'egg', 'morel', 'crabapple'], hates: ['cranberry', 'cauliflower_jar'],
     lines: [
       ['Fish are like people. Some bite, some think about it for a long time.', 'Want to fish? I sell rods at my porch in the afternoon.', 'Face the water, cast, wait. When it bites, stop the line in the bright part.'],
-      ['Catfish only come out in the rain. Eels only at night. Fish keep their own hours.', 'The river is kinder than the pond. More fish, fewer mosquitoes.', 'My dad said there is a golden carp in your farm pond. I never saw it.'],
-      ['You fish like you mean it now.', 'Sit on the dock with me sometime. We will not catch anything and that is fine.', 'The water remembers you, I think.']
+      ['Catfish only come out in the rain. Eels only at night. Fish keep their own hours.', 'The river is kinder than the pond. More fish, fewer mosquitoes.', 'My dad said there\'s a golden carp in your farm pond. I never saw it.'],
+      ['You fish like you mean it now.', 'Sit on the dock with me sometime. We won\'t catch anything and that\'s fine.', 'The water remembers you, I think.']
     ],
-    rain: 'Rain means catfish. Best day of the week.', love: 'Whoa. This is great. Thanks, friend.', like: 'Nice, thanks.', meh: 'Oh, cool.', hate: 'Uh. I will give it to the gulls.',
+    rain: 'Rain means catfish. Best day of the week.', love: 'Whoa. This is great. Thanks, friend.', like: 'Nice, thanks.', meh: 'Oh, cool.', hate: 'Uh. I\'ll give it to the gulls.',
     present: { at: 4, id: 'catfish', n: 3, text: 'Three catfish from the rain last week. You earned them.' }
   },
   finn: {
@@ -61,11 +61,11 @@ const VILLAGERS = {
     work: 'yard', home: [94, 12], spots: { yard: [94, 12, 'down'], square: [81, 19, 'left'] }, day: [[450, 'yard'], [1050, 'square', 1], [1170, 'home']],
     loves: ['potato_jar', 'pumpkin', 'cheese'], likes: ['egg', 'milk', 'corn', 'tomato', 'wood', 'bass', 'hazelnut', 'fern', 'pinecone'], hates: ['hay', 'minnow', 'turnip'],
     lines: [
-      ['Need wood or stone? I sell both. Saves you chopping, gives me lunch money.', 'I am going to rebuild the bridge to the mountains one day. One day!', 'Hey hey! Farmer! Good to see you!'],
+      ['Need wood or stone? I sell both. Saves you chopping, gives me lunch money.', 'I\'m going to rebuild the bridge to the mountains one day. One day!', 'Hey hey! Farmer! Good to see you!'],
       ['Did you know a chest is just a box that believes in itself?', 'I built half the fences in this valley. The crooked ones are Rowan\'s.', 'Conveyor belts! Gears! The future is wood and gears.'],
-      ['You are the best thing to happen to this place since sliced planks.', 'When I build my workshop bigger, you get the first tour.', 'Race you to the fountain! ... Okay, I will walk.']
+      ['You\'re the best thing to happen to this place since sliced planks.', 'When I build my workshop bigger, you get the first tour.', 'Race you to the fountain! ... Okay, I\'ll walk.']
     ],
-    rain: 'Rain day means indoor projects. I am building a chair. Or a very small table.', love: 'No way! This is amazing!', like: 'Hey, thanks!', meh: 'Ha, thanks!', hate: 'Uh... I will find a use for it. Somewhere.',
+    rain: 'Rain day means indoor projects. I\'m building a chair. Or a very small table.', love: 'No way! This is amazing!', like: 'Hey, thanks!', meh: 'Ha, thanks!', hate: 'Uh... I\'ll find a use for it. Somewhere.',
     present: { at: 4, id: 'wood', n: 80, text: 'Offcuts from the workshop. Build something good with them!' }
   },
   clara: {
@@ -74,12 +74,12 @@ const VILLAGERS = {
     work: 'clinic', home: [67, 12], spots: { clinic: [67, 12, 'down'], square: [76, 13, 'down'] }, day: [[540, 'clinic'], [1080, 'square', 1], [1200, 'home']],
     loves: ['winterroot', 'milk', 'trout', 'chamomile'], likes: ['turnip', 'potato', 'cauliflower', 'egg', 'tomato', 'carp', 'leek', 'morel', 'fern'], hates: ['hay', 'wood', 'pike', 'wing'],
     lines: [
-      ['Farm work is hard on a back. My tonic gives you a second wind, when you need it.', 'Eat properly, sleep before two, and you will be fine.', 'Welcome to the village. I am Clara. I fix people.'],
+      ['Farm work is hard on a back. My tonic gives you a second wind, when you need it.', 'Eat properly, sleep before two, and you\'ll be fine.', 'Welcome to the village. I am Clara. I fix people.'],
       ['Most of my patients are Finn. He falls off things.', 'An egg a day is a good habit. Two is a better one.', 'Your hands look like a farmer\'s now. Calluses are just stories, healed.'],
-      ['You look tired. Sit for a minute. Doctor\'s orders.', 'I am glad you are here. The village is healthier for it.', 'I keep a tonic aside for you. Just in case.']
+      ['You look tired. Sit for a minute. Doctor\'s orders.', 'I\'m glad you\'re here. The village is healthier for it.', 'I keep a tonic aside for you. Just in case.']
     ],
-    rain: 'Rain brings colds. Keep dry, please.', love: 'Oh, this is lovely. Thank you.', like: 'That is very kind.', meh: 'Thank you.', hate: 'Hmm. Not good for anybody, that.',
-    present: { at: 4, id: 'tonic', n: 3, text: 'Three tonics, on the house. Do not tell anyone I gave them away.' }
+    rain: 'Rain brings colds. Keep dry, please.', love: 'Oh, this is lovely. Thank you.', like: 'That\'s very kind.', meh: 'Thank you.', hate: 'Hmm. Not good for anybody, that.',
+    present: { at: 4, id: 'tonic', n: 3, text: 'Three tonics, on the house. Don\'t tell anyone I gave them away.' }
   }
 };
 // The buildings, and who lives or works in each

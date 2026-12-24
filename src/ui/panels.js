@@ -138,7 +138,7 @@ const bondText = id => marriedTo(id) ? 'You are married. ' : engagedTo(id) ? `Th
 function whatTheySay(id) {
   const v = VILLAGERS[id], r = friendOf(id), h = hearts(id), day = l => l[Math.floor(hash2(S.day, id.length + id.charCodeAt(0), 3) * l.length)];
   if (r.gift === S.day && r.said) return { present: ['happy', v.present.text], love: ['happy', v.love], like: ['happy', v.like], meh: ['calm', v.meh], hate: ['sad', v.hate], bouquet: ['surprised', 'For me? You mean... Yes. Yes! I was hoping it would be you.'], yes: ['happy', 'Yes. Of course yes. Ask me again so I can say it twice.'] }[r.said];
-  if (isBirthday(id)) return ['happy', 'It is my birthday today! You remembered to come by, at least.'];
+  if (isBirthday(id)) return ['happy', 'It\'s my birthday today! And you remembered to come by. That\'s the best present.'];
   if (marriedTo(id)) return ['happy', day(SWEET[id].married)]; if (S.weather !== 'sun' && hash2(S.day, id.length, 7) < .5) return ['calm', v.rain];
   if (seeing(id) || engagedTo(id)) return ['happy', day(SWEET[id].dating)]; const news = nowSays(id, h); if (news) return ['happy', news]; return [h >= 4 ? 'happy' : 'calm', day(v.lines[h >= 4 ? 2 : h >= 2 ? 1 : 0])];
 }

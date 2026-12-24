@@ -8,7 +8,9 @@ Pictures still carrying Gemini's names are sorted by Gemini's name code: the set
 without a number is calm, then (1) happy, (2) sad, (3) surprised); a picture on its own, with a code of its own, is the page picture.
 Each face is cut to the shape of the portrait frame (6 wide by 7 tall, a little room above the head) and saved as art/portraits/<name>-<mood>.webp,
 twice the frame's size so it stays sharp on fine screens. The page picture is cut to 3 wide by 4 tall and saved as <name>-page.webp. It then writes src/data/portrait-files.js, the list of who has which picture:
-anybody not on it keeps the portrait the game draws. Needs Pillow (python -m pip install pillow).
+anybody not on it keeps the portrait the game draws.
+A picture named moods (moods.png ...) is a 2 x 2 sheet of the four faces, as Dreamina likes to make them: top left calm, top right happy,
+bottom left sad, bottom right surprised. It is cut into four; a separate calm.png or happy.png ... wins over its corner of the sheet. Needs Pillow (python -m pip install pillow).
 """
 import re, sys
 from pathlib import Path
@@ -28,6 +30,8 @@ COLOURS = 64                         # and every picture of one person shares on
 def moods_of(folder):
     files = sorted(p for p in folder.iterdir() if p.suffix.lower() in PICS)
     named = {p.stem.lower(): p for p in files if p.stem.lower() in MOODS + ['page']}
+    sheet = next((p for p in files if p.stem.lower() == 'moods'), None)
+    if sheet: named = {**{m: (sheet, i) for i, m in enumerate(MOODS)}, **named}
     if named: return named
     # Gemini's own names: "X.jpeg", "X (1).jpeg", "X (2).jpeg" ... share the code X
     num = lambda p: int(m.group(1)) if (m := re.search(r'\((\d+)\)$', p.stem)) else 0
@@ -41,10 +45,33 @@ def moods_of(folder):
     return got
 
 def fit(p, W=W, H=H):
-    im = Image.open(p).convert('RGB'); w, h = im.size; k = W / H
+    if isinstance(p, tuple):                             # one corner of a mood sheet, less a thin edge where the pictures meet
+        sheet, i = p; im = Image.open(sheet).convert('RGB'); w, h = im.size[0] // 2, im.size[1] // 2; e = round(min(w, h) * .015)
+        x, y = (i % 2) * w, (i // 2) * h; im = im.crop((x + e, y + e, x + w - e, y + h - e))
+    else: im = Image.open(p).convert('RGB')
+    w, h = im.size; k = W / H
     if w / h > k: cw = round(h * k); box = ((w - cw) // 2, 0, (w - cw) // 2 + cw, h)
     else: ch = round(w / k); y = round((h - ch) * TOP); box = (0, y, w, y + ch)
-    return im.crop(box).resize((W, H), Image.LANCZOS)
+    im = im.crop(box)
+    if (W, H) != PAGE: im = headroom(im)
+    return im.resize((W, H), Image.LANCZOS)
+
+ROOM = .07                           # a face needs at least this much plain background above the head
+def headroom(im):
+    # The background colour is read from the two top corners; the first row with much else in it is the top of the head.
+    # If the head comes closer to the top than ROOM, background is added above it and the same height cut off below, so heads never touch the frame
+    w, h = im.size; px = im.load(); n = max(4, w // 40)
+    def avg(x0):
+        c = [px[x, y] for x in range(x0, x0 + n) for y in range(n)]; return tuple(sum(v[i] for v in c) // len(c) for i in range(3))
+    left, right = avg(0), avg(w - n)
+    def bg(x): t = x / (w - 1); return tuple(round(left[i] * (1 - t) + right[i] * t) for i in range(3))
+    far = lambda a, b: sum(abs(a[i] - b[i]) for i in range(3)) > 60
+    top = next((y for y in range(h) if sum(far(px[x, y], bg(x)) for x in range(0, w, 2)) > w * .04), 0)
+    add = round(h * ROOM) - top
+    if add <= 0: return im
+    out = Image.new('RGB', (w, h + add)); band = Image.new('RGB', (w, 1)); band.putdata([bg(x) for x in range(w)])
+    out.paste(band.resize((w, add)), (0, 0)); out.paste(im, (0, add))
+    return out.crop((0, 0, w, h))
 
 # Shrinks each picture to the art grid, crisp edges first, then brings all of one person's pictures down to one shared palette with no dithering.
 # The files stay small (156 x 182); the page shows them four times as large with sharp square pixels

@@ -4,3 +4,6 @@ art/portraits-in/**/*.png
 art/portraits-in/**/*.jpg
 art/portraits-in/**/*.jpeg
 art/portraits-in/**/*.webp
+
+# Drawn portraits saved as guides by tools/drawn-portraits.mjs
+art/drawn-portraits/

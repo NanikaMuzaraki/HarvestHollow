@@ -1,11 +1,30 @@
 // Made by tools/portraits.py: who has a painted picture, and in which moods. Everybody else keeps the portrait the game draws.
 const PORTRAIT_FILES = {
+  agnes: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  ash: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  bram: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  cassian: ['calm', 'happy', 'sad', 'surprised', 'page'],
   clara: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  elara: ['calm', 'happy', 'sad', 'surprised', 'page'],
   finn: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  gus: ['calm', 'happy', 'sad', 'surprised', 'page'],
   hazel: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  idris: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  imani: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  jasper: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  kai: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  lavinia: ['calm', 'happy', 'sad', 'surprised', 'page'],
   luna: ['calm', 'happy', 'sad', 'surprised', 'page'],
   mira: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  nia: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  noor: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  poppy: ['calm', 'happy', 'sad', 'surprised', 'page'],
   rowan: ['calm', 'happy', 'sad', 'surprised', 'page'],
-  theo: ['calm', 'happy', 'sad', 'surprised', 'page']
+  silas: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  theo: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  thorne: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  tobin: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  vesper: ['calm', 'happy', 'sad', 'surprised', 'page'],
+  wren: ['calm', 'happy', 'sad', 'surprised', 'page']
 };
 const PORTRAIT_PIXEL = 1;   // 1: small pixel-art files, shown with sharp pixels
